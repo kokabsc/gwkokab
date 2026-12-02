@@ -19,7 +19,7 @@ PIP_FLAGS_LIST  := $(subst $(comma),$(space),$(PIP_FLAGS))
 .PHONY: all install uninstall cache_clean help doc check-uv
 
 install: uninstall check-uv
-	GWRAVI_DEV_BUILD=1 $(ENV_VARS) $(UV) $(PIP) install $(PIP_FLAGS_LIST) \
+	GWKOKAB_DEV_BUILD=1 $(ENV_VARS) $(UV) $(PIP) install $(PIP_FLAGS_LIST) \
 		-e $(INSTALL_TARGET) -r pyproject.toml \
 		$(EXTRA_FLAGS) $(GROUP_FLAGS)
 
