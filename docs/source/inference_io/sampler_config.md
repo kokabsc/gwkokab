@@ -312,8 +312,9 @@ Divergences, or a step size adapted down towards zero, almost always mean the ma
 has not captured the geometry. In order of what to try: set `dense_mass: true`, raise
 `target_accept_prob`, raise `num_warmup`.
 
-`gwk_report -i inference_data.hdf5 -o report.html` renders trace plots, marginals and
-convergence diagnostics from the output file alone.
+`gwk_report -i inference_data.hdf5 -o report.html` renders trace plots and convergence
+diagnostics (effective sample size, split R-hat, autocorrelation) from the output file
+alone, as a single self-contained HTML page.
 
 ---
 

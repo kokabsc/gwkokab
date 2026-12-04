@@ -36,18 +36,15 @@ dependencies = [
     "flowmc==0.6.1",
     "glasbey>=0.3.0",
     "h5py>=3.12.1",
-    "ipykernel>=7.2.0",
     "jaxtyping>=0.2.36",
     "jenkspy==0.4.1",
     "loguru>=0.7.0",
     "matplotlib>=3.9.0",
     "mplcursors>=0.6",
-    "nbconvert>=7.17.1",
     "numpy<3",
     "numpyro>=0.19.0",
     "optax>=0.2.7",
     "pandas>=2.2.0",
-    "papermill>=2.7.0",
     "plotly>=6.7.0",
     "popsummary>=0.1.0",
     "pydantic>=2.12.0",
@@ -170,6 +167,3 @@ find = { where = ["src/"] }
 
 [tool.setuptools.dynamic]
 version = { attr = "gwkokab.version.__version__" }
-
-[tool.setuptools.package-data]
-"gwkokab.analysis.report" = ["template_report.ipynb"]
