@@ -28,9 +28,6 @@ classifiers = [
     "Programming Language :: Python :: 3.14",
 ]
 dependencies = [
-    "RIFT>=0.0.18.0rc6",
-    "arviz>=0.20.0",
-    "chex>=0.1.87",
     "corner>=2.2.3",
     "equinox>=0.11.3",
     "flowmc==0.6.1",
@@ -40,7 +37,6 @@ dependencies = [
     "jenkspy==0.4.1",
     "loguru>=0.7.0",
     "matplotlib>=3.9.0",
-    "mplcursors>=0.6",
     "numpy<3",
     "numpyro>=0.19.0",
     "optax>=0.2.7",
@@ -51,7 +47,6 @@ dependencies = [
     "quadax>=0.2.5",
     "rich>=14.0.0",
     "scipy>=1.12",
-    "seaborn>=0.13.0",
     "tqdm>=4.60.0",
 ]
 keywords = [
@@ -109,13 +104,12 @@ cuda13 = ["jax[cuda13]>=0.7.0"]
 tpu = ["jax[tpu]>=0.7.0"]
 
 [dependency-groups]
-dev = ["prek>=0.2.30", "ruff>=0.8.0", "setuptools>=75.6.0"]
+dev = ["prek>=0.2.30", "ruff>=0.8.0"]
 doc = [
     "astroid<5",
     "furo",
     "ipython!=8.7.0",
     "myst-nb",
-    "setuptools_scm",
     "sphinx>=2.0",
     "sphinx-autoapi",
     "sphinx-copybutton",
@@ -123,7 +117,7 @@ doc = [
     "sphinx-togglebutton",
     "sphinxcontrib-bibtex",
 ]
-test = ["astropy>=6.0.0", "pytest>=8.3.0", "tfp-nightly"]
+test = ["absl-py", "chex>=0.1.87", "pytest>=8.3.0"]
 
 [build-system]
 requires = ["setuptools", "wheel"]
