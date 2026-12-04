@@ -117,7 +117,7 @@ doc = [
     "sphinx-togglebutton",
     "sphinxcontrib-bibtex",
 ]
-test = ["absl-py", "chex>=0.1.87", "pytest>=8.3.0"]
+test = ["absl-py", "chex>=0.1.87", "pytest>=8.3.0", "tfp-nightly"]
 
 [build-system]
 requires = ["setuptools", "wheel"]
