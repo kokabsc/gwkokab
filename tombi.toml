@@ -2,7 +2,7 @@ toml-version = "v1.0.0"
 
 [files]
 include = ["**/*.toml"]
-exclude = [".cache/**/*.toml"]
+exclude = [".cache/**/*.toml", "uv.lock"]
 
 [format]
 [format.rules]
