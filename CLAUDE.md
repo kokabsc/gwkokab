@@ -74,7 +74,7 @@ The `gwk_*_cfg_template` console scripts dump starter versions of these.
 
 ### Output
 
-Everything lands in one HDF5 file named by `analysis/utils/literals.py` (`inference_data.hdf5`): `constants`, `variables_index`, `sampler_cfg/*`, `samples`, and `chains/chain_<n>`. Sampler configs round-trip (`write_to_hdf5` / `read_from_hdf5`), so post-hoc scripts reconstruct the run from the file alone. `gwk_report` executes `analysis/report/template_report.ipynb` through papermill to produce an HTML report.
+Everything lands in one HDF5 file named by `analysis/utils/literals.py` (`inference_data.hdf5`): `constants`, `variables_index`, `sampler_cfg/*`, `samples`, and `chains/chain_<n>`. Sampler configs round-trip (`write_to_hdf5` / `read_from_hdf5`), so post-hoc scripts reconstruct the run from the file alone. `gwk_report` (`analysis/report/generate_report.py`) reads that file and writes one self-contained HTML page directly — no notebook, no kernel: `_figures.py` holds pure array → plotly-figure functions, `_page.py::write_report` inlines plotly.js once in the `<head>` and writes each figure as a `<div id="figure-<name>">` under its section heading. flowMC-only sections (acceptance rates, flow loss, training/production chains) appear only when the file has that data.
 
 ### Models
 

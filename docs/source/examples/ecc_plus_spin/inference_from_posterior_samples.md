@@ -443,9 +443,11 @@ tie we set up earlier.
 
 ## Inspecting the Run
 
-`gwk_report` renders a standalone HTML report from `inference_data.hdf5` — trace plots,
-marginal and joint distributions, and convergence diagnostics — without needing the
-original configuration files:
+`gwk_report` renders a standalone HTML report from `inference_data.hdf5` — trace plots
+and convergence diagnostics (effective sample size, split R-hat, autocorrelation), plus
+the acceptance rates, flow training loss and per-phase chains of a flowMC run — without
+needing the original configuration files. The report is a single self-contained file
+that opens without a network connection:
 
 ```bash
 gwk_report -i inference_data.hdf5 -o discrete_numpyro_report.html
