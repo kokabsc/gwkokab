@@ -20,7 +20,6 @@ copyright and CC0 licence notice.
 from typing import Optional
 
 import numpy as np
-import RIFT.lalsimutils as lalsimutils
 from jax import random as jrd
 from jaxtyping import PRNGKeyArray
 from numpyro.distributions.truncated import TruncatedNormal
@@ -34,6 +33,10 @@ __all__ = [
     "mock_spin_error",
     "truncated_normal_error",
 ]
+
+# Solar mass in seconds, :math:`G M_\odot / c^3`: the LAL value, as exposed by
+# ``RIFT.lalsimutils.MsunInSec``.
+_MSUN_IN_SEC = 4.925490947641267e-06
 
 
 def banana_error(
@@ -96,9 +99,7 @@ def banana_error(
     r = np.asarray(jrd.normal(key=r_key, shape=(size,))) * scale_Mc
     rp = np.asarray(jrd.normal(key=rp_key, shape=(size,))) * scale_eta
 
-    v_PN_param = (np.pi * Mc_true * 20 * lalsimutils.MsunInSec) ** (
-        1.0 / 3.0
-    )  # 'v' parameter
+    v_PN_param = (np.pi * Mc_true * 20 * _MSUN_IN_SEC) ** (1.0 / 3.0)  # 'v' parameter
     v_PN_param_max = 0.2
     v_PN_param = np.minimum(v_PN_param, v_PN_param_max)
     snr_fac = rho / 12.0
