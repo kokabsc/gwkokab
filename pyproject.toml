@@ -30,7 +30,7 @@ classifiers = [
 dependencies = [
     "corner>=2.2.3",
     "equinox>=0.11.3",
-    "flowmc==0.6.1",
+    "flowmc==0.6.4",
     "glasbey>=0.3.0",
     "h5py>=3.12.1",
     "jaxtyping>=0.2.36",
