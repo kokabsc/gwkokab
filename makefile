@@ -5,7 +5,6 @@ TARGET          := gwkokab
 PIP_FLAGS       ?=
 EXTRA           ?=
 GROUP           ?=
-INSTALL_TARGET  := .
 
 comma := ,
 empty :=
@@ -19,8 +18,8 @@ PIP_FLAGS_LIST  := $(subst $(comma),$(space),$(PIP_FLAGS))
 .PHONY: all install uninstall cache_clean help doc check-uv
 
 install: uninstall check-uv
-	GWKOKAB_DEV_BUILD=1 $(ENV_VARS) $(UV) $(PIP) install $(PIP_FLAGS_LIST) \
-		-e $(INSTALL_TARGET) -r pyproject.toml \
+	GWKOKAB_DEV_BUILD=1 $(ENV_VARS) $(UV) $(PIP) install . \
+		$(PIP_FLAGS_LIST) -r pyproject.toml \
 		$(EXTRA_FLAGS) $(GROUP_FLAGS)
 
 uninstall: check-uv
