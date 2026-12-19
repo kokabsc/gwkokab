@@ -1,11 +1,9 @@
-<!-- GWKokab documentation master file, created by
-sphinx-quickstart on Sun Jul  7 22:40:56 2024.
-You can adapt this file completely to your liking, but it should at least
-contain the root `toctree` directive. -->
-
-<!-- :github_url: <https://github.com/kokabsc/gwkokab> -->
-
 # GWKokab documentation
+
+```{image} _static/noBgBlack.png
+:alt: GWKokab
+:class: gwkokab-logo
+```
 
 [GWKokab][GWKokab] offers a robust suite of probability density function (PDF) models for
 analyzing the distribution of parameters in compact binary coalescence (CBC) sources,

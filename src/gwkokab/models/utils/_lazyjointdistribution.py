@@ -182,12 +182,12 @@ class LazyJointDistribution(Distribution):
         """Construct a joint distribution from one or more marginal distributions.
 
         You may pass individual `Distribution` instances or nest them inside
-        :class:`LazyJointDistribution`s. The `flatten_method` argument allows flattening of nested
+        :class:`LazyJointDistribution` objects. The `flatten_method` argument allows flattening of nested
         joints into a single flat list of marginals.
 
         Parameters
         ----------
-        marginal_distributions : *Union[Distribution, jax.tree_util.Partial]
+        marginal_distributions : Union[Distribution, jax.tree_util.Partial]
             One or more marginal distributions. Each marginal distribution can be an instance of
             `numpyro.distributions.Distribution` or a `jax.tree_util.Partial` that returns a
             `numpyro.distributions.Distribution` when called with its arguments.
@@ -207,8 +207,8 @@ class LazyJointDistribution(Distribution):
             This is used to validate the shapes of the dependency variables when constructing
         flatten_method : Optional[Literal[&quot;deep&quot;, &quot;shallow&quot;]], optional
             Currently not used.
-            If "shallow", one level of nested :class:`LazyJointDistributions` will be flattened.
-            If "deep", all levels of nested :class:`LazyJointDistributions` will be recursively flattened.
+            If "shallow", one level of nested :class:`LazyJointDistribution` objects will be flattened.
+            If "deep", all levels of nested :class:`LazyJointDistribution` objects will be recursively flattened.
             If None (default), the nesting is preserved as-is.
         support : Optional[constraints.Constraint], optional
             The constraint object representing the support of the joint distribution.

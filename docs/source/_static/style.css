@@ -1,75 +1,65 @@
-/* source: https://github.com/jcmgray/autoray/blob/main/docs/_static/my-styles.css */
-
-@import url('https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400;1,700&family=IBM+Plex+Mono:ital,wght@0,400;0,600;1,400;1,600&display=swap');
-
-h1, h2, h3 {
-    font-family: 'IBM Plex Mono', monospace;
-    font-weight: bold;
+/* The logo at the head of the landing page. */
+.rst-content img.gwkokab-logo {
+  display: block;
+  margin: 0 auto 1.5em;
+  max-width: 26rem;
+  width: 100%;
 }
 
-h1 {
-	font-size: 2.0rem;
+/* The theme caps a page at 800 px, which is narrow for a signature and a table. */
+.wy-nav-content {
+  max-width: 1000px;
 }
 
-h2 {
-	font-size: 1.75rem;
+/* A table's cell wraps: the theme holds each on one line. */
+.rst-content table.docutils td,
+.rst-content table.docutils th {
+  white-space: normal;
 }
 
-h3 {
-	font-size: 1.5rem;
+/* A name in a cell is not broken across lines for the cell's wrapping. */
+.rst-content table.docutils td code,
+.rst-content table.docutils th code {
+  white-space: nowrap;
 }
 
-.toctree-l2 {
-	font-size: 0.85rem;
+/* A block's line numbers: dimmer than the code they are beside, apart from it, and not
+   selected with it. */
+.rst-content .highlight span.linenos {
+  border-right: 1px solid #30363d;
+  color: #8b949e;
+  margin-right: 12px;
+  padding: 0 10px 0 0;
+  user-select: none;
 }
 
-body {
-    font-family: 'Atkinson Hyperlegible', sans-serif;
-}
-
-article {
-	font-size: 0.9rem;
-}
-
-code, kbd, pre, samp {
-    font-family: 'IBM Plex Mono', monospace;
-}
-/*
-code.literal {
-	color: hsl(191, 85%, 50%);
-} */
-
+/* A notebook's cells, as myst-nb writes them. */
 div.cell div.cell_input {
-	padding-left: 0em;
-	padding-right: 0em;
-	border: 1px rgba(127, 127, 127, 0.1) solid;
-	background-color: rgba(127, 127, 127, 0.1);
-	border-left-color: green;
-	border-left-width: medium;
-}
-
-.cell_output .output.text_plain, .cell_output .output.traceback, .cell_output .output.stream {
-	border: 1px solid rgba(127, 127, 127, 0.0);
-    background: rgba(127, 127, 127, 0.0);
-	margin-top: 0em;
-	margin-bottom: 0em;
-	margin-left: 0.5em;
-	box-shadow: none;
-}
-
-.cell_output .output.stderr {
-	border: 1px solid rgba(127, 127, 127, 0.0);
-    background: rgba(127, 127, 127, 0.0);
-	margin-top: 0em;
-	margin-bottom: 0em;
-	margin-left: 0.25em;
-	box-shadow: none;
-    border-left-color: #cc7766;
-    border-left-width: medium;
+  border: 1px solid rgba(127, 127, 127, 0.1);
+  border-left: medium solid green;
+  padding-left: 0;
+  padding-right: 0;
 }
 
 .cell_output {
-	padding-left: 1em;
-	padding-right: 0em;
-	margin-top: 0em;
+  margin-top: 0;
+  padding-left: 1em;
+  padding-right: 0;
+}
+
+.cell_output .output.text_plain,
+.cell_output .output.traceback,
+.cell_output .output.stream,
+.cell_output .output.stderr {
+  background: transparent;
+  border: 1px solid transparent;
+  box-shadow: none;
+  margin-bottom: 0;
+  margin-left: 0.5em;
+  margin-top: 0;
+}
+
+.cell_output .output.stderr {
+  border-left: medium solid #cc7766;
+  margin-left: 0.25em;
 }

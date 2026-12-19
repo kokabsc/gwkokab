@@ -11,9 +11,10 @@ import datetime
 import os
 import sys
 
+from docutils import nodes
+
 
 sys.path.insert(0, os.path.abspath("../.."))
-sys.path.append(os.path.abspath("./_pygments"))
 
 
 project = "GWKokab"
@@ -75,27 +76,33 @@ autoapi_options = [
     "imported-members",
 ]
 
-templates_path = ["_templates"]
 exclude_patterns = ["_build", "Thumbs.db", ".DS_Store", "**.ipynb_checkpoints"]
 
 # -- Options for HTML output -------------------------------------------------
 # https://www.sphinx-doc.org/en/master/usage/configuration.html#options-for-html-output
 
-html_theme = "furo"
-
-
-html_static_path = ["_static"]
-
-html_css_files = ["style.css"]
+html_theme = "sphinx_rtd_theme"
 html_theme_options = {
-    "sidebar_hide_name": True,
-    "light_logo": "noBgBlack.png",
-    "dark_logo": "noBgWhite.png",
+    "collapse_navigation": False,
+    "logo_only": True,
+    "navigation_depth": 3,
+    # The logo is drawn for a dark ground.
+    "style_nav_header_background": "#111111",
 }
+html_logo = "_static/noBgWhite.png"
 html_favicon = "_static/favicon.png"
+html_static_path = ["_static"]
+html_css_files = ["style.css"]
+html_context = {
+    "display_github": True,
+    "github_user": "kokabsc",
+    "github_repo": "gwkokab",
+    "github_version": "main",
+    "conf_py_path": "/docs/source/",
+}
 
-pygments_style = "_pygments_light.MarianaLight"
-pygments_dark_style = "_pygments_dark.MarianaDark"
+# Code is set light on dark, in GitHub's dark palette.
+pygments_style = "github-dark"
 
 
 def linkcode_resolve(domain, info):
@@ -156,10 +163,6 @@ intersphinx_mapping = {
     "python": ("https://docs.python.org/3/", None),
     "chex": ("https://chex.readthedocs.io/en/latest/", None),
     "pydantic": ("https://docs.pydantic.dev/latest/", None),
-    "gwpopulation_pipe": (
-        "https://docs.ligo.org/RatesAndPopulations/gwpopulation_pipe/",
-        None,
-    ),
 }
 
 
@@ -180,11 +183,30 @@ def skip_util_classes(app, what, name: str, obj, skip, options):
     ):
         skip = True
         return skip
+    # A function re-exported by a package under the name of the module that defines it
+    # (``gwkokab.inference.flowMC_discrete_poisson_likelihood``) would be described
+    # twice under one name; the module's own page keeps it.
+    if what == "function" and name in sys.modules:
+        skip = True
+        return skip
     if what == "module" and "cli_gwkokab" in name:
         skip = True
         return skip
     return skip
 
 
+def number_lines(app, doctree) -> None:
+    """Number the lines of every block of code that has more than one.
+
+    Sphinx numbers a block that asks for it and has no setting for all of them; this
+    asks on behalf of each. A block of one line is left bare. The numbers are not
+    selected with the code and the copy button leaves them out.
+    """
+    for block in doctree.findall(nodes.literal_block):
+        if "\n" in block.astext().strip("\n"):
+            block["linenos"] = True
+
+
 def setup(sphinx):
     sphinx.connect("autoapi-skip-member", skip_util_classes)
+    sphinx.connect("doctree-read", number_lines)
