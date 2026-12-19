@@ -27,7 +27,7 @@ def matches_regex(pattern: str, string: str) -> bool:
     Returns
     -------
     bool
-        :code:`True` if the string matches the pattern, `code`:False: otherwise
+        :code:`True` if the string matches the pattern, :code:`False` otherwise
     """
     return bool(re.fullmatch(pattern, string))
 

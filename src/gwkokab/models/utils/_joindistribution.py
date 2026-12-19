@@ -49,17 +49,17 @@ class JointDistribution(Distribution):
         """Construct a joint distribution from one or more marginal distributions.
 
         You may pass individual `Distribution` instances or nest them inside
-        :class:`JointDistribution`s. The `flatten_method` argument allows flattening of nested
+        :class:`JointDistribution` objects. The `flatten_method` argument allows flattening of nested
         joints into a single flat list of marginals.
 
         Parameters
         ----------
-        marginal_distributions : *Distribution
-            One or more `Distribution` objects (or nested :class:`JointDistribution`s) that form
+        marginal_distributions : Distribution
+            One or more `Distribution` objects (or nested :class:`JointDistribution` objects) that form
             the components of the joint distribution.
         flatten_method : Optional[Literal[&quot;deep&quot;, &quot;shallow&quot;]], optional
-            If "shallow", one level of nested :class:`JointDistributions` will be flattened.
-            If "deep", all levels of nested :class:`JointDistributions` will be recursively flattened.
+            If "shallow", one level of nested :class:`JointDistribution` objects will be flattened.
+            If "deep", all levels of nested :class:`JointDistribution` objects will be recursively flattened.
             If None (default), the nesting is preserved as-is.
         support : Optional[constraints.Constraint], optional
             The constraint object representing the support of the joint distribution.

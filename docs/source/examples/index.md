@@ -1,7 +1,7 @@
 # Hello GWKokab
 
 ```{toctree}
-{maxdepth:1}
+:maxdepth: 1
 
 ecc_plus_spin/simulating_a_catalogue
 ecc_plus_spin/inference_from_posterior_samples

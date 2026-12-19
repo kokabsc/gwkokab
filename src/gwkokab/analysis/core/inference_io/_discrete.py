@@ -257,7 +257,9 @@ class DiscretePELoader(BaseModel):
     ) -> tuple[list[np.ndarray], list[np.ndarray]]:
         """Loads samples from disk and computes the corresponding log-prior weights.
 
-        It is inspired by :func:`~gwpopulation_pipe.data_collection.evaluate_prior`.
+        It is inspired by ``gwpopulation_pipe.data_collection.evaluate_prior``; see the
+        `gwpopulation_pipe documentation
+        <https://docs.ligo.org/RatesAndPopulations/gwpopulation_pipe/>`_.
 
         Parameters
         ----------
