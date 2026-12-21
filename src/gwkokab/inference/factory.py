@@ -1,23 +1,24 @@
 # Copyright 2023 The GWKokab Authors
 # SPDX-License-Identifier: Apache-2.0
 
-"""Factory for fetching the correct likelihood function based on the specified sampler
+"""Factory for fetching the correct likelihood class based on the specified sampler
 backend and analysis type.
 """
 
-from typing import Callable, Literal
+from typing import Literal, Type
 
+from gwkokab.inference.base import SamplerLikelihood
 from gwkokab.inference.flowMC_analytical_gwalk_poisson_likelihood import (
-    flowMC_analytical_gwalk_poisson_likelihood as flowMC_analytical_gwalk_poisson_likelihood,
+    FlowMCAnalyticalGWalkPoissonLikelihood as FlowMCAnalyticalGWalkPoissonLikelihood,
 )
 from gwkokab.inference.flowMC_discrete_poisson_likelihood import (
-    flowMC_discrete_poisson_likelihood as flowMC_discrete_poisson_likelihood,
+    FlowMCDiscretePoissonLikelihood as FlowMCDiscretePoissonLikelihood,
 )
 from gwkokab.inference.numpyro_analytical_gwalk_poisson_likelihood import (
-    numpyro_analytical_gwalk_poisson_likelihood as numpyro_analytical_gwalk_poisson_likelihood,
+    NumpyroAnalyticalGWalkPoissonLikelihood as NumpyroAnalyticalGWalkPoissonLikelihood,
 )
 from gwkokab.inference.numpyro_discrete_poisson_likelihood import (
-    numpyro_discrete_poisson_likelihood as numpyro_discrete_poisson_likelihood,
+    NumpyroDiscretePoissonLikelihood as NumpyroDiscretePoissonLikelihood,
 )
 from gwkokab.utils.exceptions import LoggedValueError
 
@@ -25,11 +26,11 @@ from gwkokab.utils.exceptions import LoggedValueError
 def get_likelihood_fn(
     sampler_name: Literal["flowMC", "numpyro"],
     analysis_type: Literal["discrete", "analytical_gwalk"],
-) -> Callable[..., Callable]:
-    """Fetch the likelihood factory for a sampler backend and analysis type.
+) -> Type[SamplerLikelihood]:
+    """Fetch the likelihood class for a sampler backend and analysis type.
 
-    The 2x2 of ``(sampler backend, data representation)`` maps onto the four modules of
-    :mod:`gwkokab.inference`. The sampler is chosen at runtime from ``sampler_cfg.json``
+    The 2x2 of ``(sampler backend, data representation)`` maps onto the four concrete classes
+    of :mod:`gwkokab.inference`. The sampler is chosen at runtime from ``sampler_cfg.json``
     rather than by the console script, which is why this dispatch exists.
 
     Parameters
@@ -41,8 +42,9 @@ def get_likelihood_fn(
 
     Returns
     -------
-    Callable[..., Callable]
-        The matching likelihood factory, which builds the callable the sampler runs.
+    Type[SamplerLikelihood]
+        The matching likelihood class; instantiating it gives the callable the sampler
+        runs.
 
     Raises
     ------
@@ -51,12 +53,12 @@ def get_likelihood_fn(
     """
     if sampler_name == "flowMC":
         if analysis_type == "analytical_gwalk":
-            return flowMC_analytical_gwalk_poisson_likelihood
-        return flowMC_discrete_poisson_likelihood
+            return FlowMCAnalyticalGWalkPoissonLikelihood
+        return FlowMCDiscretePoissonLikelihood
     if sampler_name == "numpyro":
         if analysis_type == "analytical_gwalk":
-            return numpyro_analytical_gwalk_poisson_likelihood
-        return numpyro_discrete_poisson_likelihood
+            return NumpyroAnalyticalGWalkPoissonLikelihood
+        return NumpyroDiscretePoissonLikelihood
 
     raise LoggedValueError(
         f"Unsupported sampler_name '{sampler_name}' or analysis_type '{analysis_type}'."

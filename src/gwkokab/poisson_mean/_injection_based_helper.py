@@ -367,7 +367,7 @@ def apply_injection_prior(data: Dict[str, Array], parameters: List[str]):
     redshift. For each coordinate the analysis asks for, this adds the corresponding
     column to ``data`` and multiplies the ``prior`` entry by the Jacobian of the change
     of variables, so the importance weights of
-    :func:`~gwkokab.poisson_mean.poisson_mean_from_sensitivity_injections` remain
+    :class:`~gwkokab.poisson_mean.InjectionPoissonMean` remain
     correct.
 
     The spin coordinates are the interesting case: :math:`\chi_{\text{eff}}` and

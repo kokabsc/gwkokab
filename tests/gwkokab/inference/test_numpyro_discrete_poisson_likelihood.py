@@ -18,18 +18,8 @@ from jax import numpy as jnp
 from numpyro.distributions import Normal, Uniform
 from numpyro.infer.util import log_density
 
-from gwkokab.inference import numpyro_discrete_poisson_likelihood
+from gwkokab.inference import NumpyroDiscretePoissonLikelihood
 from gwkokab.models.utils import JointDistribution, LazyJointDistribution
-
-
-def _model_args(data):
-    return (
-        data["data_group"],
-        data["log_ref_priors_group"],
-        data["masks_group"],
-        data["pmean_kwargs"],
-        data["N_pes"],
-    )
 
 
 def _build(
@@ -43,7 +33,7 @@ def _build(
     constants=None,
     variance_cut_threshold=None,
 ):
-    return numpyro_discrete_poisson_likelihood(
+    return NumpyroDiscretePoissonLikelihood(
         dist_fn=dist_fn,
         priors=JointDistribution(Uniform(0.0, 2.0)) if priors is None else priors,
         variables={"log_scale": Uniform(0.0, 2.0)} if variables is None else variables,
@@ -65,7 +55,7 @@ def test_log_density_is_prior_plus_likelihood(
     model = _build(model_factory(), estimator())
     data = discrete_data(n_events=n_events, n_samples=n_samples)
     value = jnp.asarray(log_scale)
-    density, _ = log_density(model, _model_args(data), {}, {"log_scale": value})
+    density, _ = log_density(model, (), data, {"log_scale": value})
     expected = n_events * log_scale + Uniform(0.0, 2.0).log_prob(value)
     chex.assert_trees_all_close(density, expected)
 
@@ -85,8 +75,8 @@ def test_trace_has_one_site_per_variable_plus_the_factor(
     )
     _, trace = log_density(
         model,
-        _model_args(discrete_data()),
-        {},
+        (),
+        discrete_data(),
         {"a_param": jnp.asarray(0.75), "z_param": jnp.asarray(1.25)},
     )
     assert list(trace) == ["a_param", "z_param", "log_likelihood"]
@@ -109,16 +99,14 @@ def test_variables_index_points_into_the_sorted_variable_list(
     )
     for index, log_scale in (({"log_scale": 0}, 0.25), ({"log_scale": 1}, 1.5)):
         model = _build(dist_fn, estimator(), variables=variables, variables_index=index)
-        density, _ = log_density(model, _model_args(data), {}, params)
+        density, _ = log_density(model, (), data, params)
         chex.assert_trees_all_close(density, jnp.asarray(3 * log_scale + prior_density))
 
 
 def test_constants_are_forwarded_to_the_model(model_factory, estimator, discrete_data):
     dist_fn = model_factory()
     model = _build(dist_fn, estimator(), constants={"mmin": jnp.asarray(5.0)})
-    log_density(
-        model, _model_args(discrete_data()), {}, {"log_scale": jnp.asarray(0.75)}
-    )
+    log_density(model, (), discrete_data(), {"log_scale": jnp.asarray(0.75)})
     assert dist_fn.last_call["mmin"] == 5.0
 
 
@@ -130,9 +118,7 @@ def test_model_is_built_with_validate_args(model_factory, estimator, discrete_da
     """
     dist_fn = model_factory()
     model = _build(dist_fn, estimator())
-    log_density(
-        model, _model_args(discrete_data()), {}, {"log_scale": jnp.asarray(0.75)}
-    )
+    log_density(model, (), discrete_data(), {"log_scale": jnp.asarray(0.75)})
     assert dist_fn.last_call["validate_args"] is True
 
 
@@ -143,8 +129,8 @@ def test_estimator_receives_pmean_kwargs_from_the_model_args(
     model = _build(model_factory(), est)
     log_density(
         model,
-        _model_args(discrete_data(T_obs=3.0)),
-        {},
+        (),
+        discrete_data(T_obs=3.0),
         {"log_scale": jnp.asarray(0.75)},
     )
     assert len(est.calls) == 1
@@ -163,7 +149,7 @@ def test_multiple_buckets(model_factory, estimator):
     }
     model = _build(model_factory(), estimator())
     value = jnp.asarray(0.75)
-    density, _ = log_density(model, _model_args(data), {}, {"log_scale": value})
+    density, _ = log_density(model, (), data, {"log_scale": value})
     n_events = sum(e for e, _ in counts)
     expected = (
         n_events * 0.75
@@ -183,13 +169,11 @@ def test_where_fns_none_leaves_the_likelihood_untouched(
 ):
     data = discrete_data()
     params = {"log_scale": jnp.asarray(0.75)}
-    plain, _ = log_density(
-        _build(model_factory(), estimator()), _model_args(data), {}, params
-    )
+    plain, _ = log_density(_build(model_factory(), estimator()), (), data, params)
     guarded, _ = log_density(
         _build(model_factory(), estimator(), where_fns=[]),
-        _model_args(data),
-        {},
+        (),
+        data,
         params,
     )
     chex.assert_trees_all_close(plain, guarded)
@@ -200,17 +184,15 @@ def test_satisfied_where_fns_do_not_change_the_value(
 ):
     data = discrete_data()
     params = {"log_scale": jnp.asarray(0.75)}
-    plain, _ = log_density(
-        _build(model_factory(), estimator()), _model_args(data), {}, params
-    )
+    plain, _ = log_density(_build(model_factory(), estimator()), (), data, params)
     guarded, _ = log_density(
         _build(
             model_factory(),
             estimator(),
             where_fns=[lambda **kwargs: kwargs["log_scale"] < 2.0],
         ),
-        _model_args(data),
-        {},
+        (),
+        data,
         params,
     )
     chex.assert_trees_all_close(plain, guarded)
@@ -223,7 +205,7 @@ def test_failing_where_fn_gives_minus_inf(model_factory, estimator, discrete_dat
         where_fns=[lambda **kwargs: kwargs["log_scale"] < 0.5],
     )
     density, _ = log_density(
-        model, _model_args(discrete_data()), {}, {"log_scale": jnp.asarray(0.75)}
+        model, (), discrete_data(), {"log_scale": jnp.asarray(0.75)}
     )
     assert bool(jnp.isneginf(density))
 
@@ -237,7 +219,7 @@ def test_where_fns_are_combined_with_logical_and(
     failing = [lambda **kwargs: kwargs["log_scale"] > 1.0]
     for where_fns in (passing + failing, failing + passing):
         model = _build(model_factory(), estimator(), where_fns=where_fns)
-        density, _ = log_density(model, _model_args(data), {}, params)
+        density, _ = log_density(model, (), data, params)
         assert bool(jnp.isneginf(density))
 
 
@@ -254,9 +236,7 @@ def test_where_fns_receive_constants(model_factory, estimator, discrete_data):
         where_fns=[where_fn],
         constants={"mmin": jnp.asarray(5.0)},
     )
-    log_density(
-        model, _model_args(discrete_data()), {}, {"log_scale": jnp.asarray(0.75)}
-    )
+    log_density(model, (), discrete_data(), {"log_scale": jnp.asarray(0.75)})
     assert set(seen) == {"mmin", "log_scale"}
 
 
@@ -268,7 +248,7 @@ def test_where_fns_sanitise_a_nan_likelihood(model_factory, estimator, discrete_
         where_fns=[lambda **kwargs: jnp.asarray(True)],
     )
     density, _ = log_density(
-        model, _model_args(discrete_data()), {}, {"log_scale": jnp.asarray(0.75)}
+        model, (), discrete_data(), {"log_scale": jnp.asarray(0.75)}
     )
     assert bool(jnp.isneginf(density))
 
@@ -283,7 +263,7 @@ def test_nan_likelihood_survives_without_where_fns(
     """
     model = _build(model_factory(), estimator(mean=jnp.nan))
     density, _ = log_density(
-        model, _model_args(discrete_data()), {}, {"log_scale": jnp.asarray(0.75)}
+        model, (), discrete_data(), {"log_scale": jnp.asarray(0.75)}
     )
     assert bool(jnp.isnan(density))
 
@@ -299,8 +279,8 @@ def test_variance_cut_threshold_is_applied(model_factory, estimator, discrete_da
     est_variance, threshold = 4.0, 1.0
     plain, _ = log_density(
         _build(model_factory(), estimator(variance=est_variance)),
-        _model_args(data),
-        {},
+        (),
+        data,
         params,
     )
     tapered, _ = log_density(
@@ -309,8 +289,8 @@ def test_variance_cut_threshold_is_applied(model_factory, estimator, discrete_da
             estimator(variance=est_variance),
             variance_cut_threshold=threshold,
         ),
-        _model_args(data),
-        {},
+        (),
+        data,
         params,
     )
     chex.assert_trees_all_close(
@@ -357,7 +337,7 @@ def test_lazy_prior_samples_the_dependent_distribution(
     )
     data = discrete_data(n_events=3, n_samples=5)
     params = {"a": jnp.asarray(0.3), "b": jnp.asarray(0.7)}
-    density, trace = log_density(model, _model_args(data), {}, params)
+    density, trace = log_density(model, (), data, params)
     expected = (
         3 * 0.7
         + float(Uniform(0.0, 1.0).log_prob(jnp.asarray(0.3)))
@@ -382,9 +362,9 @@ def test_lazy_prior_dependency_actually_moves_with_its_parent(
         variables=_lazy_variables(),
         variables_index={"log_scale": 1},
     )
-    args = _model_args(discrete_data(n_events=3, n_samples=5))
+    data = discrete_data(n_events=3, n_samples=5)
     densities = [
-        log_density(model, args, {}, {"a": jnp.asarray(a), "b": jnp.asarray(0.7)})[0]
+        log_density(model, (), data, {"a": jnp.asarray(a), "b": jnp.asarray(0.7)})[0]
         for a in (0.1, 0.9)
     ]
     deltas = [
@@ -408,8 +388,8 @@ def test_lazy_prior_respects_where_fns(model_factory, estimator, discrete_data):
     )
     density, _ = log_density(
         model,
-        _model_args(discrete_data()),
-        {},
+        (),
+        discrete_data(),
         {"a": jnp.asarray(0.3), "b": jnp.asarray(0.7)},
     )
     assert bool(jnp.isneginf(density))

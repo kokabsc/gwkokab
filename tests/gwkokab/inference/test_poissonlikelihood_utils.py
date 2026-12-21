@@ -20,11 +20,46 @@ from numpyro.distributions import LogNormal, Uniform
 from scipy.special import logsumexp
 
 from gwkokab.inference.poissonlikelihood_utils import (
-    analytical_gwalk_poisson_likelihood_fn,
-    discrete_poisson_likelihood_fn,
+    AnalyticalGWalkPoissonLikelihood,
+    DiscretePoissonLikelihood,
     variance_tapering_fn,
 )
 from gwkokab.models.utils import JointDistribution, ScaledMixture
+
+
+def discrete_poisson_likelihood_fn(
+    model_instance,
+    poisson_mean_estimator,
+    data_group,
+    log_ref_priors_group,
+    masks_group,
+    pmean_kwargs,
+    N_pes,
+    variance_cut_threshold,
+):
+    """Build a :class:`DiscretePoissonLikelihood` and evaluate it in one go."""
+    return DiscretePoissonLikelihood(poisson_mean_estimator, variance_cut_threshold)(
+        model_instance,
+        pmean_kwargs,
+        data_group=data_group,
+        log_ref_priors_group=log_ref_priors_group,
+        masks_group=masks_group,
+        N_pes=N_pes,
+    )
+
+
+def analytical_gwalk_poisson_likelihood_fn(
+    model_instance,
+    poisson_mean_estimator,
+    samples_stack,
+    ln_offsets,
+    pmean_kwargs,
+    variance_cut_threshold,
+):
+    """Build an :class:`AnalyticalGWalkPoissonLikelihood` and evaluate it in one go."""
+    return AnalyticalGWalkPoissonLikelihood(
+        poisson_mean_estimator, variance_cut_threshold
+    )(model_instance, pmean_kwargs, samples_stack=samples_stack, ln_offsets=ln_offsets)
 
 
 def _reference_discrete(
@@ -147,7 +182,7 @@ def test_variance_tapering_jit():
 
 
 ###############################################################################
-# discrete_poisson_likelihood_fn -- closed form
+# DiscretePoissonLikelihood -- closed form
 ###############################################################################
 
 
@@ -344,7 +379,7 @@ def test_discrete_normalises_by_sample_count(mixture, estimator, n_pe):
 def test_discrete_does_not_apply_a_support_mask(mixture, estimator):
     """The discrete form trusts ``masks_group``; it never calls ``support.check``.
 
-    This is a real asymmetry with :func:`analytical_gwalk_poisson_likelihood_fn`, which
+    This is a real asymmetry with :class:`AnalyticalGWalkPoissonLikelihood`, which
     *does* mask on the support. NumPyro's ``Uniform.log_prob`` returns its (finite)
     constant density everywhere, so an unmasked out-of-support sample is silently kept
     here — the caller is responsible for the mask.
@@ -431,7 +466,7 @@ def test_discrete_requires_t_obs(mixture, estimator, discrete_data):
 
 
 ###############################################################################
-# discrete_poisson_likelihood_fn -- variance tapering
+# DiscretePoissonLikelihood -- variance tapering
 ###############################################################################
 
 
@@ -515,7 +550,7 @@ def test_discrete_non_finite_variance_is_tapered_to_minus_inf(
 
 
 ###############################################################################
-# discrete_poisson_likelihood_fn -- against an independent implementation
+# DiscretePoissonLikelihood -- against an independent implementation
 ###############################################################################
 
 
@@ -591,7 +626,7 @@ def test_discrete_reference_case_exercises_the_taper(normal_mixture, estimator):
 
 
 ###############################################################################
-# discrete_poisson_likelihood_fn -- transformations
+# DiscretePoissonLikelihood -- transformations
 ###############################################################################
 
 
@@ -646,7 +681,7 @@ def test_discrete_is_jittable(mixture, estimator, discrete_data):
 
 
 ###############################################################################
-# analytical_gwalk_poisson_likelihood_fn
+# AnalyticalGWalkPoissonLikelihood
 ###############################################################################
 
 

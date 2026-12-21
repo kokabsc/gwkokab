@@ -6,7 +6,7 @@
 flowMC hands the log-posterior a flat parameter vector plus a data dict, and expects a
 finite scalar or ``-inf`` back — never a NaN, which would poison every walker. The
 tests below pin down the three jobs the wrapper does on top of
-:func:`~gwkokab.inference.poissonlikelihood_utils.discrete_poisson_likelihood_fn`:
+:class:`~gwkokab.inference.poissonlikelihood_utils.DiscretePoissonLikelihood`:
 mapping the vector onto model keyword arguments, adding the prior, and sanitising the
 result.
 """
@@ -18,7 +18,7 @@ import pytest
 from jax import numpy as jnp
 from numpyro.distributions import Normal, Uniform
 
-from gwkokab.inference import flowMC_discrete_poisson_likelihood
+from gwkokab.inference import FlowMCDiscretePoissonLikelihood
 from gwkokab.models.utils import JointDistribution
 
 
@@ -37,7 +37,7 @@ def _build(
     priors = JointDistribution(Uniform(0.0, 2.0)) if priors is None else priors
     dist_fn = model_factory() if dist_fn is None else dist_fn
     est = estimator() if est is None else est
-    log_posterior = flowMC_discrete_poisson_likelihood(
+    log_posterior = FlowMCDiscretePoissonLikelihood(
         dist_fn=dist_fn,
         priors=priors,
         variables=None,
@@ -70,9 +70,9 @@ def test_variables_index_selects_the_right_component(
     """``variables_index`` is the only thing tying a vector slot to a name.
 
     The mapping is checked through the returned value rather than through the recorded
-    arguments, because the wrapper is JIT-compiled and the recorded arguments are
-    tracers. With a uniform model the log-likelihood is exactly ``n_events *
-    log_scale``, so the slot that was read is directly readable off the result.
+    arguments, because under ``jit`` the recorded arguments are tracers. With a uniform
+    model the log-likelihood is exactly ``n_events * log_scale``, so the slot that was
+    read is directly readable off the result.
     """
     dist_fn = model_factory()
     priors = JointDistribution(Uniform(0.0, 2.0), Uniform(0.0, 2.0))
@@ -82,7 +82,7 @@ def test_variables_index_selects_the_right_component(
         ({"unused": 0, "log_scale": 1}, 1.5),
         ({"log_scale": 0, "unused": 1}, 0.25),
     ):
-        log_posterior = flowMC_discrete_poisson_likelihood(
+        log_posterior = FlowMCDiscretePoissonLikelihood(
             dist_fn=dist_fn,
             priors=priors,
             variables=None,
@@ -115,7 +115,7 @@ def test_variables_argument_is_unused(model_factory, estimator, discrete_data):
     """The wrapper deletes ``variables`` outright; passing junk must not matter."""
     data = discrete_data()
     results = [
-        flowMC_discrete_poisson_likelihood(
+        FlowMCDiscretePoissonLikelihood(
             dist_fn=model_factory(),
             priors=JointDistribution(Uniform(0.0, 2.0)),
             variables=variables,

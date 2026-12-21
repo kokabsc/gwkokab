@@ -4,8 +4,8 @@
 """Tests for the flowMC analytical-GWalk log-posterior wrapper.
 
 This wrapper is the analytical-GWalk twin of the discrete one, but with two deliberate
-differences that the tests pin down: it takes its arguments positionally with
-``constant_params`` in the middle, and it has no ``where_fns`` guard at all.
+differences that the tests pin down: its constructor takes its arguments positionally
+with ``constant_params`` in the middle, and it has no ``where_fns`` guard at all.
 """
 
 import chex
@@ -15,7 +15,7 @@ import pytest
 from jax import numpy as jnp
 from numpyro.distributions import Normal, Uniform
 
-from gwkokab.inference import flowMC_analytical_gwalk_poisson_likelihood
+from gwkokab.inference import FlowMCAnalyticalGWalkPoissonLikelihood
 from gwkokab.models.utils import JointDistribution
 
 
@@ -30,7 +30,7 @@ def _build(
 ):
     priors = JointDistribution(Uniform(0.0, 2.0)) if priors is None else priors
     return (
-        flowMC_analytical_gwalk_poisson_likelihood(
+        FlowMCAnalyticalGWalkPoissonLikelihood(
             dist_fn,
             priors,
             None,
@@ -90,7 +90,7 @@ def test_variables_argument_is_unused(model_factory, estimator, analytical_data)
     x = jnp.asarray([0.75])
     priors = JointDistribution(Uniform(0.0, 2.0))
     results = [
-        flowMC_analytical_gwalk_poisson_likelihood(
+        FlowMCAnalyticalGWalkPoissonLikelihood(
             model_factory(),
             priors,
             variables,
@@ -160,8 +160,8 @@ def test_variance_cut_threshold_is_applied(model_factory, estimator, analytical_
 
 
 def test_is_jittable(model_factory, estimator, analytical_data):
-    """Unlike the discrete wrapper this one is returned unjitted, but the caller still
-    has to be able to compile it.
+    """The wrapper is not jitted itself, but the caller still has to be able to compile
+    it.
     """
     log_posterior, priors = _build(model_factory(), estimator())
     data = analytical_data(n_events=3, n_samples=5)

@@ -40,7 +40,7 @@ An analysis is the product of three independent axes, composed by multiple inher
 
 So `analysis/n_pls_m_gs/discrete.py` defines `NPowerlawMGaussianDiscreteAnalysis(NPowerlawMGaussianCore, DiscreteBase)` and then two trivial subclasses that mix in `FlowMCBase` or `NumpyroBase`. The sampler mixin supplies `driver()`; the data-representation base supplies `run()` and `read_data()`. `main()` picks the class after reading the sampler config.
 
-Likelihoods are picked by `inference/factory.py::get_likelihood_fn(sampler_name, analysis_type)`, which maps the 2×2 to the four modules in `inference/`. Those wrap the pure math in `inference/poissonlikelihood_utils.py` (`discrete_poisson_likelihood_fn` / `analytical_gwalk_poisson_likelihood_fn`): the inhomogeneous-Poisson log-likelihood `-μ(Λ) + Σ_n log Σ_k [p(ω_k|Λ)/π_k]`, with optional variance tapering when `--variance-cut-threshold` is set.
+Likelihoods are picked by `inference/factory.py::get_likelihood_fn(sampler_name, analysis_type)`, which maps the 2×2 to four `equinox.Module` classes, one per module in `inference/` (`FlowMCDiscretePoissonLikelihood`, …). Each is a thin subclass pairing a sampler adapter from `inference/base.py` (`FlowMCPoissonLikelihood`: `log_posterior(x, data)`; `NumpyroPoissonLikelihood`: a NumPyro model taking the data as keyword arguments) with the pure math in `inference/poissonlikelihood_utils.py` (`PoissonLikelihood` and its `DiscretePoissonLikelihood` / `AnalyticalGWalkPoissonLikelihood` subclasses, which differ only in `events_log_likelihood`): the inhomogeneous-Poisson log-likelihood `-μ(Λ) + Σ_n log Σ_k [p(ω_k|Λ)/π_k]`, with optional variance tapering when `--variance-cut-threshold` is set.
 
 `AnalysisBase.run()` sequence: `classify_model_parameters()` → `read_data()` → build the Poisson-mean estimator → build `logpdf` via `likelihood_fn` → `driver()`.
 
@@ -70,7 +70,7 @@ Four JSON files, all Pydantic models with `extra="forbid"` (a typo raises `Valid
 
 The `gwk_*_cfg_template` console scripts dump starter versions of these.
 
-`--pmean-cfg`'s `estimator_type` is a Pydantic discriminator picking one loader in `inference_io/_poisson_mean.py`, whose `get_estimators()` calls into `poisson_mean/`: `neural_vt` → `poisson_mean_from_neural_vt`, `neural_pdet` → `poisson_mean_from_neural_pdet`, `injection` → `poisson_mean_from_sensitivity_injections` (with `far_cut`/`snr_cut`). `custom` loads `python_module_path` by file path and calls its `custom_poisson_mean_estimator(key, parameters, filename, **kwargs)`.
+`--pmean-cfg`'s `estimator_type` is a Pydantic discriminator picking one loader in `inference_io/_poisson_mean.py`, whose `get_estimators()` builds an `equinox.Module` estimator from `poisson_mean/` and returns its `(log_sensitivity_fn, estimator, call_kwargs)` triple: `neural_vt` → `NeuralVTPoissonMean`, `neural_pdet` → `NeuralPdetPoissonMean`, `injection` → `InjectionPoissonMean` (with `far_cut`/`snr_cut`). All subclass `PoissonMeanEstimator` in `poisson_mean/_base.py`; the two neural ones share `NeuralPoissonMean` and differ only in `log_sensitivity` / `component_log_norm`. `custom` loads `python_module_path` by file path and calls its `custom_poisson_mean_estimator(key, parameters, filename, **kwargs)`.
 
 ### Output
 

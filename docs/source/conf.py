@@ -184,8 +184,7 @@ def skip_util_classes(app, what, name: str, obj, skip, options):
         skip = True
         return skip
     # A function re-exported by a package under the name of the module that defines it
-    # (``gwkokab.inference.flowMC_discrete_poisson_likelihood``) would be described
-    # twice under one name; the module's own page keeps it.
+    # would be described twice under one name; the module's own page keeps it.
     if what == "function" and name in sys.modules:
         skip = True
         return skip

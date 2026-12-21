@@ -9,7 +9,7 @@ from numpyro.distributions import Uniform
 
 from gwkokab.models.utils import JointDistribution, ScaledMixture
 from gwkokab.parameters import Parameters as P
-from gwkokab.poisson_mean import poisson_mean_from_neural_vt
+from gwkokab.poisson_mean import NeuralVTPoissonMean
 from gwkokab.utils.exceptions import LoggedTypeError, LoggedValueError
 
 
@@ -31,45 +31,41 @@ def _mixture(log_scales):
 def test_invalid_parameters_empty(linear_model_file):
     filename = linear_model_file(NAMES, [1.0, 1.0])
     with pytest.raises(LoggedValueError, match="cannot be empty"):
-        poisson_mean_from_neural_vt(jrd.key(0), [], filename)
+        NeuralVTPoissonMean(jrd.key(0), [], filename)
 
 
 @pytest.mark.parametrize("parameters", [{"a", "b"}, 3, iter(PARAMETERS)])
 def test_invalid_parameters_not_a_sequence(linear_model_file, parameters):
     filename = linear_model_file(NAMES, [1.0, 1.0])
     with pytest.raises(LoggedTypeError, match="must be a Sequence"):
-        poisson_mean_from_neural_vt(jrd.key(0), parameters, filename)
+        NeuralVTPoissonMean(jrd.key(0), parameters, filename)
 
 
 def test_invalid_parameters_not_strings(linear_model_file):
     filename = linear_model_file(NAMES, [1.0, 1.0])
     with pytest.raises(LoggedTypeError, match="must be strings"):
-        poisson_mean_from_neural_vt(jrd.key(0), [P.REDSHIFT.value, 1], filename)
+        NeuralVTPoissonMean(jrd.key(0), [P.REDSHIFT.value, 1], filename)
 
 
 @pytest.mark.parametrize("batch_size", [1.5, "8"])
 def test_invalid_batch_size_type(linear_model_file, batch_size):
     filename = linear_model_file(NAMES, [1.0, 1.0])
     with pytest.raises(LoggedTypeError, match="must be an integer"):
-        poisson_mean_from_neural_vt(
-            jrd.key(0), PARAMETERS, filename, batch_size=batch_size
-        )
+        NeuralVTPoissonMean(jrd.key(0), PARAMETERS, filename, batch_size=batch_size)
 
 
 @pytest.mark.parametrize("batch_size", [0, -3])
 def test_invalid_batch_size_value(linear_model_file, batch_size):
     filename = linear_model_file(NAMES, [1.0, 1.0])
     with pytest.raises(LoggedValueError, match="positive integer"):
-        poisson_mean_from_neural_vt(
-            jrd.key(0), PARAMETERS, filename, batch_size=batch_size
-        )
+        NeuralVTPoissonMean(jrd.key(0), PARAMETERS, filename, batch_size=batch_size)
 
 
 def test_missing_parameter_for_model(linear_model_file):
     """The model's own parameters must all be present in ``parameters``."""
     filename = linear_model_file(NAMES, [1.0, 1.0])
     with pytest.raises(LoggedValueError, match="Missing"):
-        poisson_mean_from_neural_vt(
+        NeuralVTPoissonMean(
             jrd.key(0), [P.PRIMARY_MASS_SOURCE.value, P.ECCENTRICITY.value], filename
         )
 
@@ -79,7 +75,9 @@ def test_log_vt_reorders_columns(linear_model_file):
     coefficients = [1.0, 10.0]
     bias = 0.5
     filename = linear_model_file(NAMES, coefficients, bias)
-    log_vt, _, _ = poisson_mean_from_neural_vt(jrd.key(0), PARAMETERS, filename)
+    log_vt, _, _ = NeuralVTPoissonMean(
+        jrd.key(0), PARAMETERS, filename
+    ).get_estimators()
 
     # columns are (redshift, mass_1_source); the model wants (mass_1_source, redshift)
     x = jnp.asarray([[0.2, 30.0], [0.7, 12.0], [0.0, -4.0]])
@@ -91,7 +89,9 @@ def test_extra_parameters_are_ignored(linear_model_file):
     """Columns the network was not trained on must not influence ``log_vt``."""
     filename = linear_model_file(NAMES, [1.0, 10.0], 0.5)
     parameters = [*PARAMETERS, P.ECCENTRICITY.value]
-    log_vt, _, _ = poisson_mean_from_neural_vt(jrd.key(0), parameters, filename)
+    log_vt, _, _ = NeuralVTPoissonMean(
+        jrd.key(0), parameters, filename
+    ).get_estimators()
 
     x = jnp.asarray([[0.2, 30.0, 0.0], [0.2, 30.0, 1e3]])
     np.testing.assert_allclose(log_vt(x)[0], log_vt(x)[1], rtol=1e-6)
@@ -99,9 +99,9 @@ def test_extra_parameters_are_ignored(linear_model_file):
 
 def test_time_scale_is_returned(linear_model_file):
     filename = linear_model_file(NAMES, [0.0, 0.0])
-    _, _, kwargs = poisson_mean_from_neural_vt(
+    _, _, kwargs = NeuralVTPoissonMean(
         jrd.key(0), PARAMETERS, filename, time_scale=7.5
-    )
+    ).get_estimators()
     assert kwargs == {"T_obs": 7.5}
 
 
@@ -114,13 +114,13 @@ def test_constant_vt_gives_exact_mean_and_zero_variance(linear_model_file, num_s
     v_0 = 0.3
     time_scale = 3.0
     filename = linear_model_file(NAMES, [0.0, 0.0], float(np.log(v_0)))
-    _, poisson_mean, kwargs = poisson_mean_from_neural_vt(
+    _, poisson_mean, kwargs = NeuralVTPoissonMean(
         jrd.key(0),
         PARAMETERS,
         filename,
         num_samples=num_samples,
         time_scale=time_scale,
-    )
+    ).get_estimators()
 
     log_scales = jnp.log(jnp.asarray([2.0, 5.0]))
     mean, variance = poisson_mean(_mixture(log_scales), kwargs["T_obs"])
@@ -140,9 +140,9 @@ def test_matches_reference_implementation(linear_model_file):
     time_scale = 1.7
     filename = linear_model_file(NAMES, [-0.05, -1.0], -1.0)
     key = jrd.key(7)
-    log_vt, poisson_mean, kwargs = poisson_mean_from_neural_vt(
+    log_vt, poisson_mean, kwargs = NeuralVTPoissonMean(
         key, PARAMETERS, filename, num_samples=num_samples, time_scale=time_scale
-    )
+    ).get_estimators()
 
     log_scales = jnp.log(jnp.asarray([2.0, 0.5]))
     mixture = _mixture(log_scales)
@@ -170,9 +170,9 @@ def test_scaling_with_observation_time(linear_model_file, time_scale):
     log_scales = jnp.log(jnp.asarray([2.0, 0.5]))
 
     def _estimate(t):
-        _, poisson_mean, kwargs = poisson_mean_from_neural_vt(
+        _, poisson_mean, kwargs = NeuralVTPoissonMean(
             jrd.key(3), PARAMETERS, filename, num_samples=32, time_scale=t
-        )
+        ).get_estimators()
         return poisson_mean(_mixture(log_scales), kwargs["T_obs"])
 
     mean, variance = _estimate(1.0)
@@ -185,9 +185,9 @@ def test_scaling_with_observation_time(linear_model_file, time_scale):
 def test_scaling_with_rates(linear_model_file):
     """The mean is linear in the component rates :math:`\\exp(\\log R_k)`."""
     filename = linear_model_file(NAMES, [-0.05, -1.0], -1.0)
-    _, poisson_mean, kwargs = poisson_mean_from_neural_vt(
+    _, poisson_mean, kwargs = NeuralVTPoissonMean(
         jrd.key(3), PARAMETERS, filename, num_samples=32
-    )
+    ).get_estimators()
 
     log_scales = jnp.log(jnp.asarray([2.0, 0.5]))
     mean, variance = poisson_mean(_mixture(log_scales), kwargs["T_obs"])
@@ -202,9 +202,9 @@ def test_scaling_with_rates(linear_model_file):
 def test_variance_is_non_negative(linear_model_file):
     """Cauchy-Schwarz guarantees ``term1 >= term2`` for every component."""
     filename = linear_model_file(NAMES, [-0.2, -3.0], 1.0)
-    _, poisson_mean, kwargs = poisson_mean_from_neural_vt(
+    _, poisson_mean, kwargs = NeuralVTPoissonMean(
         jrd.key(11), PARAMETERS, filename, num_samples=64
-    )
+    ).get_estimators()
     _, variance = poisson_mean(
         _mixture(jnp.log(jnp.asarray([2.0, 0.5]))), kwargs["T_obs"]
     )
@@ -218,9 +218,9 @@ def test_batch_size_does_not_change_the_estimate(linear_model_file, batch_size):
     log_scales = jnp.log(jnp.asarray([2.0, 0.5]))
 
     def _estimate(size):
-        _, poisson_mean, kwargs = poisson_mean_from_neural_vt(
+        _, poisson_mean, kwargs = NeuralVTPoissonMean(
             jrd.key(5), PARAMETERS, filename, batch_size=size, num_samples=32
-        )
+        ).get_estimators()
         return poisson_mean(_mixture(log_scales), kwargs["T_obs"])
 
     np.testing.assert_allclose(_estimate(batch_size), _estimate(None), rtol=1e-5)
@@ -231,9 +231,9 @@ def test_mean_is_differentiable_in_log_scales(linear_model_file):
     :math:`\sum_k \partial\mu/\partial\log R_k = \mu`.
     """
     filename = linear_model_file(NAMES, [-0.05, -1.0], -1.0)
-    _, poisson_mean, kwargs = poisson_mean_from_neural_vt(
+    _, poisson_mean, kwargs = NeuralVTPoissonMean(
         jrd.key(5), PARAMETERS, filename, num_samples=32
-    )
+    ).get_estimators()
 
     def _mean(log_scales):
         return poisson_mean(_mixture(log_scales), kwargs["T_obs"])[0]

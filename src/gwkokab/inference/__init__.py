@@ -5,19 +5,25 @@
 """Provides essential classes and functions for the inference module."""
 
 from . import factory as factory
+from .base import (
+    FlowMCPoissonLikelihood as FlowMCPoissonLikelihood,
+    NumpyroPoissonLikelihood as NumpyroPoissonLikelihood,
+    SamplerLikelihood as SamplerLikelihood,
+)
 from .flowMC_analytical_gwalk_poisson_likelihood import (
-    flowMC_analytical_gwalk_poisson_likelihood as flowMC_analytical_gwalk_poisson_likelihood,
+    FlowMCAnalyticalGWalkPoissonLikelihood as FlowMCAnalyticalGWalkPoissonLikelihood,
 )
 from .flowMC_discrete_poisson_likelihood import (
-    flowMC_discrete_poisson_likelihood as flowMC_discrete_poisson_likelihood,
+    FlowMCDiscretePoissonLikelihood as FlowMCDiscretePoissonLikelihood,
 )
 from .numpyro_analytical_gwalk_poisson_likelihood import (
-    numpyro_analytical_gwalk_poisson_likelihood as numpyro_analytical_gwalk_poisson_likelihood,
+    NumpyroAnalyticalGWalkPoissonLikelihood as NumpyroAnalyticalGWalkPoissonLikelihood,
 )
 from .numpyro_discrete_poisson_likelihood import (
-    numpyro_discrete_poisson_likelihood as numpyro_discrete_poisson_likelihood,
+    NumpyroDiscretePoissonLikelihood as NumpyroDiscretePoissonLikelihood,
 )
 from .poissonlikelihood_utils import (
-    analytical_gwalk_poisson_likelihood_fn as analytical_gwalk_poisson_likelihood_fn,
-    discrete_poisson_likelihood_fn as discrete_poisson_likelihood_fn,
+    AnalyticalGWalkPoissonLikelihood as AnalyticalGWalkPoissonLikelihood,
+    DiscretePoissonLikelihood as DiscretePoissonLikelihood,
+    PoissonLikelihood as PoissonLikelihood,
 )
