@@ -2,8 +2,13 @@
 
 `DiscretePELoader` turns a glob pattern into a list of events, reads each event's
 posterior samples out of an HDF5 file, optionally sub-samples them, and computes the log
-of the reference prior that the original parameter-estimation run assumed. It is the data
-side of the [discrete likelihood](../examples/ecc_plus_spin/inference_from_posterior_samples.md),
+of the reference prior that the original parameter-estimation run assumed. It is a
+subclass of [`gwio`](https://gwio.readthedocs.io/)'s `GWTCLoader`, and its configuration,
+`DiscretePEConfig`, a subclass of
+[`gwio.GWTCConfig`](https://gwio.readthedocs.io/en/latest/configuration.html#catalogue-settings);
+the configuration file holds every field but `parameters`, which the running analysis
+supplies. It is the data side of the
+[discrete likelihood](../examples/ecc_plus_spin/inference_from_posterior_samples.md),
 where each event contributes a Monte Carlo sum over its samples
 
 $$
@@ -22,7 +27,7 @@ One key is required:
 
 ```json
 {
-    "regex": "../data/event_*.hdf5"
+    "pattern": "../data/event_*.hdf5"
 }
 ```
 
@@ -33,150 +38,150 @@ reference prior.
 ```python
 from gwkokab.analysis.core.inference_io import DiscretePELoader
 
-loader = DiscretePELoader.read_from_json("data_loader_cfg.json")
-data, log_ref_priors = loader.load(
-    ("mass_1_source", "mass_2_source", "redshift", "chi_eff")
+loader = DiscretePELoader.from_json(
+    "data_loader_cfg.json",
+    parameters=("mass_1_source", "mass_2_source", "redshift", "chi_eff"),
 )
+catalog = loader.load()
 ```
 
-`load` returns two lists of length $N$, one entry per event. `data[n]` has shape
-`(M_n, len(parameters))` with columns in exactly the order you asked for, and
-`log_ref_priors[n]` has shape `(M_n,)`. The number of samples $M_n$ may differ between
-events; the analysis handles that by
-[bucketing](../examples/ecc_plus_spin/inference_from_posterior_samples.md#buckets).
+`load` returns a `gwio.Catalog` of $N$ events, indexed by position or by name. Each
+`event.samples` has shape `(M_n, len(parameters))` with columns in exactly the order you
+asked for, and `event.log_prior` has shape `(M_n,)`, or is `None` when no prior is
+configured. The number of samples $M_n$ may differ between events; the analysis handles
+that by [bucketing](../examples/ecc_plus_spin/inference_from_posterior_samples.md#buckets).
 
-Downstream, the likelihood computes `model_log_prob - log_ref_priors`, so a value of zero
-means "flat reference prior, nothing to divide out".
+Downstream, the likelihood computes `model_log_prob - log_ref_priors`, and an event with
+no prior is given zeros, which means "flat reference prior, nothing to divide out".
 
 ## Fields
 
-### `regex`
+The fields are those of `gwio.GWTCConfig`, whose
+[own documentation](https://gwio.readthedocs.io/en/latest/configuration.html#catalogue-settings)
+is the full reference. The ones an analysis is most likely to set are described here,
+along with the two places where `DiscretePEConfig` differs: `regex` is accepted as another
+name for `pattern`, and `datasets` has a different default. `parameters` must **not**
+appear in the file; it is supplied by the analysis.
 
-**Required.** Despite the name this is a **glob** pattern, not a regular expression — it
-is passed to [`glob.glob`](https://docs.python.org/3/library/glob.html#glob.glob), so
-`*`, `?` and `[0-9]` work but `.*` and `+` do not. Matches are sorted, and that sorted
-order is the event order used everywhere downstream.
+### `pattern`
 
-If the pattern matches nothing, the loader raises immediately rather than proceeding with
-an empty analysis:
+**Required**, unless `files` lists the event files explicitly. A **glob** pattern, not a
+regular expression — it is passed to
+[`glob.glob`](https://docs.python.org/3/library/glob.html#glob.glob), so `*`, `?` and
+`[0-9]` work but `.*` and `+` do not. Events are ordered by name, and that order is the
+event order used everywhere downstream.
+
+`regex` is accepted as another name for this field, so a file that names its events the
+way [`AnalyticalGWalkPELoader`](./analytical_gwalk_pe_loader.md) does can be shared
+between the two. Giving both is an error.
+
+If the pattern matches nothing, the configuration is rejected as it is read rather than
+proceeding with an empty analysis:
 
 ```text
-LoggedFileNotFoundError: No files matched the regex pattern: ../data/event_*.hdf5
+ValidationError: ... no file matches the pattern '../data/event_*.hdf5'
 ```
-
-Recursive `**` is not enabled, so it behaves as a single `*`. To pull events from a tree
-of directories, either list them under one directory or use an explicit pattern such as
-`../data/*/posterior.hdf5`.
 
 ```{admonition} Event names
 :class: note
 
-Several fields below are keyed by *event name*, which is the file's stem: the basename
-with directory and extension stripped. `../data/GW150914_result.hdf5` has the event name
-`GW150914_result`. Get the name wrong and the override simply does not apply: the loader
-falls back to the default and logs which prior or dataset it used, so the run log is where
-to check.
+Several fields below are keyed by *event name*. By default that is the first match of
+`GW\d{6}(?:_\d{6})?` in the file's name, so
+`IGWN-GWTC3p0-v1-GW190521_074359_PEDataRelease.h5` is the event `GW190521_074359`; a file
+whose name has no such match is named by its stem, so `../data/event_0.hdf5` is `event_0`.
+`event_name_regex` changes the rule. An override that names an event the catalogue does not
+have is rejected when the configuration is read, with the list of events it does have.
 ```
 
-### `default_datasets`
+### `datasets`
 
-Default `["/GWKokabSyntheticDiscretePE/posterior_samples"]`. HDF5 paths to try, **in
-order of preference**; the first one present in a given file wins. This is what makes a
-single configuration work across a heterogeneous catalogue: list every convention your
-files might use and let the loader pick.
+Default `["GWKokabSyntheticDiscretePE/posterior_samples",
+"C01:Mixed/posterior_samples", "C00:Mixed/posterior_samples", "posterior_samples"]`: the
+layout `synthetic_discrete_pe` writes, followed by those of the GWTC releases. HDF5 paths
+to try, **in order of preference**; the first one present in a given file wins. This is
+what makes a single configuration work across a heterogeneous catalogue: list every
+convention your files might use and let the loader pick.
 
 ```json
 {
-    "regex": "../data/*.h5",
-    "default_datasets": [
-        "/PublicationSamples/posterior_samples",
-        "/C01:Mixed/posterior_samples",
-        "/GWKokabSyntheticDiscretePE/posterior_samples"
+    "pattern": "../data/*.h5",
+    "datasets": [
+        "PublicationSamples/posterior_samples",
+        "C01:Mixed/posterior_samples"
     ]
 }
 ```
 
-The dataset must be an HDF5 **structured** (compound) array; its field names become the
-column names the loader matches `parameter_aliases` against. A leading `/` is added for
-you if you leave it out, with a warning. Note that this field must be a JSON *list* even
-when it holds a single entry.
+The dataset is either an HDF5 **structured** (compound) array, whose field names are the
+columns, or a group holding one 1-D dataset per column. Note that this field must be a
+JSON *list* even when it holds a single entry.
 
 If none of the listed datasets is found the loader tells you what the file actually
 contains:
 
 ```text
-LoggedKeyError: None of the specified datasets ('/PublicationSamples/posterior_samples',)
-found in file '../data/GW150914.h5'. Available datasets: ['C01:IMRPhenomXPHM', 'history']
+LoggedValueError: '../data/GW150914.h5' holds none of the dataset paths
+['PublicationSamples/posterior_samples']; its top level holds ['C01:IMRPhenomXPHM', 'history']
 ```
 
-### `alternate_datasets`
+### `columns`
 
-Default `{}`. Per-event override mapping event name to a **single** dataset path (a
-string, not a list). When an event name appears here, `default_datasets` is not consulted
-at all for that event.
+Default `{}`. Maps **the parameter name** to **the column name in your files**, or to
+several column names to try in order. The key is the parameter, the value is the file's
+name — this direction is worth committing to memory, since getting it backwards produces
+a confusing missing-column error naming parameters you thought you had provided.
 
 ```json
 {
-    "regex": "../data/*.h5",
-    "default_datasets": ["/PublicationSamples/posterior_samples"],
-    "alternate_datasets": {
-        "GW190521": "/NRSur7dq4/posterior_samples",
-        "GW170817": "/IMRPhenomPv2NRT_lowSpin_posterior/posterior_samples"
-    }
-}
-```
-
-### `parameter_aliases`
-
-Default `{}`. Maps **the parameter name GWKokab uses** to **the column name in your
-files**. The key is the GWKokab name, the value is the file's name — this direction is
-worth committing to memory, since getting it backwards produces a confusing "missing
-required columns" error naming parameters you thought you had provided.
-
-```json
-{
-    "regex": "../data/*.h5",
-    "parameter_aliases": {
+    "pattern": "../data/*.h5",
+    "columns": {
         "mass_1_source": "mass_1_source_frame",
         "mass_2_source": "mass_2_source_frame",
-        "chi_eff": "chi_effective"
+        "chi_eff": ["chi_effective", "chi_eff"]
     }
 }
 ```
 
-Aliases apply both to the columns you request in `load` and to the columns the prior
-reweighting needs internally, so a catalogue with non-standard names only has to be
-declared once. The GWKokab names are the values of
-[`gwkokab.parameters.Parameters`](https://gwkokab.readthedocs.io/en/latest/autoapi/gwkokab/parameters/index.html);
-the ones the prior machinery may look for are `chirp_mass`, `chirp_mass_detector`,
-`chi_1`, `chi_2`, `chi_eff`, `chi_p`, `mass_ratio`, `mass_1`, `mass_1_source`, `a_1`,
-`a_2`, `mass_2`, `mass_2_source` and `redshift`.
+The parameter names are those of
+[`gwio.Parameters`](https://gwio.readthedocs.io/en/latest/api/parameters.html), which
+agree with
+[`gwkokab.parameters.Parameters`](https://gwkokab.readthedocs.io/en/latest/autoapi/gwkokab/parameters/index.html)
+except for the chirp mass: GWKokab's `chirp_mass` (source frame) is `chirp_mass_source`
+there, and GWKokab's `chirp_mass_detector` is `chirp_mass`, as in the GWTC releases. The
+loader translates the parameters of the analysis for you; in this file, use the `gwio`
+spelling. A parameter `gwio` does not know, such as `eccentricity`, is read as the column
+of that name.
 
 A parameter that is requested but absent from a file is fatal:
 
 ```text
-LoggedValueError: File '../data/GW150914.h5' is missing required columns: {'chi_p'}
+LoggedValueError: 'posterior_samples' of '../data/GW150914.h5' has no column for 'chi_p'
+(tried ['chi_p']); it has [...]. Map a parameter to its column in the configuration's `columns`
 ```
 
-### `max_samples`
+So is a sample that is not finite, unless `"nonfinite": "drop"` is set, which leaves such
+rows out and logs how many there were.
 
-Default `null`, meaning keep every sample. Set it to a positive integer to sub-sample each
-event down to at most that many samples. The cost of the discrete likelihood is linear in
-the total number of samples, so this is the main knob for trading accuracy against memory
-and speed — useful when a few events in the catalogue have far more samples than the rest
-and inflate the padded array everyone else has to fit into.
+### `max_samples`, `seed`
+
+`max_samples` defaults to `null`, meaning keep every sample. Set it to a positive integer
+to sub-sample each event down to at most that many samples. The cost of the discrete
+likelihood is linear in the total number of samples, so this is the main knob for trading
+accuracy against memory and speed — useful when a few events in the catalogue have far
+more samples than the rest and inflate the padded array everyone else has to fit into.
 
 ```json
 {
-    "regex": "../data/*.h5",
+    "pattern": "../data/*.h5",
     "max_samples": 5000
 }
 ```
 
-Sub-sampling is without replacement and deterministic: event $i$ uses `seed + i`, where
-`seed` is the analysis seed (`--seed`). The same seed therefore reproduces the same
-sub-sample. An event that already has fewer than `max_samples` samples is left untouched,
-with a warning.
+Sub-sampling is without replacement and deterministic: the draw depends on `seed` and on
+the event's name, so an event keeps the same samples whatever else is loaded beside it.
+`seed` defaults to `0` and is independent of the analysis seed (`--seed`), so changing the
+sampler's seed does not change the data. An event that already has fewer than `max_samples`
+samples is left untouched.
 
 ```{admonition} Sub-sampling is not free of consequence
 :class: caution
@@ -189,131 +194,143 @@ so that hyperparameter values with an unreliable estimate are penalised.
 
 ## Reference priors
 
-The remaining six fields all serve one purpose: reconstructing $\pi_n$, the prior the
-original parameter-estimation run sampled under, so it can be divided out. Each is a
-`default_*` applying to every event, plus an `alternate_*` mapping event names to
-overrides. The logic is inspired by
-[`gwpopulation_pipe.data_collection.evaluate_prior`](https://docs.ligo.org/RatesAndPopulations/gwpopulation_pipe/).
+`prior` serves one purpose: stating $\pi_n$, the prior the original
+parameter-estimation run sampled under, so it can be divided out. It is evaluated **over
+the parameters of the analysis**, Jacobians included, and is correct up to a constant.
+[`gwio`'s page on priors](https://gwio.readthedocs.io/en/latest/priors.html) derives each
+term.
 
-All three default to `null`, which means **a flat reference prior with no Jacobian**.
-That is correct for synthetic catalogues generated by `synthetic_discrete_pe`, where no PE
-prior was ever imposed. It is essentially never correct for a real catalogue.
+`prior` defaults to `null`, which the analysis takes as **a flat reference prior with no
+Jacobian**, logging that it did. That is correct for synthetic catalogues generated by
+`synthetic_discrete_pe`, where no PE prior was ever imposed. It is essentially never
+correct for a real catalogue.
 
-### `default_mass_prior`, `alternate_mass_priors`
+A stated prior takes exactly one of three routes: the named factors below, a `column` of
+the file that already holds $\ln\pi$ over the loaded parameters, or `"flat": true`.
 
-One of `null`, `"flat-detector-components"`, `"flat-detector-chirp-mass-ratio"` or
+### `mass`
+
+One of `"flat-detector-components"`, `"flat-detector-chirp-mass-ratio"` or
 `"flat-source-components"`.
 
 `"flat-detector-components"`
 : The PE run was flat in the *detector-frame* component masses $(m_1^{\det}, m_2^{\det})$,
-  which is the LVK default. Converting to source-frame masses contributes $2\ln(1+z)$.
+  which is the LVK default. Over source-frame masses that is $2\ln(1+z)$.
 
 `"flat-detector-chirp-mass-ratio"`
 : The PE run was flat in detector-frame chirp mass and mass ratio
-  $(\mathcal{M}^{\det}, q)$. The Jacobian to component masses is removed.
+  $(\mathcal{M}^{\det}, q)$.
 
 `"flat-source-components"`
-: The PE run was flat in the source-frame component masses; no redshift factor is needed.
+: The PE run was flat in the source-frame component masses.
 
-Whenever a mass prior is set, additional Jacobians are applied for the parameterisation
-*you* are inferring in: requesting `mass_ratio` alongside a primary mass adds $\ln m_1$,
-and requesting `chirp_mass` or `chirp_mass_detector` adds the chirp-mass Jacobian. The
-mass ratio itself is taken from a `mass_ratio` column if present and otherwise computed
-from the component masses, so you do not have to supply it. With the prior left at `null`
-none of this happens and the contribution is exactly zero.
+The Jacobian to the parameterisation *you* are inferring in is included: over
+$(m_1, q)$ the density gains $\ln m_1$, over $(\mathcal{M}, q)$ the chirp-mass Jacobian as
+well. The masses among the parameters have to be one of the pairs `(mass_1, mass_2)`,
+`(mass_1, mass_ratio)`, `(chirp_mass, mass_ratio)` or the same in the source frame; a
+density over one mass alone is not defined, and is refused.
 
-```{admonition} Mass and distance priors need redshift
+```{admonition} Source-frame masses need a distance
 :class: important
 
-Any non-`null` mass or distance prior requires `redshift` to be among the parameters
-passed to `load`, since the source/detector frame conversion depends on it. Otherwise you
-get `LoggedValueError: Mass prior reweighting requires Redshift.` or
-`LoggedValueError: Distance prior requires Redshift.` respectively.
+A mass prior over a source-frame pair requires `redshift` or `luminosity_distance` to be
+among the parameters of the analysis, since the source/detector frame conversion depends
+on it.
 ```
 
-### `default_spin_prior`, `alternate_spin_priors`
+### `spin`
 
-Either `null` or `"component"`. `"component"` means the PE run used a prior uniform in each
-of the two component spins over $[-1, 1]$, contributing $\ln\tfrac{1}{2}$ per component and
-so $-\ln 4$ in total.
-
-Independently of this setting, spin *parameterisation* Jacobians are applied based on what
-you ask for. Requesting `chi_eff` inserts the effective-spin prior induced by isotropic
-component spins, following
+`"component"` means the PE run drew spin magnitudes uniformly on $[0, a_{\max}]$, with
+`spin_amax` defaulting to `1.0`, and orientations isotropically. What that contributes
+depends on the spin parameters of the analysis: a constant over magnitudes and tilts; the
+aligned spin prior for `chi_1` or `chi_2`; the effective-spin prior induced by isotropic
+component spins for `chi_eff`, following
 [`tcallister/effective-spin-priors`](https://github.com/tcallister/effective-spin-priors);
-requesting `chi_eff` and `chi_p` together inserts the joint
-$(\chi_{\mathrm{eff}}, \chi_p)$ prior derived by Iwaya et al. (2024); requesting `chi_1`
-or `chi_2` inserts the aligned spin prior $p(\chi) = -\tfrac{1}{2}\ln|\chi|$ for each.
+and the joint $(\chi_{\mathrm{eff}}, \chi_p)$ prior derived by Iwaya et al. (2024) for
+`chi_eff` and `chi_p` together.
 
-### `default_distance_prior`, `alternate_distance_priors`
+```{admonition} The spin prior is no longer implied
+:class: important
 
-One of `null`, `"comoving"` or `"euclidean"`.
+These induced priors are applied **only** when `"spin": "component"` is stated. Asking for
+`chi_eff` without it leaves the spin prior out of $\pi_n$ altogether.
+```
+
+### `distance`
+
+One of `"comoving"` or `"euclidean"`.
 
 `"comoving"`
 : The PE run was uniform in comoving volume and source-frame time, contributing
-  $\ln\frac{\mathrm{d}V_c}{\mathrm{d}z} + \ln 4\pi - \ln(1+z)$.
+  $\ln\frac{\mathrm{d}V_c}{\mathrm{d}z} - \ln(1+z)$.
 
 `"euclidean"`
 : The PE run was $\propto d_L^2$, the LVK default, contributing
   $2\ln d_L + \ln\frac{\mathrm{d}d_L}{\mathrm{d}z}$.
 
-Both use GWKokab's [default cosmology](https://gwkokab.readthedocs.io/en/latest/autoapi/gwkokab/cosmology/index.html).
+Both use the cosmology named by the prior's `cosmology` field, `"Planck15"` by default,
+which is also GWKokab's default.
 
-### Overrides, and the difference between "absent" and `null`
+### Per-event overrides, and the difference between "absent" and `null`
 
-The `alternate_*` dictionaries distinguish a key that is missing from a key whose value is
-`null`. A missing key falls back to the default; a key set explicitly to `null` overrides
-the default with *no* prior. This is how you exempt one event from a catalogue-wide
+`events` maps an event name to what that event does differently: a `dataset` that takes
+the place of `datasets`, a `prior` that takes the place of the catalogue's. An event that
+is not named falls back to the catalogue's settings; a `prior` set explicitly to `null`
+overrides them with *no* prior. This is how you exempt one event from a catalogue-wide
 setting:
 
 ```json
 {
-    "regex": "../data/*.h5",
-    "default_mass_prior": "flat-detector-components",
-    "default_spin_prior": "component",
-    "default_distance_prior": "euclidean",
-    "alternate_distance_priors": {
-        "GW170817": "comoving"
+    "pattern": "../data/*.h5",
+    "prior": {
+        "mass": "flat-detector-components",
+        "spin": "component",
+        "distance": "euclidean"
     },
-    "alternate_mass_priors": {
-        "GW190521": null
+    "events": {
+        "GW170817": {
+            "dataset": "IMRPhenomPv2NRT_lowSpin_posterior/posterior_samples",
+            "prior": {
+                "mass": "flat-detector-components",
+                "spin": "component",
+                "distance": "comoving"
+            }
+        },
+        "GW190521": {"prior": null}
     }
 }
 ```
 
-Here every event gets the LVK defaults, `GW170817` is reweighted from a comoving-volume
-prior instead, and `GW190521` — whose samples came from a re-analysis with a flat mass
-prior already divided out — gets no mass reweighting at all.
-
-Each event logs the priors it ended up using, so a run's log is the quickest way to
-confirm the overrides landed where you intended.
+Here every event gets the LVK defaults, `GW170817` is read from its own dataset under a
+comoving-volume distance prior, and `GW190521` — whose samples came from a re-analysis
+with the prior already divided out — gets no reweighting at all. An event's `prior`
+replaces the catalogue's whole, so it restates the factors that stay the same.
 
 ## A complete configuration
 
 ```json
 {
-    "regex": "../data/*.h5",
+    "pattern": "../data/*.h5",
     "max_samples": 5000,
-    "default_datasets": [
-        "/PublicationSamples/posterior_samples",
-        "/C01:Mixed/posterior_samples"
+    "datasets": [
+        "PublicationSamples/posterior_samples",
+        "C01:Mixed/posterior_samples"
     ],
-    "alternate_datasets": {
-        "GW190521": "/NRSur7dq4/posterior_samples"
-    },
-    "parameter_aliases": {
+    "columns": {
         "chi_eff": "chi_effective"
     },
-    "default_mass_prior": "flat-detector-components",
-    "default_spin_prior": "component",
-    "default_distance_prior": "euclidean",
-    "alternate_mass_priors": {},
-    "alternate_spin_priors": {},
-    "alternate_distance_priors": {}
+    "prior": {
+        "mass": "flat-detector-components",
+        "spin": "component",
+        "distance": "euclidean"
+    },
+    "events": {
+        "GW190521": {"dataset": "NRSur7dq4/posterior_samples"}
+    }
 }
 ```
 
-A template containing every key at its default is produced with
+A template containing the fields most configurations set is produced with
 
 ```bash
 gwk_discrete_data_loader_cfg_template -o data_loader_cfg.json
@@ -321,33 +338,56 @@ gwk_discrete_data_loader_cfg_template -o data_loader_cfg.json
 
 ## Reading one file without a configuration
 
-`load_file` is a classmethod and needs no loader instance, which makes it handy for
-inspecting a file before writing the configuration around it:
+`gwio` reads a single event directly, which makes it handy for inspecting a file before
+writing the configuration around it:
 
 ```python
-from gwkokab.analysis.core.inference_io import DiscretePELoader
+import gwio
 
-df = DiscretePELoader.load_file(
-    "../data/event_0.hdf5", "/GWKokabSyntheticDiscretePE/posterior_samples"
-)
-print(df.columns.tolist())
-print(df.describe())
+event = gwio.GWTCEventLoader(
+    file="../data/event_0.hdf5",
+    datasets=["GWKokabSyntheticDiscretePE/posterior_samples"],
+    parameters=["mass_1_source", "mass_2_source", "redshift"],
+).load()
+print(event)
+print(event["redshift"].mean())
 ```
 
-It returns a `pandas.DataFrame` and accepts either a single dataset path or a tuple of
-candidates, with the same first-match-wins semantics as `default_datasets`.
+It returns a `gwio.EventPosterior`, with the same first-match-wins semantics for
+`datasets`.
 
 ## Common errors
 
 | Message | Cause |
 | --- | --- |
-| `LoggedKeyError: Config error: 'regex' field is required.` | The `regex` key is absent. |
-| `LoggedFileNotFoundError: No files matched the regex pattern: ...` | The glob matched nothing; check the pattern and the working directory. |
-| `LoggedKeyError: None of the specified datasets ... found in file` | Wrong `default_datasets`; the message lists what the file does contain. |
-| `LoggedValueError: File '...' is missing required columns: {...}` | A requested parameter has no column; add a `parameter_aliases` entry. |
-| `LoggedValueError: Mass prior reweighting requires Redshift.` | A mass prior is set but `redshift` is not among the analysis parameters. |
-| `LoggedValueError: Distance prior requires Redshift.` | Likewise for a distance prior. |
-| `ValidationError: ... Extra inputs are not permitted` | A misspelled key. |
+| `ValidationError: ... give files, or a pattern that matches some` | Neither `pattern` (or `regex`) nor `files` is given. |
+| `ValidationError: ... no file matches the pattern ...` | The glob matched nothing; check the pattern and the working directory. |
+| `ValidationError: ... Extra inputs are not permitted` | A misspelled key, or a field of the loader GWKokab had before `gwio`, such as `default_datasets` or `parameter_aliases`. |
+| `LoggedValueError: ... holds ['parameters'], which the caller supplies as well ...` | The file states `parameters`. |
+| `LoggedValueError: ... holds none of the dataset paths ...` | Wrong `datasets`; the message lists what the file does contain. |
+| `LoggedValueError: ... has no column for ...` | A requested parameter has no column; add a `columns` entry. |
+| `LoggedValueError: ... holds rows with non-finite values ...` | A sample is `nan` or infinite; set `"nonfinite": "drop"` to leave such rows out. |
+| `LoggedValueError: ... a density is only defined over one of the pairs ...` | A mass prior is set and the masses of the analysis are not a pair it is defined over. |
+| `LoggedValueError: ... needs the redshift ...` | A mass prior is set over source-frame masses and no distance is among the analysis parameters. |
+
+## Migrating a configuration
+
+The fields GWKokab's own loader took map onto `gwio`'s as follows.
+
+| Before | Now |
+| --- | --- |
+| `regex` | `pattern` (`regex` still works) |
+| `default_datasets` | `datasets` |
+| `alternate_datasets: {event: dataset}` | `events: {event: {"dataset": dataset}}` |
+| `parameter_aliases` | `columns` |
+| `default_mass_prior`, `default_spin_prior`, `default_distance_prior` | `prior: {"mass": ..., "spin": ..., "distance": ...}` |
+| `alternate_*_priors: {event: prior}` | `events: {event: {"prior": {...}}}` |
+
+Event names are now found by `event_name_regex` rather than always being the file's stem,
+the sub-sample is drawn from the configuration's `seed` rather than the analysis seed,
+and the induced priors on `chi_eff`, `chi_p`, `chi_1` and `chi_2` are applied only under
+`"spin": "component"`, where before they were applied whenever those parameters were
+requested.
 
 ## See also
 
@@ -355,3 +395,5 @@ candidates, with the same first-match-wins semantics as `default_datasets`.
   this loader inside a complete analysis.
 - [`AnalyticalGWalkPELoader`](./analytical_gwalk_pe_loader.md) — the same role for Gaussian summaries
   instead of samples.
+- [`gwio`'s documentation](https://gwio.readthedocs.io/) — every field of the
+  configuration, and what each prior is.

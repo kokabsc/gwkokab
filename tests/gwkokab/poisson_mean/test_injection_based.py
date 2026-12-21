@@ -6,10 +6,12 @@ import numpy as np
 import pytest
 from jax import numpy as jnp, random as jrd
 from numpyro.distributions import Uniform
+from pydantic import ValidationError
 
 from gwkokab.models.utils import JointDistribution, ScaledMixture
 from gwkokab.parameters import Parameters as P
 from gwkokab.poisson_mean import InjectionPoissonMean
+from gwkokab.utils.exceptions import LoggedValueError
 
 
 PARAMETERS = [
@@ -55,12 +57,24 @@ def test_samples_follow_the_requested_parameter_order(injections_file):
     filename = injections_file(mass_1=mass_1, redshift=redshift)
 
     _, _, kwargs = InjectionPoissonMean(
-        jrd.key(0), [P.REDSHIFT.value, P.PRIMARY_MASS_SOURCE.value], filename
+        jrd.key(0), list(reversed(PARAMETERS)), filename
     ).get_estimators()
 
-    assert kwargs["samples"].shape == (5, 2)
+    assert kwargs["samples"].shape == (5, 3)
     np.testing.assert_allclose(kwargs["samples"][:, 0], redshift, rtol=1e-6)
-    np.testing.assert_allclose(kwargs["samples"][:, 1], mass_1, rtol=1e-6)
+    np.testing.assert_allclose(kwargs["samples"][:, 2], mass_1, rtol=1e-6)
+
+
+def test_a_lone_mass_has_no_draw_density(injections_file):
+    """The draw density is joint in the two masses, so one of them alone would need the
+    other integrated out, which :mod:`gwio` refuses rather than guesses.
+    """
+    with pytest.raises(LoggedValueError, match="only defined over one of the pairs"):
+        InjectionPoissonMean(
+            jrd.key(0),
+            [P.REDSHIFT.value, P.PRIMARY_MASS_SOURCE.value],
+            injections_file(),
+        )
 
 
 @pytest.mark.parametrize("prior_value", [1.0, 4.0])
@@ -101,7 +115,10 @@ def test_analytic_mean_and_variance(injections_file, prior_value):
 
     np.testing.assert_allclose(kwargs["T_obs"], analysis_time, rtol=1e-9)
     np.testing.assert_allclose(
-        kwargs["log_weights"], np.full(n_found, np.log(prior_value)), rtol=1e-6
+        kwargs["log_weights"],
+        np.full(n_found, np.log(prior_value)),
+        rtol=1e-6,
+        atol=1e-12,
     )
     np.testing.assert_allclose(mean, expected_mean, rtol=1e-5)
     np.testing.assert_allclose(variance, expected_variance, rtol=1e-4)
@@ -147,26 +164,86 @@ def test_out_of_support_injections_are_dropped(injections_file):
     )
 
 
-def test_far_cut_filters_injections(injections_file):
-    """``far_cut`` is applied as an inverse-FAR threshold of ``1 / far_cut`` years."""
+def test_detection_threshold_filters_injections(injections_file):
+    """``detection`` is forwarded to :mod:`gwio`; by default an injection is found when
+    its inverse false alarm rate is above one year.
+    """
     ifar = np.asarray([0.1, 0.5, 2.0, 1e3, 1e3, 0.9, 3.0, 1e4])
     filename = injections_file(ifar=ifar)
 
     _, _, kwargs = InjectionPoissonMean(
-        jrd.key(0), PARAMETERS, filename, far_cut=1.0
+        jrd.key(0), PARAMETERS, filename
     ).get_estimators()
     assert kwargs["samples"].shape[0] == int(np.sum(ifar > 1.0))
 
     _, _, loose_kwargs = InjectionPoissonMean(
-        jrd.key(0), PARAMETERS, filename, far_cut=10.0
+        jrd.key(0), PARAMETERS, filename, detection={"ifar_threshold_yr": 0.1}
     ).get_estimators()
     assert loose_kwargs["samples"].shape[0] == int(np.sum(ifar > 0.1))
 
 
+def test_cuts_filter_injections_without_changing_the_total(injections_file):
+    redshift = np.linspace(0.05, 0.9, 8)
+    filename = injections_file(redshift=redshift, total_generated=100)
+
+    estimator = InjectionPoissonMean(
+        jrd.key(0), PARAMETERS, filename, cuts={P.REDSHIFT.value: [None, 0.5]}
+    )
+
+    assert estimator.call_kwargs["samples"].shape[0] == int(np.sum(redshift <= 0.5))
+    assert estimator.total_injections == 100
+
+
+def test_derived_parameters_carry_their_jacobian(injections_file):
+    r"""Over :math:`(m_1, q, z)` the draw density gains the factor :math:`m_1`."""
+    mass_1 = np.linspace(10.0, 50.0, 8)
+    mass_2 = np.linspace(5.0, 25.0, 8)
+    filename = injections_file(mass_1=mass_1, mass_2=mass_2, prior_value=2.0)
+
+    _, _, kwargs = InjectionPoissonMean(
+        jrd.key(0),
+        [P.PRIMARY_MASS_SOURCE.value, P.MASS_RATIO.value, P.REDSHIFT.value],
+        filename,
+    ).get_estimators()
+
+    np.testing.assert_allclose(kwargs["samples"][:, 1], mass_2 / mass_1, rtol=1e-6)
+    np.testing.assert_allclose(kwargs["log_weights"], np.log(2.0 * mass_1), rtol=1e-6)
+
+
 def test_no_injection_passes_the_threshold(injections_file):
     filename = injections_file(ifar=np.full(8, 0.01))
-    with pytest.raises(ValueError, match="No sensitivity injections pass threshold"):
+    with pytest.raises(LoggedValueError, match="none of the 8 injections"):
         InjectionPoissonMean(jrd.key(0), PARAMETERS, filename)
+
+
+def test_the_file_is_not_an_injection_setting(injections_file):
+    with pytest.raises(LoggedValueError, match="cannot be set"):
+        InjectionPoissonMean(
+            jrd.key(0), PARAMETERS, injections_file(), file="elsewhere.hdf5"
+        )
+
+
+def test_a_missing_draw_density_is_rejected(injections_file):
+    with pytest.raises(LoggedValueError, match="without their draw density"):
+        InjectionPoissonMean(jrd.key(0), PARAMETERS, injections_file(), draw_prior=None)
+
+
+def test_a_native_draw_density_is_rejected(injections_file):
+    """A density over the Cartesian spins cannot be divided into a population that is
+    not written over them.
+    """
+    with pytest.raises(LoggedValueError, match="not parameters of the analysis"):
+        InjectionPoissonMean(
+            jrd.key(0),
+            PARAMETERS,
+            injections_file(),
+            draw_prior={"coordinates": "native"},
+        )
+
+
+def test_an_unknown_injection_setting_is_rejected(injections_file):
+    with pytest.raises(ValidationError):
+        InjectionPoissonMean(jrd.key(0), PARAMETERS, injections_file(), far_cut=1.0)
 
 
 @pytest.mark.parametrize("batch_size", [1, 3, None])

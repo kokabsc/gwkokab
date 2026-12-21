@@ -33,9 +33,12 @@ rate is biased.
 
 ## Reading one
 
-Unlike the other interfaces in this section, `read_from_json` needs two extra arguments
-that cannot come from a file — a JAX PRNG key and the tuple of parameters the population
-model works in:
+Like the two data loaders, every Poisson mean loader is a
+[`gwio`](https://gwio.readthedocs.io/) `Loader`, holding its validated configuration (a
+`gwio.LoaderConfig`) as `loader.config`. `PoissonMeanEstimationLoader` is their common
+base, and its `read_from_json` returns the subclass the file's `estimator_type` names. It
+needs two arguments that cannot come from a file — a JAX PRNG key and the tuple of
+parameters the population model works in:
 
 ```python
 import jax.random as jrd
@@ -51,7 +54,8 @@ log_selection_fn, poisson_mean_estimator, pmean_kwargs = loader.get_estimators()
 ```
 
 Parsing the JSON is cheap; the expensive work — loading a neural network, reading an
-injection set — happens in `get_estimators`, which returns a three-tuple:
+injection set — happens in `get_estimators` (another name for the loader's `load`), which
+returns a three-tuple:
 
 `log_selection_fn`
 : $\ln \mathrm{VT}(\theta)$ or $\ln p_{\det}(\theta)$ as a callable, or `None` when the
@@ -186,28 +190,23 @@ $$
     "estimator_type": "injection",
     "filename": "../mixture-semi_o1_o2-real_o3_o4a-cartesian_spins.hdf",
     "batch_size": 20000,
-    "far_cut": 1.0,
-    "snr_cut": 10.0
+    "injections": {
+        "detection": {"ifar_threshold_yr": 1.0, "snr_threshold": 10.0}
+    }
 }
 ```
 
+The file is read by [`gwio`](https://gwio.readthedocs.io/)'s `LVKInjectionLoader`, which
+decides which injections were found, derives the parameters of the analysis from the ones
+the campaign drew in, and carries the draw density onto them.
+
 `filename`
-: **Required.** An injection file in the LVK O3 format, i.e. with either an `injections`
-  group or an `events` group. The O1+O2+O3 and O1+O2+O3+O4a mixture releases and the O4a
+: **Required.** An injection file in an LVK layout, i.e. with either an `injections`
+  group or an `events` dataset. The O1+O2+O3 and O1+O2+O3+O4a mixture releases and the O4a
   sensitivity injections are all recognised; see
   [LIGO-T2100377](https://dcc.ligo.org/LIGO-T2100377),
   [LIGO-T2400110](https://dcc.ligo.org/LIGO-T2400110) and
-  [LIGO-T2400073](https://dcc.ligo.org/LIGO-T2400073). Cartesian injection spins are
-  converted to GWKokab's spherical convention with the appropriate Jacobian.
-
-`far_cut`
-: Default `1.0`. False-alarm-rate threshold in ${\rm yr}^{-1}$; an injection counts as
-  found when its FAR is below this. Internally it is applied as an inverse-FAR threshold
-  of $1/\texttt{far\_cut}$ years.
-
-`snr_cut`
-: Default `10.0`. Network SNR threshold, used for the O1/O2 injections where the search
-  pipelines report no FAR.
+  [LIGO-T2400073](https://dcc.ligo.org/LIGO-T2400073).
 
 `batch_size`
 : Default `null`. Chunk size for evaluating the population model over the found
@@ -215,10 +214,40 @@ $$
   the field most likely to be the difference between a run that fits in device memory and
   one that does not.
 
+`injections`
+: Default `{}`. How the file is read: any field of
+  [`gwio.LVKInjectionConfig`](https://gwio.readthedocs.io/en/latest/configuration.html#injection-settings)
+  other than `file` and `parameters`, which are `filename` and the parameters of the
+  analysis. The ones most often set:
+
+  `detection`
+  : Default `{"ifar_threshold_yr": 1.0, "snr_threshold": 10.0}`. An injection counts as
+    found when some pipeline's inverse false-alarm rate is above `ifar_threshold_yr`
+    years, or, for the O1/O2 injections where the search pipelines report no FAR, when
+    its network SNR is above `snr_threshold`. Stating `detection` replaces the default
+    whole, so restate the threshold you keep.
+
+  `cuts`
+  : Inclusive ranges on the parameters of the analysis, `{"redshift": [null, 1.9]}`. An
+    injection outside any of them is left out, without changing $N_{\mathrm{inj}}$.
+
+  `draw_prior`
+  : Default `{}`, the draw density carried onto the parameters of the analysis.
+    `spin_amax` is the largest spin magnitude the campaign drew.
+
+  `columns`, `total_generated`, `analysis_time_yr`
+  : For a file that spells a column differently, or does not state how many injections
+    were drawn or for how long.
+
+`nonfinite`
+: Default `"raise"`, which refuses an injection file holding non-finite rows; `"drop"`
+  leaves those rows out. It is set beside `injections`, not under it. Every
+  `estimator_type` accepts the key, but only `injection` reads rows it applies to.
+
 `time_scale` is **not** accepted here: the analysis time comes from the injection file's
 metadata, so $\mu$ is automatically in the file's units (years).
 
-```{admonition} Both cuts must match the catalogue
+```{admonition} The thresholds must match the catalogue
 :class: important
 
 The thresholds define which events "count" as detections. They have to be the same
@@ -226,7 +255,19 @@ thresholds that selected the events you are analysing, or the selection function
 a different experiment from the one that produced your data. How many injections survived
 is logged at debug level, and is worth a glance:
 
-`Found 12345 out of 2000000 injections with FAR < 1.0 and SNR > 10.0`
+`Kept 12345 out of 2000000 injections, found by IFAR > 1 yr in any of [...]`
+```
+
+```{admonition} The draw density is over the parameters of the analysis
+:class: important
+
+The injections are drawn in source-frame component masses, redshift and Cartesian spins.
+Masses and distance are carried onto the parameters of the analysis by exact Jacobians. A
+spin the analysis does **not** model is integrated out, and `chi_1`, `chi_2`, `chi_eff` and
+`chi_p` get their closed-form marginals, both assuming the campaign drew spin magnitudes
+uniformly up to `spin_amax` and orientations isotropically, as the LVK campaigns do. Each
+use of that assumption is logged. The masses of the analysis have to be one of the pairs
+`gwio` carries a density onto, and a distance has to be among its parameters.
 ```
 
 ## `custom` — your own estimator
@@ -292,9 +333,11 @@ LoggedValueError: The custom module must have a 'custom_poisson_mean_estimator' 
 
 | Message | Cause |
 | --- | --- |
-| `ValidationError: Input tag 'x' found using 'estimator_type' does not match any of the expected tags` | Unrecognised `estimator_type`. |
+| `LoggedValueError: '...' has 'estimator_type' 'x'; it is one of [...]` | Missing or unrecognised `estimator_type`. |
 | `ValidationError: ... Field required` | A required key is missing — `filename` for all four, `python_module_path` and `kwargs` for `custom`. |
-| `ValidationError: ... Extra inputs are not permitted` | A key that belongs to a different `estimator_type`, e.g. `time_scale` on `injection`, or an extra argument that should have gone inside `kwargs`. |
+| `ValidationError: ... Extra inputs are not permitted` | A key that belongs to a different `estimator_type`, e.g. `time_scale` on `injection`, an extra argument that should have gone inside `kwargs`, or `far_cut`/`snr_cut`, which are now `injections.detection`. |
+| `LoggedValueError: none of the ... injections in ... is found by ...` | No injection clears the `detection` thresholds. |
+| `LoggedValueError: ... a density is only defined over one of the pairs ...` | The masses of the analysis are not a pair the injection draw density can be carried onto. |
 | `LoggedValueError: Model in ... expects parameters [...] Missing: {...}` | The network was trained on parameters the population model does not provide. |
 | `LoggedImportError: Could not load spec for module at ...` | `python_module_path` is wrong. |
 | `LoggedValueError: The custom module must have a 'custom_poisson_mean_estimator' function.` | The module has no entry point of that name. |

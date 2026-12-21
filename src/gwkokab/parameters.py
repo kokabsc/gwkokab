@@ -18,7 +18,7 @@ pair -- and is what backs the ``--derive-parameters`` flag of the synthetic-data
 import enum
 import inspect
 from collections import defaultdict, deque
-from typing import Any, Callable, Dict, Set, Tuple
+from typing import Any, Callable, Dict, Iterable, Set, Tuple
 
 import numpy as np
 
@@ -139,6 +139,38 @@ class Parameters(str, enum.Enum):
     SIN_DECLINATION = "dec"
     SYMMETRIC_MASS_RATIO = "symmetric_mass_ratio"
     TOTAL_MASS = "total_mass"
+
+
+#: The parameters :mod:`gwio` spells differently. There ``chirp_mass`` is the
+#: detector-frame chirp mass, as in the GWTC releases, while here it is the source-frame
+#: one; every other shared name agrees.
+_GWIO_SPELLINGS: Dict[str, str] = {
+    Parameters.CHIRP_MASS.value: "chirp_mass_source",
+    Parameters.CHIRP_MASS_DETECTOR.value: "chirp_mass",
+}
+
+
+def gwio_names(parameters: Iterable[str]) -> Tuple[str, ...]:
+    """Spell parameter names the way :mod:`gwio` does.
+
+    The loaders of :mod:`gwio` derive parameters and carry densities onto them by name,
+    so a name has to mean there what it means here. The two vocabularies agree except
+    on the chirp mass: :attr:`Parameters.CHIRP_MASS` is ``chirp_mass_source`` there, and
+    :attr:`Parameters.CHIRP_MASS_DETECTOR` is ``chirp_mass``. A name :mod:`gwio` does
+    not know is passed through, and is read as the column of that name.
+
+    Parameters
+    ----------
+    parameters : Iterable[str]
+        Parameter names, as :class:`Parameters` members or plain strings.
+
+    Returns
+    -------
+    Tuple[str, ...]
+        The same parameters, in the same order, as :mod:`gwio` names them.
+    """
+    names = (p.value if isinstance(p, Parameters) else str(p) for p in parameters)
+    return tuple(_GWIO_SPELLINGS.get(name, name) for name in names)
 
 
 class RelationMesh:

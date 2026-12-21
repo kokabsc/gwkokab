@@ -18,10 +18,7 @@ from numpyro.distributions.distribution import enable_validation
 
 from gwkokab.analysis.core.discrete_base import discrete_arg_parser, DiscreteBase
 from gwkokab.analysis.core.flowMC_base import flowMC_arg_parser, FlowMCBase
-from gwkokab.analysis.core.inference_io import (
-    DiscretePELoader as DataLoader,
-    SamplerConfig,
-)
+from gwkokab.analysis.core.inference_io import SamplerConfig
 from gwkokab.analysis.core.numpyro_base import NumpyroBase
 from gwkokab.analysis.n_pls_m_gs.common import (
     model_arg_parser,
@@ -70,7 +67,7 @@ class NPowerlawMGaussianDiscreteAnalysis(NPowerlawMGaussianCore, DiscreteBase):
         use_phi_orb: bool,
         use_mean_anomaly: bool,
         likelihood_fn: Callable[..., Callable],
-        data_loader: DataLoader,
+        data_loader_cfg: str,
         prior_filename: str,
         poisson_mean_filename: str,
         sampler_cfg,
@@ -120,7 +117,7 @@ class NPowerlawMGaussianDiscreteAnalysis(NPowerlawMGaussianCore, DiscreteBase):
             self,
             likelihood_fn=likelihood_fn,
             model=NPowerlawMGaussian,
-            data_loader=data_loader,
+            data_loader_cfg=data_loader_cfg,
             prior_filename=prior_filename,
             poisson_mean_filename=poisson_mean_filename,
             sampler_cfg=sampler_cfg,
@@ -178,7 +175,6 @@ def main() -> None:
     log_info(start=True)
 
     sampler_cfg = SamplerConfig.read_from_json(args.sampler_cfg)
-    data_loader = DataLoader.read_from_json(args.data_loader_cfg)
 
     likelihood_fn = get_likelihood_fn(
         sampler_name=sampler_cfg.sampler_name,
@@ -220,7 +216,7 @@ def main() -> None:
         use_phi_orb=args.add_phi_orb,
         use_mean_anomaly=args.add_mean_anomaly,
         likelihood_fn=likelihood_fn,
-        data_loader=data_loader,
+        data_loader_cfg=args.data_loader_cfg,
         prior_filename=args.prior_cfg,
         poisson_mean_filename=args.pmean_cfg,
         sampler_cfg=sampler_cfg,

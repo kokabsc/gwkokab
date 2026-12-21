@@ -4,6 +4,7 @@
 
 import json
 
+import gwio
 import pytest
 from jax import random as jrd
 from pydantic import ValidationError
@@ -47,16 +48,47 @@ def test_discriminator_selects_the_loader(tmp_path, estimator_type, expected):
         tmp_path, {"estimator_type": estimator_type, "filename": "unused.hdf5"}
     )
     loader = PoissonMeanEstimationLoader.read_from_json(config, jrd.key(0), PARAMETERS)
-    assert isinstance(loader.loader, expected)
-    assert loader.loader.parameters == PARAMETERS
+    assert isinstance(loader, expected)
+    assert isinstance(loader, gwio.Loader)
+    assert isinstance(loader.config, gwio.LoaderConfig)
+    assert loader.config.parameters == PARAMETERS
 
 
 def test_unknown_estimator_type(tmp_path):
     config = _write_config(
         tmp_path, {"estimator_type": "telepathy", "filename": "unused.hdf5"}
     )
-    with pytest.raises(ValidationError):
+    with pytest.raises(LoggedValueError, match="'estimator_type' 'telepathy'"):
         PoissonMeanEstimationLoader.read_from_json(config, jrd.key(0), PARAMETERS)
+
+
+def test_missing_estimator_type(tmp_path):
+    config = _write_config(tmp_path, {"filename": "unused.hdf5"})
+    with pytest.raises(LoggedValueError, match="'estimator_type' None"):
+        PoissonMeanEstimationLoader.read_from_json(config, jrd.key(0), PARAMETERS)
+
+
+def test_the_parameters_are_stated_once(tmp_path):
+    config = _write_config(
+        tmp_path,
+        {
+            "estimator_type": "neural_vt",
+            "filename": "unused.hdf5",
+            "parameters": ["redshift"],
+        },
+    )
+    with pytest.raises(LoggedValueError, match="stated in one place"):
+        PoissonMeanEstimationLoader.read_from_json(config, jrd.key(0), PARAMETERS)
+
+
+def test_a_loader_reads_only_its_own_estimator_type(tmp_path):
+    config = _write_config(
+        tmp_path, {"estimator_type": "neural_pdet", "filename": "unused.hdf5"}
+    )
+    with pytest.raises(ValidationError, match="estimator_type"):
+        NeuralVolumeTimeSensitivityPoissonMeanLoader.from_json(
+            config, key=jrd.key(0), parameters=PARAMETERS
+        )
 
 
 def test_unknown_field_is_rejected(tmp_path):
@@ -93,7 +125,7 @@ def test_defaults(tmp_path):
     )
     loader = PoissonMeanEstimationLoader.read_from_json(
         config, jrd.key(0), PARAMETERS
-    ).loader
+    ).config
     assert loader.batch_size is None
     assert loader.num_samples == 1_000
     assert loader.time_scale == 1.0
@@ -112,7 +144,7 @@ def test_neural_loaders_build_estimators(tmp_path, linear_model_file, estimator_
         },
     )
     loader = PoissonMeanEstimationLoader.read_from_json(config, jrd.key(0), PARAMETERS)
-    log_sensitivity, poisson_mean, kwargs = loader.get_estimators()
+    log_sensitivity, poisson_mean, kwargs = loader.load()
 
     assert callable(log_sensitivity)
     assert callable(poisson_mean)
@@ -125,8 +157,7 @@ def test_injection_loader_builds_estimators(tmp_path, injections_file):
         {
             "estimator_type": "injection",
             "filename": injections_file(total_generated=64),
-            "far_cut": 1.0,
-            "snr_cut": 10.0,
+            "injections": {"detection": {"ifar_threshold_yr": 1.0}},
         },
     )
     loader = PoissonMeanEstimationLoader.read_from_json(
@@ -137,6 +168,33 @@ def test_injection_loader_builds_estimators(tmp_path, injections_file):
     assert log_sensitivity is None
     assert callable(poisson_mean)
     assert kwargs["samples"].shape == (8, 3)
+
+
+@pytest.mark.parametrize("field", ["file", "parameters", "nonfinite"])
+def test_injection_loader_supplies_the_file_and_the_parameters(tmp_path, field):
+    config = _write_config(
+        tmp_path,
+        {
+            "estimator_type": "injection",
+            "filename": "unused.hdf5",
+            "injections": {field: "anything"},
+        },
+    )
+    with pytest.raises(ValidationError, match="cannot be set under 'injections'"):
+        PoissonMeanEstimationLoader.read_from_json(
+            config, jrd.key(0), INJECTION_PARAMETERS
+        )
+
+
+def test_injection_loader_rejects_the_old_thresholds(tmp_path):
+    config = _write_config(
+        tmp_path,
+        {"estimator_type": "injection", "filename": "unused.hdf5", "far_cut": 1.0},
+    )
+    with pytest.raises(ValidationError):
+        PoissonMeanEstimationLoader.read_from_json(
+            config, jrd.key(0), INJECTION_PARAMETERS
+        )
 
 
 def test_custom_loader_forwards_arguments(tmp_path):
@@ -156,7 +214,7 @@ def test_custom_loader_forwards_arguments(tmp_path):
         },
     )
     loader = PoissonMeanEstimationLoader.read_from_json(config, jrd.key(0), PARAMETERS)
-    assert isinstance(loader.loader, CustomPoissonMeanEstimationLoader)
+    assert isinstance(loader, CustomPoissonMeanEstimationLoader)
 
     _, forwarded_kwargs, info = loader.get_estimators()
     assert forwarded_kwargs == {"scale": 3.0}

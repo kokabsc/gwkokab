@@ -5,7 +5,8 @@
 
 Each event file holds a Gaussian summary -- a mean vector, a covariance matrix, per-
 coordinate limits and scales -- rather than a cloud of posterior samples.
-:class:`AnalyticalGWalkPELoader` resolves which files to read, which waveform group to
+:class:`AnalyticalGWalkPELoader` is a :class:`gwio.Loader`; its configuration,
+:class:`AnalyticalGWalkPEConfig`, resolves which files to read, which waveform group to
 read them from, and which optional :class:`~gwkokab.analysis.core.utils.SampleTransformer`
 to apply as the samples are drawn from those summaries.
 
@@ -15,18 +16,19 @@ configuration.
 
 import glob
 import warnings
+from functools import cached_property
 from pathlib import Path
-from typing import NamedTuple, Optional
+from typing import Any, NamedTuple, Optional, Self
 
+import gwio
 import h5py
 import numpy as np
 from loguru import logger
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import Field, model_validator
 
 from gwkokab.analysis.core.utils import IdentitySampleTransformer, SampleTransformer
-from gwkokab.analysis.utils.common import read_json, write_json
+from gwkokab.analysis.utils.common import write_json
 from gwkokab.utils.exceptions import (
-    LoggedFileNotFoundError,
     LoggedImportError,
     LoggedKeyError,
     LoggedUserWarning,
@@ -141,106 +143,86 @@ class AnalyticalGWalkPEFileData(NamedTuple):
     """
 
 
-class AnalyticalGWalkPELoader(BaseModel):
-    """Loader for Analytical GWalk PE (Parameter Estimation) samples from files matching
-    a regex.
+class AnalyticalGWalkPEConfig(gwio.LoaderConfig):
+    """The configuration of :class:`AnalyticalGWalkPELoader`.
 
-    This class handles the ingestion of gravitational-wave posterior samples, manages
-    parameter aliasing, performs subsampling, and calculates log-prior weights for
-    population inference.
+    A :class:`gwio.LoaderConfig`, so it carries ``parameters`` and ``nonfinite``, is
+    frozen, forbids unknown fields, and is read from and written to JSON the way every
+    :mod:`gwio` configuration is.
     """
 
-    model_config = ConfigDict(
-        arbitrary_types_allowed=True,
-        # raise error whenever an extra field is passed
-        # https://pydantic.dev/docs/validation/latest/concepts/models/#extra-data
-        extra="forbid",
-    )
-
-    event_paths: tuple[Path, ...]
-    """Tuple of absolute paths to the files containing PE samples."""
+    regex: str
+    """A glob matching the event files, one per event."""
 
     parameter_aliases: dict[str, str] = Field(default_factory=dict)
-    """Mapping of internal parameter names to the column names used in the CSV files."""
+    """Mapping of internal parameter names to the coordinate names used in the files."""
 
-    default_waveform: str = Field("GWKokabSyntheticAnalyticalGWalkPE")
-    """Default waveform name to use when loading samples."""
+    default_waveform: str = "GWKokabSyntheticAnalyticalGWalkPE"
+    """Name of the HDF5 group holding an event's summary."""
 
     alternate_waveforms: dict[str, str] = Field(default_factory=dict)
-    """Mapping of filenames to alternate waveform names, if needed."""
+    """Mapping of event names to the group that event's summary is read from instead."""
 
-    sample_transformer: SampleTransformer = Field(
-        default_factory=IdentitySampleTransformer
-    )
-    """An instance of a SampleTransformer that defines how to transform the samples from
-    the Analytical GWalk PE format to the model's expected format.
+    transform_module_path: Optional[str] = None
+    """Path to a Python file defining a ``Transform`` class, a
+    :class:`~gwkokab.analysis.core.utils.SampleTransformer` applied as samples are drawn
+    from the summaries.
 
-    This allows for flexible handling of different coordinate systems or
-    parameterizations used in the PE samples.
+    :data:`None` selects the identity transform.
     """
 
-    @classmethod
-    def read_from_json(cls, config_path: str) -> "AnalyticalGWalkPELoader":
-        """Initializes the loader from a JSON configuration file.
+    @model_validator(mode="after")
+    def _names_its_events(self) -> Self:
+        if not self.event_files():
+            raise ValueError(f"no file matches the pattern '{self.regex}'")
+        return self
 
-        Parameters
-        ----------
-        config_path : str
-            Path to the JSON file containing loader settings.
+    def event_files(self) -> tuple[Path, ...]:
+        """The event files the glob matches, sorted."""
+        return tuple(map(Path, sorted(glob.glob(self.regex))))
 
-        Returns
-        -------
-        AnalyticalGWalkPELoader
-            An instance of AnalyticalGWalkPELoader.
 
-        Raises
-        ------
-        KeyError
-            If the 'regex' field is missing in the configuration.
-        FileNotFoundError
-            If no files match the provided regex pattern.
+@gwio.register_loader("gwkokab-analytical-gwalk-pe")
+class AnalyticalGWalkPELoader(
+    gwio.Loader[AnalyticalGWalkPEConfig, dict[str, list[Any]]]
+):
+    """Loader for Analytical GWalk PE (Parameter Estimation) summaries.
+
+    A :class:`gwio.Loader` configured by :class:`AnalyticalGWalkPEConfig`: where a
+    :class:`gwio.CatalogLoader` reads an event's posterior samples, this reads its
+    Gaussian summary -- mean, covariance, limits and scales.
+
+    An analysis builds it with
+    ``AnalyticalGWalkPELoader.from_json(path, parameters=parameters)``, the file holding
+    every field but the parameters.
+    """
+
+    config_class = AnalyticalGWalkPEConfig
+
+    @cached_property
+    def sample_transformer(self) -> SampleTransformer:
+        """The transform the configuration's ``transform_module_path`` names, applied as
+        samples are drawn from the summaries.
         """
-        raw_data = read_json(config_path)
-        if "regex" not in raw_data:
-            raise LoggedKeyError("Config error: 'regex' field is required.")
-
-        regex = raw_data.pop("regex")
-        filenames = tuple(map(Path, sorted(glob.glob(regex))))
-
-        n_files = len(filenames)
-        if n_files == 0:
-            raise LoggedFileNotFoundError(
-                f"No files matched the regex pattern: {regex}"
-            )
-
-        logger.info(f"Initialized loader with {n_files} files found via: {regex}")
-
-        transform_module_path = raw_data.pop("transform_module_path", None)
-        transform = _load_transform(transform_module_path)
-
-        return cls(
-            **raw_data,
-            event_paths=filenames,
-            sample_transformer=transform,
-        )
+        return _load_transform(self.config.transform_module_path)
 
     @classmethod
     def load_file(
         cls, filename: Path | str, waveform_name: str
     ) -> AnalyticalGWalkPEFileData:
-        """Loads a single PE sample file into a DataFrame.
+        """Loads a single event's Gaussian summary.
 
         Parameters
         ----------
         filename : Path | str
-            Path to the sample file.
+            Path to the event file.
         waveform_name : str
-            Name of the waveform model used.
+            Name of the HDF5 group holding the summary.
 
         Returns
         -------
         AnalyticalGWalkPEFileData
-            NamedTuple containing the samples and metadata from the file.
+            NamedTuple containing the summary and metadata from the file.
         """
         logger.info(f"Loading file '{filename}' with waveform '{waveform_name}'.")
         with h5py.File(filename, "r") as f:
@@ -271,39 +253,44 @@ class AnalyticalGWalkPELoader(BaseModel):
             scale=scale,
         )
 
-    def load(
-        self, parameters: tuple[str, ...], seed: int = 37
-    ) -> dict[str, list[np.ndarray]]:
+    def load(self) -> dict[str, list[Any]]:
         """Loads Analytical GWalk PE data from disk.
 
-        This method reads the mean, covariance, and limits for each event specified
-        in `self.event_paths`, validates that the necessary parameters are present,
-        and returns them as stacked numpy arrays.
-
-        Parameters
-        ----------
-        parameters : tuple[str, ...]
-            The list of parameters to extract from each file.
-        seed : int, optional
-            Random seed used for deterministic subsampling, by default 37
+        Reads the mean, covariance, limits and scales of each event the configuration
+        names, and checks that the configured ``parameters`` are among its coordinates.
+        An event whose mean, covariance or scales hold a non-finite value is refused
+        under ``nonfinite="raise"`` and left out, with a warning, under ``"drop"``.
 
         Returns
         -------
-        dict[str, list[np.ndarray]]
-            A dictionary containing lists of arrays of mean, covariance, and limits for each event.
+        dict[str, list[Any]]
+            One list per key, with an entry per event kept: ``mean``, ``cov``,
+            ``lower_bound``, ``upper_bound``, ``scale``, and under ``event_paths`` the
+            file each came from.
+
+        Raises
+        ------
+        LoggedValueError
+            If a file has no coordinates, a non-positive scale, or, under
+            ``nonfinite="raise"``, a non-finite value; or if no event is left.
         """
-        logger.info(f"Starting load of {len(self.event_paths)} events.")
-        logger.info(f"Target physical parameters: {parameters}")
+        config = self.config
+        event_paths = config.event_files()
+        logger.info(f"Starting load of {len(event_paths)} events.")
+        logger.info(f"Target physical parameters: {config.parameters}")
 
-        posterior_columns = [self.parameter_aliases.get(p, p) for p in parameters]
+        posterior_columns = [
+            config.parameter_aliases.get(p, p) for p in config.parameters
+        ]
 
+        kept_paths: list[Path] = []
         data_list: list[AnalyticalGWalkPEFileData] = []
 
-        for event_path in self.event_paths:
+        for event_path in event_paths:
             event_name = event_path.stem
 
-            waveform_name = self.alternate_waveforms.get(
-                event_name, self.default_waveform
+            waveform_name = config.alternate_waveforms.get(
+                event_name, config.default_waveform
             )
             df = self.load_file(event_path, waveform_name=waveform_name)
 
@@ -311,6 +298,19 @@ class AnalyticalGWalkPELoader(BaseModel):
                 raise LoggedValueError(
                     f"File '{event_path}' is missing 'coords' attribute. Cannot proceed."
                 )
+            if not all(np.all(np.isfinite(x)) for x in (df.mu, df.cov, df.scale)):
+                if config.nonfinite == "raise":
+                    raise LoggedValueError(
+                        f"File '{event_path}' holds non-finite values in its mean, "
+                        "covariance or scales; set nonfinite='drop' to leave the "
+                        "event out."
+                    )
+                warnings.warn(
+                    f"Dropped event '{event_name}': non-finite values in its mean, "
+                    "covariance or scales.",
+                    LoggedUserWarning,
+                )
+                continue
             if np.any(df.scale <= 0):
                 raise LoggedValueError(
                     f"File '{event_path}' contains non-positive scale values, which are invalid."
@@ -318,7 +318,11 @@ class AnalyticalGWalkPELoader(BaseModel):
 
             self._validate_columns(df.coords, event_path, posterior_columns)
 
+            kept_paths.append(event_path)
             data_list.append(df)
+
+        if not data_list:
+            raise LoggedValueError("Every event holds a non-finite value.")
 
         logger.success(f"Finished loading {len(data_list)} events.")
 
@@ -330,6 +334,7 @@ class AnalyticalGWalkPELoader(BaseModel):
 
         return {
             "cov": cov_stack,
+            "event_paths": kept_paths,
             "lower_bound": lower_bound,
             "mean": mean_stack,
             "scale": scale_stack,
@@ -339,7 +344,7 @@ class AnalyticalGWalkPELoader(BaseModel):
     def _validate_columns(
         self, coords: list[str], event: Path | str, columns: list[str]
     ):
-        """Ensures all requested or required columns exist in the DataFrame."""
+        """Warns when a requested parameter is not among a file's coordinates."""
         missing = set(columns) - set(coords)
         if missing != set():
             warnings.warn(

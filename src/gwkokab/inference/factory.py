@@ -42,7 +42,7 @@ def get_likelihood_fn(
 
     Returns
     -------
-    Type[SamplerLikelihood]
+    Type[~gwkokab.inference.base.SamplerLikelihood]
         The matching likelihood class; instantiating it gives the callable the sampler
         runs.
 

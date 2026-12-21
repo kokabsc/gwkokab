@@ -12,13 +12,14 @@ drawn from, so importance sampling gives
     \sum_{i \in \text{found}} \frac{p(\omega_i \mid \Lambda)}{\pi(\omega_i)},
 
 with :math:`N_{\text{total}}` the number of injections *generated*, not found -- the
-ones that were missed contribute zero. The draw density :math:`\pi` is reconstructed
-from the injection file and converted into the analysis coordinates by
-:func:`~gwkokab.poisson_mean._injection_based_helper.apply_injection_prior`.
+ones that were missed contribute zero. The injection file is read by
+:class:`gwio.LVKInjectionLoader`, which decides which injections were found, derives
+the analysis coordinates, and carries the draw density :math:`\pi` onto them.
 """
 
-from typing import List, Optional, Tuple
+from typing import Any, List, Optional, Tuple
 
+import gwio
 import jax
 import numpy as np
 from jax import nn as jnn, numpy as jnp
@@ -26,23 +27,29 @@ from jaxtyping import Array, PRNGKeyArray
 from loguru import logger
 
 from ..models.utils import ScaledMixture
-from ..parameters import Parameters as P
+from ..parameters import gwio_names
+from ..utils.exceptions import LoggedValueError
 from ._base import PoissonMeanEstimator
-from ._injection_based_helper import apply_injection_prior, load_injection_data
 
 
 __all__ = ["InjectionPoissonMean"]
 
 
+#: What counts as found where the configuration does not say: an inverse false alarm
+#: rate above one year in any pipeline, or, for the injections whose pipelines report
+#: no rate (O1 and O2), an SNR above ten.
+DEFAULT_DETECTION = {"ifar_threshold_yr": 1.0, "snr_threshold": 10.0}
+
+
 class InjectionPoissonMean(PoissonMeanEstimator):
     """Poisson mean estimator from a sensitivity injection campaign.
 
-    The injection file is read once at build time: injections are filtered by inverse
-    false alarm rate and SNR, their column names are mapped onto
-    :class:`~gwkokab.parameters.Parameters`, and their draw density is transformed into
-    the coordinates named by ``parameters``. Everything that does not depend on the
-    population is therefore precomputed, and kept in ``call_kwargs``: the injection
-    samples, their log draw densities and the campaign's analysis time.
+    The injection file is read once at build time by :class:`gwio.LVKInjectionLoader`:
+    the found injections are selected, the coordinates named by ``parameters`` are
+    derived from the ones the campaign drew in, and the draw density is carried onto
+    them, Jacobians included. Everything that does not depend on the population is
+    therefore precomputed, and kept in ``call_kwargs``: the injection samples, their log
+    draw densities and the campaign's analysis time.
 
     The sensitivity is tabulated rather than functional, so ``log_sensitivity_fn`` is
     :data:`None`.
@@ -58,17 +65,19 @@ class InjectionPoissonMean(PoissonMeanEstimator):
     batch_size : Optional[int], optional
         Chunk size for evaluating the population density over the injections. Defaults
         to :data:`None`, meaning no chunking.
-    far_cut : float, optional
-        False alarm rate threshold, in inverse years; an injection is found if its FAR is
-        below this. Defaults to ``1.0``.
-    snr_cut : float, optional
-        SNR threshold, used for the observing runs that report no FAR. Defaults to
-        ``10.0``.
+    **injection_cfg : Any
+        Further fields of :class:`gwio.LVKInjectionConfig`, other than ``file`` and
+        ``parameters``, which are ``filename`` and ``parameters`` here: ``detection``,
+        ``draw_prior``, ``cuts``, ``columns`` and the rest. ``detection`` defaults to :data:`DEFAULT_DETECTION`, and ``draw_prior`` to
+        the density over ``parameters``.
 
     Raises
     ------
-    ValueError
-        If no injection passes the thresholds, or the file's format cannot be identified.
+    LoggedValueError
+        If ``injection_cfg`` names ``file``, if :mod:`gwio` refuses
+        the file or the configuration -- no injection found, a missing column, no
+        density defined over ``parameters`` -- or if the draw density is not over
+        ``parameters``.
     """
 
     batch_size: Optional[int]
@@ -80,48 +89,58 @@ class InjectionPoissonMean(PoissonMeanEstimator):
         parameters: List[str],
         filename: str,
         batch_size: Optional[int] = None,
-        far_cut: float = 1.0,
-        snr_cut: float = 10.0,
+        **injection_cfg: Any,
     ) -> None:
         del key  # Unused.
 
-        injections_dict = load_injection_data(filename, 1.0 / far_cut, snr_cut)
+        if "file" in injection_cfg:
+            raise LoggedValueError(
+                "'file' cannot be set in the injection configuration: the injection "
+                "file is 'filename'."
+            )
 
-        _PARAM_MAPPING = {
-            "mass_1": P.PRIMARY_MASS_SOURCE,
-            "mass_2": P.SECONDARY_MASS_SOURCE,
-            "mass1_source": P.PRIMARY_MASS_SOURCE,
-            "mass2_source": P.SECONDARY_MASS_SOURCE,
-            "redshift": P.REDSHIFT,
-            "spin1x": P.PRIMARY_SPIN_X,
-            "spin1y": P.PRIMARY_SPIN_Y,
-            "spin1z": P.PRIMARY_SPIN_Z,
-            "spin2x": P.SECONDARY_SPIN_X,
-            "spin2y": P.SECONDARY_SPIN_Y,
-            "spin2z": P.SECONDARY_SPIN_Z,
-            "z": P.REDSHIFT,
-        }
+        names = gwio_names(parameters)
+        config = {"detection": DEFAULT_DETECTION, "draw_prior": {}, **injection_cfg}
+        try:
+            injections = gwio.LVKInjectionLoader(
+                file=filename, parameters=names, **config
+            ).load()
+        except gwio.GWIOError as error:
+            raise LoggedValueError(str(error)) from error
 
-        injections_dict = {
-            _PARAM_MAPPING.get(k, k): v for k, v in injections_dict.items()
-        }
-        injections_dict = apply_injection_prior(injections_dict, parameters)
+        if injections.log_draw_prior is None:
+            raise LoggedValueError(
+                "The injections were loaded without their draw density, which the "
+                "Poisson mean divides by; do not set 'draw_prior' to null."
+            )
+        beyond = [p for p in injections.draw_prior_parameters if p not in names]
+        if beyond:
+            raise LoggedValueError(
+                "The draw density is over {}, which are not parameters of the "
+                "analysis; leave 'draw_prior.coordinates' as 'parameters'.",
+                beyond,
+            )
+        uncovered = [p for p in names if p not in injections.draw_prior_parameters]
+        if uncovered:
+            logger.warning(
+                "The draw density says nothing of {}: they are read as plain columns "
+                "and taken to have been drawn uniformly with unit density.",
+                uncovered,
+            )
+        for note in injections.metadata["notes"]:
+            logger.info("Injection draw density: {}", note)
 
-        samples = jnp.stack(
-            [jnp.asarray(injections_dict[param]) for param in parameters],
-            axis=-1,
-        )
-        log_weights = np.log(injections_dict["prior"])
-        analysis_time_years = injections_dict["analysis_time"]
-        total_injections = injections_dict["total_generated"]
+        samples = jnp.asarray(injections.samples)
+        log_weights = np.asarray(injections.log_draw_prior)
+        analysis_time_years = injections.analysis_time_yr
+        total_injections = injections.total_generated
 
         logger.debug("Analysis time (years): {}", analysis_time_years)
         logger.debug(
-            "Found {} out of {} injections with FAR < {} and SNR > {}",
+            "Kept {} out of {} injections, found by {}",
             samples.shape[0],
             total_injections,
-            far_cut,
-            snr_cut,
+            injections.metadata["detection"],
         )
 
         self.batch_size = batch_size

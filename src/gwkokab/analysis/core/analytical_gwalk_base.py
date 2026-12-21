@@ -21,6 +21,7 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Union
 
+import gwio
 import h5py
 import jax
 import numpy as np
@@ -32,6 +33,7 @@ from gwkokab.analysis.core.inference_io import (
     PoissonMeanEstimationLoader,
 )
 from gwkokab.analysis.core.utils import SampleTransformer
+from gwkokab.utils.exceptions import LoggedValueError
 
 from .analysis_base import analysis_base_arg_parser as guru_parser, AnalysisBase
 
@@ -152,7 +154,7 @@ class AnalyticalGWalkBase(AnalysisBase):
         self,
         likelihood_fn: Callable[..., Callable],
         model: Union[Distribution, Callable[..., Distribution]],
-        data_loader: AnalyticalGWalkPELoader,
+        data_loader_cfg: str,
         prior_filename: str,
         poisson_mean_filename: str,
         sampler_cfg,
@@ -172,8 +174,10 @@ class AnalyticalGWalkBase(AnalysisBase):
         model : Union[Distribution, Callable[..., Distribution]]
             model to be used in the AnalyticalGWalkBase class. It can be a Distribution or a callable
             that returns a Distribution.
-        data_loader : AnalyticalGWalkPELoader
-            data loader for the Analytical GWalk PE data.
+        data_loader_cfg : str
+            path to the JSON file configuring the
+            :class:`~gwkokab.analysis.core.inference_io.AnalyticalGWalkPELoader`,
+            without its ``parameters``.
         seed : int
             seed for the random number generator.
         prior_filename : str
@@ -199,7 +203,12 @@ class AnalyticalGWalkBase(AnalysisBase):
             "Analysis name must be alphabetic characters only."
         )
         self.likelihood_fn = likelihood_fn
-        self.data_loader = data_loader
+        try:
+            self.data_loader = AnalyticalGWalkPELoader.from_json(
+                data_loader_cfg, parameters=tuple(str(p) for p in self.parameters)
+            )
+        except gwio.GWIOError as error:
+            raise LoggedValueError(str(error)) from error
         self.n_samples = n_samples
 
         logger.info(
@@ -222,7 +231,8 @@ class AnalyticalGWalkBase(AnalysisBase):
         """Runs the AnalyticalGWalkBase analysis."""
         constants, priors, variables, variables_index = self.classify_model_parameters()
 
-        data = self.data_loader.load(self.parameters)
+        data = self.data_loader.load()
+        event_paths = data["event_paths"]
 
         scale = data["scale"]
         lower_bound = data["lower_bound"]
@@ -268,7 +278,7 @@ class AnalyticalGWalkBase(AnalysisBase):
             logger.info(
                 "Generated {n_samples} samples for event '{event_name}' with a total of {n_total} samples drawn to account for bounds and transformations.",
                 n_samples=self.n_samples,
-                event_name=self.data_loader.event_paths[i].stem,
+                event_name=event_paths[i].stem,
                 n_total=n_total,
             )
             samples.append(event_samples)
@@ -291,7 +301,7 @@ class AnalyticalGWalkBase(AnalysisBase):
 
         _save_samples_to_hdf5(
             filename=filename,
-            event_filenames=self.data_loader.event_paths,
+            event_filenames=event_paths,
             samples=samples_stack,
             transformed_samples=transformed_samples_stack,
             ln_offsets=ln_offsets,
