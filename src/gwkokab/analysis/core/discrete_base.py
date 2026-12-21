@@ -240,9 +240,7 @@ class DiscreteBase(AnalysisBase):
         )
         _, poisson_mean_estimator, pmean_kwargs = pmean_loader.get_estimators()
 
-        logger.info(
-            "Constructing likelihood function and preparing for sampler execution."
-        )
+        logger.info("Constructing likelihood and preparing for sampler execution.")
         logpdf = self.likelihood_fn(
             dist_fn=self.model,
             priors=priors,
@@ -253,7 +251,7 @@ class DiscreteBase(AnalysisBase):
             constants=constants,  # type: ignore
             variance_cut_threshold=self.variance_cut_threshold,
         )
-        logger.success("Likelihood function construction completed successfully.")
+        logger.success("Likelihood construction completed successfully.")
 
         N_pes = tuple([
             np.asarray(np.count_nonzero(batched_masks, axis=-1), dtype=int)

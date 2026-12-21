@@ -11,10 +11,10 @@ happy mapping and the failure mode matter.
 import pytest
 
 from gwkokab.inference import (
-    flowMC_analytical_gwalk_poisson_likelihood,
-    flowMC_discrete_poisson_likelihood,
-    numpyro_analytical_gwalk_poisson_likelihood,
-    numpyro_discrete_poisson_likelihood,
+    FlowMCAnalyticalGWalkPoissonLikelihood,
+    FlowMCDiscretePoissonLikelihood,
+    NumpyroAnalyticalGWalkPoissonLikelihood,
+    NumpyroDiscretePoissonLikelihood,
 )
 from gwkokab.inference.factory import get_likelihood_fn
 from gwkokab.utils.exceptions import LoggedValueError
@@ -23,10 +23,10 @@ from gwkokab.utils.exceptions import LoggedValueError
 @pytest.mark.parametrize(
     ("sampler_name", "analysis_type", "expected"),
     [
-        ("flowMC", "discrete", flowMC_discrete_poisson_likelihood),
-        ("flowMC", "analytical_gwalk", flowMC_analytical_gwalk_poisson_likelihood),
-        ("numpyro", "discrete", numpyro_discrete_poisson_likelihood),
-        ("numpyro", "analytical_gwalk", numpyro_analytical_gwalk_poisson_likelihood),
+        ("flowMC", "discrete", FlowMCDiscretePoissonLikelihood),
+        ("flowMC", "analytical_gwalk", FlowMCAnalyticalGWalkPoissonLikelihood),
+        ("numpyro", "discrete", NumpyroDiscretePoissonLikelihood),
+        ("numpyro", "analytical_gwalk", NumpyroAnalyticalGWalkPoissonLikelihood),
     ],
 )
 def test_get_likelihood_fn_resolves_the_matrix(sampler_name, analysis_type, expected):
@@ -52,8 +52,8 @@ def test_unknown_analysis_type_falls_back_to_discrete(sampler_name):
     validated by the Pydantic config layer by the time it gets here.
     """
     expected = {
-        "flowMC": flowMC_discrete_poisson_likelihood,
-        "numpyro": numpyro_discrete_poisson_likelihood,
+        "flowMC": FlowMCDiscretePoissonLikelihood,
+        "numpyro": NumpyroDiscretePoissonLikelihood,
     }[sampler_name]
     assert get_likelihood_fn(sampler_name, "something_else") is expected
 
@@ -83,12 +83,15 @@ def test_public_api_is_re_exported():
 
     expected = {
         "factory",
-        "flowMC_analytical_gwalk_poisson_likelihood",
-        "flowMC_discrete_poisson_likelihood",
-        "numpyro_analytical_gwalk_poisson_likelihood",
-        "numpyro_discrete_poisson_likelihood",
-        "analytical_gwalk_poisson_likelihood_fn",
-        "discrete_poisson_likelihood_fn",
+        "FlowMCAnalyticalGWalkPoissonLikelihood",
+        "FlowMCDiscretePoissonLikelihood",
+        "NumpyroAnalyticalGWalkPoissonLikelihood",
+        "NumpyroDiscretePoissonLikelihood",
+        "AnalyticalGWalkPoissonLikelihood",
+        "DiscretePoissonLikelihood",
+        "PoissonLikelihood",
+        "FlowMCPoissonLikelihood",
+        "NumpyroPoissonLikelihood",
     }
     missing = {name for name in expected if not hasattr(inference, name)}
     assert not missing
