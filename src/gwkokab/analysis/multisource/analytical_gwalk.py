@@ -21,10 +21,7 @@ from gwkokab.analysis.core.analytical_gwalk_base import (
     AnalyticalGWalkBase,
 )
 from gwkokab.analysis.core.flowMC_base import FlowMCBase
-from gwkokab.analysis.core.inference_io import (
-    AnalyticalGWalkPELoader as DataLoader,
-    SamplerConfig,
-)
+from gwkokab.analysis.core.inference_io import SamplerConfig
 from gwkokab.analysis.core.numpyro_base import NumpyroBase
 from gwkokab.analysis.multisource.common import model_arg_parser, MultiSourceModelCore
 from gwkokab.analysis.utils.logger import log_info
@@ -64,7 +61,7 @@ class MultiSourceModelAnalyticalGWalkAnalysis(
         use_powerlaw_redshift: bool,
         use_madau_dickinson_redshift: bool,
         likelihood_fn: Callable[..., Callable],
-        data_loader: DataLoader,
+        data_loader_cfg: str,
         prior_filename: str,
         poisson_mean_filename: str,
         sampler_cfg,
@@ -106,7 +103,7 @@ class MultiSourceModelAnalyticalGWalkAnalysis(
             self,
             likelihood_fn,
             MultiSourceModel,
-            data_loader,
+            data_loader_cfg,
             prior_filename,
             poisson_mean_filename,
             sampler_cfg,
@@ -159,7 +156,6 @@ def main() -> None:
     log_info(start=True)
 
     sampler_cfg = SamplerConfig.read_from_json(args.sampler_cfg)
-    data_loader = DataLoader.read_from_json(args.data_loader_cfg)
 
     likelihood_fn = get_likelihood_fn(
         sampler_name=sampler_cfg.sampler_name,
@@ -194,7 +190,7 @@ def main() -> None:
         use_powerlaw_redshift=args.add_powerlaw_redshift,
         use_madau_dickinson_redshift=args.add_madau_dickinson_redshift,
         likelihood_fn=likelihood_fn,
-        data_loader=data_loader,
+        data_loader_cfg=args.data_loader_cfg,
         prior_filename=args.prior_cfg,
         poisson_mean_filename=args.pmean_cfg,
         sampler_cfg=sampler_cfg,

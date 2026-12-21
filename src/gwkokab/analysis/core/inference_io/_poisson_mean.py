@@ -3,19 +3,37 @@
 
 """Selection-function configuration: ``pmean_cfg.json``.
 
-The ``estimator_type`` field is a Pydantic discriminator that picks one of four loaders,
-each of which validates the knobs its estimator accepts and then calls into
-:mod:`gwkokab.poisson_mean`. The ``custom`` loader is the escape hatch: it imports a
-Python file by path and calls its ``custom_poisson_mean_estimator(key, parameters,
-filename, **kwargs)``, so an estimator can be supplied without modifying the package.
+Every loader here is a :class:`gwio.Loader` whose ``load`` builds a Poisson mean
+estimator, and every configuration a :class:`gwio.LoaderConfig`. The file's
+``estimator_type`` picks one of four loaders, each of which validates the knobs its
+estimator accepts and then calls into :mod:`gwkokab.poisson_mean`. The ``custom`` loader
+is the escape hatch: it imports a Python file by path and calls its
+``custom_poisson_mean_estimator(key, parameters, filename, **kwargs)``, so an estimator
+can be supplied without modifying the package.
+
+The file leaves out two things the running analysis supplies: the ``parameters``, a
+field of the configuration, and the random ``key``, which is no part of a configuration
+and is held by the loader.
 """
 
-from typing import Any, Callable, Dict, Literal, Optional, Tuple, Union
+import os
+from collections.abc import Mapping
+from typing import (
+    Any,
+    Callable,
+    ClassVar,
+    Dict,
+    Literal,
+    Optional,
+    Self,
+    Tuple,
+    TypeVar,
+)
 
+import gwio
 from jaxtyping import Array, PRNGKeyArray
-from pydantic import BaseModel, ConfigDict, Field, PositiveFloat, PositiveInt
+from pydantic import Field, field_validator, PositiveFloat, PositiveInt
 
-from gwkokab.analysis.utils.common import read_json
 from gwkokab.poisson_mean import (
     InjectionPoissonMean,
     NeuralPdetPoissonMean,
@@ -24,160 +42,74 @@ from gwkokab.poisson_mean import (
 from gwkokab.utils.exceptions import LoggedImportError, LoggedValueError
 
 
-class BaseLoader(BaseModel):
-    """Base logic shared across all loaders.
+#: What a Poisson mean loader loads: the log sensitivity function (or :data:`None`),
+#: the estimator, and the extra arguments to splat into it.
+Estimators = Tuple[
+    Optional[Callable[[Array], Array]],
+    Callable[..., Array],
+    dict[str, Any],
+]
 
-    Holds the three things every estimator needs, and rejects unrecognised fields so a
+
+class PoissonMeanConfig(gwio.LoaderConfig):
+    """What every Poisson mean configuration holds.
+
+    A :class:`gwio.LoaderConfig`, so it is frozen and rejects unrecognised fields: a
     typo in the configuration file is an error rather than a silent no-op.
     """
 
-    # raise error whenever an extra field is passed
-    # https://pydantic.dev/docs/validation/latest/concepts/models/#extra-data
-    model_config = ConfigDict(extra="forbid")
+    estimator_type: str
+    """Which estimator the file configures; each subclass admits one value."""
 
     filename: str
     """Path to the file the estimator reads -- a trained network, or an injection
     set.
     """
 
-    key: Any
-    """JAX random key, injected by :meth:`PoissonMeanEstimationLoader.read_from_json`
-    rather than read from the configuration file.
+
+class NeuralPoissonMeanConfig(PoissonMeanConfig):
+    """The knobs the two neural estimators share."""
+
+    estimator_type: Literal["neural_vt", "neural_pdet"]
+
+    batch_size: Optional[PositiveInt] = None
+    """Chunk size for evaluating the network.
+
+    Defaults to :data:`None`.
     """
 
-    parameters: Tuple[str, ...]
-    """Names of the event coordinates, injected the same way."""
+    num_samples: PositiveInt = 1_000
+    """Monte Carlo samples drawn per mixture component.
 
-    def get_estimators(self):
-        """Build the Poisson mean estimator this loader describes.
-
-        Returns
-        -------
-        tuple
-            The triple described in :mod:`gwkokab.poisson_mean`.
-
-        Raises
-        ------
-        NotImplementedError
-            Always; subclasses must override this method.
-        """
-        raise NotImplementedError("Subclasses must implement this method.")
-
-
-class NeuralVolumeTimeSensitivityPoissonMeanLoader(BaseLoader):
-    # raise error whenever an extra field is passed
-    # https://pydantic.dev/docs/validation/latest/concepts/models/#extra-data
-    """Configuration for ``estimator_type: "neural_vt"`` -- a neural sensitive volume-
-    time regressor.
-
-    Validates the knobs of :class:`~gwkokab.poisson_mean.NeuralVTPoissonMean` and builds
-    it.
+    Defaults to ``1000``.
     """
 
-    model_config = ConfigDict(extra="forbid")
+    time_scale: PositiveFloat = 1.0
+    """Observing time.
+
+    Defaults to ``1.0``.
+    """
+
+
+class NeuralVTPoissonMeanConfig(NeuralPoissonMeanConfig):
+    """Configuration for ``estimator_type: "neural_vt"``."""
 
     estimator_type: Literal["neural_vt"]
-    """The discriminator selecting this loader."""
-
-    batch_size: Optional[PositiveInt] = None
-    """Chunk size for evaluating the network.
-
-    Defaults to :data:`None`.
-    """
-
-    num_samples: PositiveInt = 1_000
-    """Monte Carlo samples drawn per mixture component.
-
-    Defaults to ``1000``.
-    """
-
-    time_scale: PositiveFloat = 1.0
-    """Observing time.
-
-    Defaults to ``1.0``.
-    """
-
-    def get_estimators(self):
-        """Build the estimator, a :class:`~gwkokab.poisson_mean.NeuralVTPoissonMean`.
-
-        Returns
-        -------
-        tuple
-            The triple described in :mod:`gwkokab.poisson_mean`.
-        """
-        return NeuralVTPoissonMean(
-            key=self.key,
-            parameters=self.parameters,
-            filename=self.filename,
-            batch_size=self.batch_size,
-            num_samples=self.num_samples,
-            time_scale=self.time_scale,
-        ).get_estimators()
+    """The value selecting this configuration."""
 
 
-class NeuralVolumeProbabilityOfDetectionPoissonMeanLoader(BaseLoader):
-    # raise error whenever an extra field is passed
-    # https://pydantic.dev/docs/validation/latest/concepts/models/#extra-data
-    """Configuration for ``estimator_type: "neural_pdet"`` -- a neural detection-
-    probability regressor.
-
-    Validates the knobs of :class:`~gwkokab.poisson_mean.NeuralPdetPoissonMean` and builds it.
-    """
-
-    model_config = ConfigDict(extra="forbid")
+class NeuralPdetPoissonMeanConfig(NeuralPoissonMeanConfig):
+    """Configuration for ``estimator_type: "neural_pdet"``."""
 
     estimator_type: Literal["neural_pdet"]
-    """The discriminator selecting this loader."""
-
-    batch_size: Optional[PositiveInt] = None
-    """Chunk size for evaluating the network.
-
-    Defaults to :data:`None`.
-    """
-
-    num_samples: PositiveInt = 1_000
-    """Monte Carlo samples drawn per mixture component.
-
-    Defaults to ``1000``.
-    """
-
-    time_scale: PositiveFloat = 1.0
-    """Observing time.
-
-    Defaults to ``1.0``.
-    """
-
-    def get_estimators(self):
-        """Build the estimator, a :class:`~gwkokab.poisson_mean.NeuralPdetPoissonMean`.
-
-        Returns
-        -------
-        tuple
-            The triple described in :mod:`gwkokab.poisson_mean`.
-        """
-        return NeuralPdetPoissonMean(
-            key=self.key,
-            parameters=self.parameters,
-            filename=self.filename,
-            batch_size=self.batch_size,
-            num_samples=self.num_samples,
-            time_scale=self.time_scale,
-        ).get_estimators()
+    """The value selecting this configuration."""
 
 
-class GWTCInjectionLoader(BaseLoader):
-    # raise error whenever an extra field is passed
-    # https://pydantic.dev/docs/validation/latest/concepts/models/#extra-data
-    """Configuration for ``estimator_type: "injection"`` -- reweighted sensitivity
-    injections.
-
-    Validates the knobs of :class:`~gwkokab.poisson_mean.InjectionPoissonMean` and builds it.
-    """
-
-    model_config = ConfigDict(extra="forbid")
+class InjectionPoissonMeanConfig(PoissonMeanConfig):
+    """Configuration for ``estimator_type: "injection"``."""
 
     estimator_type: Literal["injection"]
-    """The discriminator selecting this loader."""
+    """The value selecting this configuration."""
 
     batch_size: Optional[PositiveInt] = None
     """Chunk size for evaluating the population density over the injections.
@@ -185,48 +117,34 @@ class GWTCInjectionLoader(BaseLoader):
     Defaults to :data:`None`.
     """
 
-    far_cut: PositiveFloat = 1.0
-    """False alarm rate threshold, in inverse years.
+    injections: Dict[str, Any] = Field(default_factory=dict)
+    """How the injection file is read: fields of :class:`gwio.LVKInjectionConfig` other
+    than ``file``, ``parameters`` and ``nonfinite``, such as ``detection``,
+    ``draw_prior`` and ``cuts``.
 
-    Defaults to ``1.0``.
+    Defaults to an empty dictionary, which finds injections by an inverse false alarm
+    rate above one year or, where a run reports no rate, an SNR above ten.
     """
 
-    snr_cut: PositiveFloat = 10.0
-    """SNR threshold.
-
-    Defaults to ``10.0``.
-    """
-
-    def get_estimators(self):
-        """Build the estimator, a :class:`~gwkokab.poisson_mean.InjectionPoissonMean`.
-
-        Returns
-        -------
-        tuple
-            The triple described in :mod:`gwkokab.poisson_mean`.
-        """
-        return InjectionPoissonMean(
-            key=self.key,
-            parameters=self.parameters,
-            filename=self.filename,
-            batch_size=self.batch_size,
-            far_cut=self.far_cut,
-            snr_cut=self.snr_cut,
-        ).get_estimators()
+    @field_validator("injections")
+    @classmethod
+    def _stated_once(cls, injections: Dict[str, Any]) -> Dict[str, Any]:
+        """Refuse the :mod:`gwio` fields this configuration states itself."""
+        stated_elsewhere = sorted({"file", "parameters", "nonfinite"} & set(injections))
+        if stated_elsewhere:
+            raise ValueError(
+                f"{stated_elsewhere} cannot be set under 'injections': the file is "
+                "'filename', the parameters are those of the analysis, and "
+                "'nonfinite' is set beside 'injections'"
+            )
+        return injections
 
 
-class CustomPoissonMeanEstimationLoader(BaseLoader):
-    # raise error whenever an extra field is passed
-    # https://pydantic.dev/docs/validation/latest/concepts/models/#extra-data
-    """Configuration for ``estimator_type: "custom"`` -- an estimator supplied by path.
-
-    The escape hatch for a selection function the package does not implement.
-    """
-
-    model_config = ConfigDict(extra="forbid")
+class CustomPoissonMeanConfig(PoissonMeanConfig):
+    """Configuration for ``estimator_type: "custom"``."""
 
     estimator_type: Literal["custom"]
-    """The discriminator selecting this loader."""
+    """The value selecting this configuration."""
 
     python_module_path: str
     """Path to a Python file defining ``custom_poisson_mean_estimator(key, parameters,
@@ -236,71 +154,69 @@ class CustomPoissonMeanEstimationLoader(BaseLoader):
     kwargs: Dict[str, Any]
     """Extra keyword arguments forwarded to that function."""
 
-    def get_estimators(self):
-        """Import the module by path and call its estimator factory.
 
-        Returns
-        -------
-        tuple
-            The triple described in :mod:`gwkokab.poisson_mean`, as the custom function
-            returns it.
-
-        Raises
-        ------
-        LoggedImportError
-            If the file at ``python_module_path`` cannot be loaded as a module.
-        LoggedValueError
-            If the module has no ``custom_poisson_mean_estimator`` attribute.
-        """
-        import importlib.util
-
-        spec = importlib.util.spec_from_file_location(
-            "custom_module", self.python_module_path
-        )
-        if spec is None or spec.loader is None:
-            raise LoggedImportError(
-                f"Could not load spec for module at {self.python_module_path}"
-            )
-
-        custom_module = importlib.util.module_from_spec(spec)  # type: ignore
-        spec.loader.exec_module(custom_module)  # type: ignore
-
-        if not hasattr(custom_module, "custom_poisson_mean_estimator"):
-            raise LoggedValueError(
-                "The custom module must have a 'custom_poisson_mean_estimator' function."
-            )
-        return custom_module.custom_poisson_mean_estimator(
-            self.key,
-            self.parameters,
-            self.filename,
-            **self.kwargs,
-        )
+ConfigT = TypeVar("ConfigT", bound=PoissonMeanConfig)
 
 
-class PoissonMeanEstimationLoader(BaseModel):
-    """The parsed ``pmean_cfg.json``.
+class PoissonMeanEstimationLoader(gwio.Loader[ConfigT, Estimators]):
+    """The loader of a ``pmean_cfg.json``, and the base of the four that read one.
 
-    A thin wrapper whose single ``loader`` field is a discriminated union: the
-    ``estimator_type`` in the JSON selects which of the four loaders validates the rest
-    of the file.
+    A :class:`gwio.Loader` whose :meth:`load` builds a Poisson mean estimator.
+    :meth:`read_from_json` is the way in: the file's ``estimator_type`` selects the
+    subclass that validates the rest of it.
+
+    Parameters
+    ----------
+    config : PoissonMeanConfig | Mapping[str, Any] | None
+        The configuration, as an instance of ``config_class`` or a mapping of its
+        fields. Omit it to give the fields as keywords.
+    key : PRNGKeyArray
+        JAX random key for the estimator. It comes from the running analysis and is
+        not part of the configuration.
+    **fields : Any
+        The configuration's fields, where ``config`` is omitted.
     """
 
-    loader: Union[
-        NeuralVolumeTimeSensitivityPoissonMeanLoader,
-        NeuralVolumeProbabilityOfDetectionPoissonMeanLoader,
-        GWTCInjectionLoader,
-        CustomPoissonMeanEstimationLoader,
-    ] = Field(discriminator="estimator_type")
-    """The selected loader, discriminated on ``estimator_type``."""
+    #: The ``estimator_type`` a subclass reads; :data:`None` on this base.
+    estimator_type: ClassVar[Optional[str]] = None
+
+    _estimator_loaders: ClassVar[dict[str, type["PoissonMeanEstimationLoader"]]] = {}
+
+    def __init_subclass__(cls, **kwargs: Any) -> None:
+        super().__init_subclass__(**kwargs)
+        if cls.estimator_type is not None:
+            PoissonMeanEstimationLoader._estimator_loaders[cls.estimator_type] = cls
+
+    def __init__(
+        self,
+        config: ConfigT | Mapping[str, Any] | None = None,
+        /,
+        *,
+        key: PRNGKeyArray,
+        **fields: Any,
+    ) -> None:
+        super().__init__(config, **fields)
+        self.key = key
+
+    @classmethod
+    def from_json(  # type: ignore[override]
+        cls, path: str | os.PathLike[str], *, key: PRNGKeyArray, **overrides: Any
+    ) -> Self:
+        """The loader a JSON file configures; see :meth:`gwio.Loader.from_json`.
+
+        ``key`` is passed to the loader; ``overrides`` are fields supplied beside the
+        file, the ``parameters`` of the analysis among them.
+        """
+        return cls(cls.config_class.from_json(path, **overrides), key=key)  # type: ignore[arg-type]
 
     @classmethod
     def read_from_json(
         cls, config_path: str, key: PRNGKeyArray, parameters: Tuple[str, ...]
-    ):
-        """Parse a ``pmean_cfg.json`` and inject the run-time values.
+    ) -> "PoissonMeanEstimationLoader":
+        """Parse a ``pmean_cfg.json`` with the loader its ``estimator_type`` names.
 
         The random key and the parameter names are not part of the configuration file --
-        they come from the running analysis -- so they are merged in here before validation.
+        they come from the running analysis -- so they are supplied here.
 
         Parameters
         ----------
@@ -314,33 +230,190 @@ class PoissonMeanEstimationLoader(BaseModel):
         Returns
         -------
         PoissonMeanEstimationLoader
-            The validated configuration.
+            The loader the file selects, holding the validated configuration.
+
+        Raises
+        ------
+        LoggedValueError
+            If the file cannot be read as a JSON object, has a missing or unrecognised
+            ``estimator_type``, or states ``parameters`` itself.
+        ValidationError
+            If the file has a missing required field, or an extra one.
+        """
+        try:
+            estimator_type = gwio.read_json(config_path).get("estimator_type")
+            loader_class = cls._estimator_loaders.get(estimator_type)
+            if loader_class is None:
+                raise LoggedValueError(
+                    f"'{config_path}' has 'estimator_type' {estimator_type!r}; it is "
+                    f"one of {sorted(cls._estimator_loaders)}."
+                )
+            return loader_class.from_json(
+                config_path, key=key, parameters=tuple(str(p) for p in parameters)
+            )
+        except gwio.GWIOError as error:
+            raise LoggedValueError(str(error)) from error
+
+    def get_estimators(self) -> Estimators:
+        """Build the Poisson mean estimator the configuration describes.
+
+        Another name for :meth:`load`.
+
+        Returns
+        -------
+        Estimators
+            The log sensitivity function (or :data:`None`), the estimator, and the extra
+            arguments to splat into it. See :mod:`gwkokab.poisson_mean`.
+        """
+        return self.load()
+
+
+class NeuralVolumeTimeSensitivityPoissonMeanLoader(
+    PoissonMeanEstimationLoader[NeuralVTPoissonMeanConfig]
+):
+    """Loader for ``estimator_type: "neural_vt"`` -- a neural sensitive volume-time
+    regressor.
+
+    Validates the knobs of :class:`~gwkokab.poisson_mean.NeuralVTPoissonMean` and builds
+    it.
+    """
+
+    config_class = NeuralVTPoissonMeanConfig
+    estimator_type = "neural_vt"
+
+    def load(self) -> Estimators:
+        """Build the estimator, a :class:`~gwkokab.poisson_mean.NeuralVTPoissonMean`.
+
+        Returns
+        -------
+        Estimators
+            The triple described in :mod:`gwkokab.poisson_mean`.
+        """
+        config = self.config
+        return NeuralVTPoissonMean(
+            key=self.key,
+            parameters=config.parameters,
+            filename=config.filename,
+            batch_size=config.batch_size,
+            num_samples=config.num_samples,
+            time_scale=config.time_scale,
+        ).get_estimators()
+
+
+class NeuralVolumeProbabilityOfDetectionPoissonMeanLoader(
+    PoissonMeanEstimationLoader[NeuralPdetPoissonMeanConfig]
+):
+    """Loader for ``estimator_type: "neural_pdet"`` -- a neural detection-probability
+    regressor.
+
+    Validates the knobs of :class:`~gwkokab.poisson_mean.NeuralPdetPoissonMean` and
+    builds it.
+    """
+
+    config_class = NeuralPdetPoissonMeanConfig
+    estimator_type = "neural_pdet"
+
+    def load(self) -> Estimators:
+        """Build the estimator, a :class:`~gwkokab.poisson_mean.NeuralPdetPoissonMean`.
+
+        Returns
+        -------
+        Estimators
+            The triple described in :mod:`gwkokab.poisson_mean`.
+        """
+        config = self.config
+        return NeuralPdetPoissonMean(
+            key=self.key,
+            parameters=config.parameters,
+            filename=config.filename,
+            batch_size=config.batch_size,
+            num_samples=config.num_samples,
+            time_scale=config.time_scale,
+        ).get_estimators()
+
+
+class GWTCInjectionLoader(PoissonMeanEstimationLoader[InjectionPoissonMeanConfig]):
+    """Loader for ``estimator_type: "injection"`` -- reweighted sensitivity injections.
+
+    Validates the knobs of :class:`~gwkokab.poisson_mean.InjectionPoissonMean` and
+    builds it; the injection file itself is read by :class:`gwio.LVKInjectionLoader`.
+    """
+
+    config_class = InjectionPoissonMeanConfig
+    estimator_type = "injection"
+
+    def load(self) -> Estimators:
+        """Build the estimator, a :class:`~gwkokab.poisson_mean.InjectionPoissonMean`.
+
+        Returns
+        -------
+        Estimators
+            The triple described in :mod:`gwkokab.poisson_mean`.
 
         Raises
         ------
         ValidationError
-            If the file has an unrecognised ``estimator_type``, a missing required field, or
-            an extra one.
+            If ``injections`` is not a valid :class:`gwio.LVKInjectionConfig`.
         """
-        raw_data = read_json(config_path)
+        config = self.config
+        return InjectionPoissonMean(
+            key=self.key,
+            parameters=config.parameters,
+            filename=config.filename,
+            batch_size=config.batch_size,
+            nonfinite=config.nonfinite,
+            **config.injections,
+        ).get_estimators()
 
-        payload = {"loader": {**raw_data, "key": key, "parameters": parameters}}
 
-        return cls(**payload)
+class CustomPoissonMeanEstimationLoader(
+    PoissonMeanEstimationLoader[CustomPoissonMeanConfig]
+):
+    """Loader for ``estimator_type: "custom"`` -- an estimator supplied by path.
 
-    def get_estimators(
-        self,
-    ) -> Tuple[
-        Optional[Callable[[Array], Array]],
-        Callable[..., Array],
-        dict[str, Any],
-    ]:
-        """Build the Poisson mean estimator the configuration describes.
+    The escape hatch for a selection function the package does not implement.
+    """
+
+    config_class = CustomPoissonMeanConfig
+    estimator_type = "custom"
+
+    def load(self) -> Estimators:
+        """Import the module by path and call its estimator factory.
 
         Returns
         -------
-        Tuple[Optional[Callable[[Array], Array]], Callable[..., Array], dict[str, Any]]
-            The log sensitivity function (or :data:`None`), the estimator, and the extra
-            arguments to splat into it. See :mod:`gwkokab.poisson_mean`.
+        Estimators
+            The triple described in :mod:`gwkokab.poisson_mean`, as the custom function
+            returns it.
+
+        Raises
+        ------
+        LoggedImportError
+            If the file at ``python_module_path`` cannot be loaded as a module.
+        LoggedValueError
+            If the module has no ``custom_poisson_mean_estimator`` attribute.
         """
-        return self.loader.get_estimators()
+        import importlib.util
+
+        config = self.config
+        spec = importlib.util.spec_from_file_location(
+            "custom_module", config.python_module_path
+        )
+        if spec is None or spec.loader is None:
+            raise LoggedImportError(
+                f"Could not load spec for module at {config.python_module_path}"
+            )
+
+        custom_module = importlib.util.module_from_spec(spec)  # type: ignore
+        spec.loader.exec_module(custom_module)  # type: ignore
+
+        if not hasattr(custom_module, "custom_poisson_mean_estimator"):
+            raise LoggedValueError(
+                "The custom module must have a 'custom_poisson_mean_estimator' function."
+            )
+        return custom_module.custom_poisson_mean_estimator(
+            self.key,
+            config.parameters,
+            config.filename,
+            **dict(config.kwargs),
+        )

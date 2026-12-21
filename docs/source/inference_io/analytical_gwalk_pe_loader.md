@@ -31,12 +31,23 @@ Exactly as for the [discrete loader](./discrete_pe_loader.md), one key is requir
 ```python
 from gwkokab.analysis.core.inference_io import AnalyticalGWalkPELoader
 
-loader = AnalyticalGWalkPELoader.read_from_json("data_loader_cfg.json")
-data = loader.load(("mass_1_source", "mass_2_source", "redshift", "chi_eff"))
+loader = AnalyticalGWalkPELoader.from_json(
+    "data_loader_cfg.json",
+    parameters=("mass_1_source", "mass_2_source", "redshift", "chi_eff"),
+)
+data = loader.load()
 ```
 
-`load` returns a dictionary of five lists, each with one entry per event, in the sorted
+The loader is a subclass of [`gwio`](https://gwio.readthedocs.io/)'s `Loader`, and its
+configuration, `AnalyticalGWalkPEConfig`, of `gwio.LoaderConfig`: the file holds every
+field but `parameters`, which the running analysis supplies, and the validated model is
+`loader.config`.
+
+`load` returns a dictionary of six lists, each with one entry per event, in the sorted
 file order:
+
+`event_paths`
+: The file each event was read from.
 
 `mean`
 : $\mu_n$, flattened, shape `(D,)`.
@@ -52,8 +63,8 @@ file order:
 `scale`
 : A per-coordinate rescaling used to precondition the draw, shape `(D,)`. Defaults to ones.
 
-`load` also accepts a `seed` argument for signature compatibility with the discrete
-loader, but the Analytical GWalk loader does no sub-sampling and ignores it.
+An event whose mean, covariance or scales hold a non-finite value is refused. Setting
+`"nonfinite": "drop"` leaves such an event out instead, with a warning.
 
 :::{admonition} `D` comes from the file, not from `parameters`
 :class: warning
@@ -100,14 +111,14 @@ LoggedValueError: File '../data/event_3.hdf5' contains non-positive scale values
 ### `regex`
 
 **Required.** A glob pattern, with exactly the semantics described for the
-[discrete loader](./discrete_pe_loader.md#regex): matches are sorted, that order is the
+[discrete loader](./discrete_pe_loader.md#pattern): matches are sorted, that order is the
 event order, and matching nothing raises `LoggedFileNotFoundError`. Event names — the keys
 of `alternate_waveforms` — are file stems.
 
 ### `default_waveform`
 
 Default `"GWKokabSyntheticAnalyticalGWalkPE"`. The name of the HDF5 group holding the summary.
-Unlike the discrete loader's `default_datasets` this is a **single string**, not a list of
+Unlike the discrete loader's `datasets` this is a **single string**, not a list of
 candidates, and it is a group name rather than a path.
 
 ```json
@@ -273,8 +284,9 @@ a prior boundary should stay with the discrete loader.
 
 | Message | Cause |
 | --- | --- |
-| `LoggedKeyError: Config error: 'regex' field is required.` | The `regex` key is absent. |
-| `LoggedFileNotFoundError: No files matched the regex pattern: ...` | The glob matched nothing. |
+| `ValidationError: regex Field required` | The `regex` key is absent. |
+| `ValidationError: ... no file matches the pattern ...` | The glob matched nothing. |
+| `LoggedValueError: File '...' holds non-finite values ...` | A `nan` or infinity in the summary; set `"nonfinite": "drop"` to leave the event out. |
 | `LoggedKeyError: Waveform '...' not found in file '...'` | Wrong `default_waveform`; the message lists the groups present. |
 | `LoggedValueError: File '...' contains non-positive scale values` | A zero or negative entry in the `scale` dataset. |
 | `LoggedImportError: Could not load spec for module at ...` | `transform_module_path` does not point at a loadable Python file. |

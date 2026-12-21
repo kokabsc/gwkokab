@@ -61,7 +61,7 @@ class SamplerLikelihood(eqx.Module):
 
     Parameters
     ----------
-    likelihood : PoissonLikelihood
+    likelihood : ~gwkokab.inference.poissonlikelihood_utils.PoissonLikelihood
         The log-likelihood of a population model given the event data.
     dist_fn : Callable[..., Distribution]
         Builds the population model from the sampled variables and the constants.
@@ -127,7 +127,7 @@ class FlowMCPoissonLikelihood(SamplerLikelihood):
 
     Parameters
     ----------
-    likelihood : PoissonLikelihood
+    likelihood : ~gwkokab.inference.poissonlikelihood_utils.PoissonLikelihood
         The log-likelihood of a population model given the event data.
     dist_fn : Callable[..., Distribution]
         Builds the population model from the sampled variables and the constants.
@@ -277,7 +277,7 @@ class NumpyroPoissonLikelihood(SamplerLikelihood):
 
     Parameters
     ----------
-    likelihood : PoissonLikelihood
+    likelihood : ~gwkokab.inference.poissonlikelihood_utils.PoissonLikelihood
         The log-likelihood of a population model given the event data.
     dist_fn : Callable[..., Distribution]
         Builds the population model from the sampled variables and the constants.

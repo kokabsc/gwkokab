@@ -67,9 +67,9 @@ def linear_model_file(tmp_path) -> Callable[..., str]:
 def injections_file(tmp_path) -> Callable[..., str]:
     """Factory writing a sensitivity-injection file in the O3 ``injections`` layout.
 
-    ``sampling_pdf`` is chosen so that the ``prior`` recovered by
-    :func:`~gwkokab.poisson_mean._injection_based_helper.load_injection_data` is exactly
-    `prior_value` for every injection, which keeps the Poisson mean analytic.
+    ``sampling_pdf`` is chosen so that the draw density :mod:`gwio` carries onto the
+    masses and the redshift, with both spins integrated out, is exactly `prior_value`
+    for every injection, which keeps the Poisson mean analytic.
     """
     counter = {"n": 0}
 
@@ -95,9 +95,10 @@ def injections_file(tmp_path) -> Callable[..., str]:
         # in-plane spins are zero, so a_i reduces to |spin_iz|
         spin_1z = np.full(n, 0.3)
         spin_2z = np.full(n, -0.2)
-        # load_injection_data multiplies sampling_pdf by (2 pi a_1 a_2)**2
-        sampling_pdf = prior_value / np.square(
-            2.0 * np.pi * np.abs(spin_1z) * np.abs(spin_2z)
+        # integrating a uniform, isotropic spin out of the Cartesian density
+        # multiplies sampling_pdf by 4 pi a_i**2, once per spin
+        sampling_pdf = prior_value / (
+            4.0 * np.pi * np.square(spin_1z) * 4.0 * np.pi * np.square(spin_2z)
         )
 
         path = str(tmp_path / f"injections_{counter['n']}.hdf5")

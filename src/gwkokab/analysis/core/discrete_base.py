@@ -21,6 +21,7 @@ from argparse import ArgumentParser
 from collections.abc import Callable
 from typing import List, Optional, Tuple, Union
 
+import gwio
 import jax
 import numpy as np
 from jaxtyping import Array
@@ -31,7 +32,7 @@ from gwkokab.analysis.core.inference_io import (
     DiscretePELoader,
     PoissonMeanEstimationLoader,
 )
-from gwkokab.parameters import Parameters as P
+from gwkokab.parameters import gwio_names
 from gwkokab.utils.exceptions import LoggedUserWarning, LoggedValueError
 
 from ..utils.jenks import pad_and_stack
@@ -52,7 +53,7 @@ class DiscreteBase(AnalysisBase):
         likelihood_fn: Callable[..., Callable[..., Array]],
         model: Union[Distribution, Callable[..., Distribution]],
         where_fns: Optional[List[Callable[..., Array]]],
-        data_loader: DiscretePELoader,
+        data_loader_cfg: str,
         prior_filename: str,
         poisson_mean_filename: str,
         sampler_cfg,
@@ -75,9 +76,10 @@ class DiscreteBase(AnalysisBase):
             The population model, or a factory that builds it from hyper-parameters.
         where_fns : Optional[List[Callable[..., Array]]]
             Extra validity predicates on the hyper-parameters, beyond the prior support.
-        data_loader : DiscretePELoader
-            The parsed ``data_loader_cfg.json``: which event files to read and how to undo
-            the PE prior.
+        data_loader_cfg : str
+            Path to ``data_loader_cfg.json``, the configuration of a
+            :class:`~gwkokab.analysis.core.inference_io.DiscretePELoader` without its
+            ``parameters``: which event files to read and how to undo the PE prior.
         prior_filename : str
             Path to ``prior_cfg.json``.
         poisson_mean_filename : str
@@ -103,7 +105,10 @@ class DiscreteBase(AnalysisBase):
         Raises
         ------
         LoggedValueError
-            If ``analysis_name`` contains anything but letters and underscores.
+            If ``analysis_name`` contains anything but letters and underscores, or the
+            data loader configuration cannot be read or states ``parameters`` itself.
+        ValidationError
+            If the data loader configuration is not a valid one.
         """
         if not (all(letter.isalpha() or letter == "_" for letter in analysis_name)):
             raise LoggedValueError(
@@ -112,7 +117,12 @@ class DiscreteBase(AnalysisBase):
 
         self.likelihood_fn = likelihood_fn
         self.n_buckets = n_buckets
-        self.data_loader = data_loader
+        try:
+            self.data_loader = DiscretePELoader.from_json(
+                data_loader_cfg, parameters=gwio_names(self.parameters)
+            )
+        except gwio.GWIOError as error:
+            raise LoggedValueError(str(error)) from error
         self.threshold = threshold
         self.where_fns = where_fns
 
@@ -137,7 +147,8 @@ class DiscreteBase(AnalysisBase):
     ) -> Tuple[Tuple[Array, ...], Tuple[Array, ...], Tuple[Array, ...]]:
         """Load the per-event posterior samples and bucket them.
 
-        Events are partitioned into buckets of similar sample count and padded into
+        An event with no ``prior`` configured is taken to have been drawn under a flat
+        one, which is logged. Events are partitioned into buckets of similar sample count and padded into
         rectangular arrays. Padded entries have their log PE prior zeroed and are marked in
         the masks, so the likelihood can exclude them. The result is staged onto the JAX
         devices before returning.
@@ -150,7 +161,8 @@ class DiscreteBase(AnalysisBase):
         Raises
         ------
         LoggedValueError
-            If the loader returns different numbers of events and log PE priors.
+            If :mod:`gwio` refuses the data or the configuration: a missing column, a
+            non-finite sample, a prior that is not defined over the parameters.
 
         Warns
         -----
@@ -158,14 +170,26 @@ class DiscreteBase(AnalysisBase):
             If the requested ``n_buckets`` differs from what the partitioning produced, in
             which case the latter wins.
         """
-        parameters = [p.value if isinstance(p, P) else p for p in self.parameters]
+        try:
+            catalog = self.data_loader.load()
+        except gwio.GWIOError as error:
+            raise LoggedValueError(str(error)) from error
 
-        data, log_ref_priors = self.data_loader.load(parameters, self.seed)
-
-        if len(data) != len(log_ref_priors):
-            raise LoggedValueError(
-                "Number of data events does not match number of log reference priors.",
+        data, log_ref_priors = [], []
+        for event in catalog:
+            log_prior = event.log_prior
+            if log_prior is None:
+                logger.warning(
+                    f"[{event.name}] No reference prior configured; taking it as flat."
+                )
+                log_prior = np.zeros(len(event))
+            logger.info(
+                f"[{event.name}] {len(event)} of {event.metadata['n_available']} "
+                f"samples read from {event.metadata['source']}."
             )
+            data.append(event.samples)
+            log_ref_priors.append(log_prior)
+        logger.success(f"Finished loading {len(data)} events.")
 
         logger.info("Commencing data partitioning into buckets.")
         _data_group, _log_ref_priors_group, _masks_group = pad_and_stack(

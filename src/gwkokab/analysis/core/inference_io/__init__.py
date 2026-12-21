@@ -15,13 +15,24 @@ Flag                  Model                                   Purpose
 ``--sampler-cfg``     :class:`SamplerConfig`                  which sampler and all its knobs
 ===================== ======================================= ==========================================
 
+The loaders are :mod:`gwio` loaders -- :class:`DiscretePELoader` a
+:class:`gwio.GWTCLoader`, :class:`AnalyticalGWalkPELoader` and
+:class:`PoissonMeanEstimationLoader` each a :class:`gwio.Loader` -- built from the file
+with the analysis supplying the parameters.
+
 Every model sets ``extra="forbid"``, so a typo in a configuration file raises a
 ``ValidationError`` rather than being silently ignored. The ``gwk_*_cfg_template``
 console scripts dump starter versions of each file.
 """
 
-from ._analytical_gwalk import AnalyticalGWalkPELoader as AnalyticalGWalkPELoader
-from ._discrete import DiscretePELoader as DiscretePELoader
+from ._analytical_gwalk import (
+    AnalyticalGWalkPEConfig as AnalyticalGWalkPEConfig,
+    AnalyticalGWalkPELoader as AnalyticalGWalkPELoader,
+)
+from ._discrete import (
+    DiscretePEConfig as DiscretePEConfig,
+    DiscretePELoader as DiscretePELoader,
+)
 from ._poisson_mean import PoissonMeanEstimationLoader as PoissonMeanEstimationLoader
 from ._sampler import (
     FlowMCGlobalConfig as FlowMCGlobalConfig,
