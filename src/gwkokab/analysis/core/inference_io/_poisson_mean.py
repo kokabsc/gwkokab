@@ -17,9 +17,9 @@ from pydantic import BaseModel, ConfigDict, Field, PositiveFloat, PositiveInt
 
 from gwkokab.analysis.utils.common import read_json
 from gwkokab.poisson_mean import (
-    poisson_mean_from_neural_pdet,
-    poisson_mean_from_neural_vt,
-    poisson_mean_from_sensitivity_injections,
+    InjectionPoissonMean,
+    NeuralPdetPoissonMean,
+    NeuralVTPoissonMean,
 )
 from gwkokab.utils.exceptions import LoggedImportError, LoggedValueError
 
@@ -70,7 +70,8 @@ class NeuralVolumeTimeSensitivityPoissonMeanLoader(BaseLoader):
     """Configuration for ``estimator_type: "neural_vt"`` -- a neural sensitive volume-
     time regressor.
 
-    Validates the knobs of :func:`~gwkokab.poisson_mean.poisson_mean_from_neural_vt` and calls it.
+    Validates the knobs of :class:`~gwkokab.poisson_mean.NeuralVTPoissonMean` and builds
+    it.
     """
 
     model_config = ConfigDict(extra="forbid")
@@ -97,22 +98,21 @@ class NeuralVolumeTimeSensitivityPoissonMeanLoader(BaseLoader):
     """
 
     def get_estimators(self):
-        """Build the estimator by calling
-        :func:`~gwkokab.poisson_mean.poisson_mean_from_neural_vt`.
+        """Build the estimator, a :class:`~gwkokab.poisson_mean.NeuralVTPoissonMean`.
 
         Returns
         -------
         tuple
             The triple described in :mod:`gwkokab.poisson_mean`.
         """
-        return poisson_mean_from_neural_vt(
+        return NeuralVTPoissonMean(
             key=self.key,
             parameters=self.parameters,
             filename=self.filename,
             batch_size=self.batch_size,
             num_samples=self.num_samples,
             time_scale=self.time_scale,
-        )
+        ).get_estimators()
 
 
 class NeuralVolumeProbabilityOfDetectionPoissonMeanLoader(BaseLoader):
@@ -121,7 +121,7 @@ class NeuralVolumeProbabilityOfDetectionPoissonMeanLoader(BaseLoader):
     """Configuration for ``estimator_type: "neural_pdet"`` -- a neural detection-
     probability regressor.
 
-    Validates the knobs of :func:`~gwkokab.poisson_mean.poisson_mean_from_neural_pdet` and calls it.
+    Validates the knobs of :class:`~gwkokab.poisson_mean.NeuralPdetPoissonMean` and builds it.
     """
 
     model_config = ConfigDict(extra="forbid")
@@ -148,22 +148,21 @@ class NeuralVolumeProbabilityOfDetectionPoissonMeanLoader(BaseLoader):
     """
 
     def get_estimators(self):
-        """Build the estimator by calling
-        :func:`~gwkokab.poisson_mean.poisson_mean_from_neural_pdet`.
+        """Build the estimator, a :class:`~gwkokab.poisson_mean.NeuralPdetPoissonMean`.
 
         Returns
         -------
         tuple
             The triple described in :mod:`gwkokab.poisson_mean`.
         """
-        return poisson_mean_from_neural_pdet(
+        return NeuralPdetPoissonMean(
             key=self.key,
             parameters=self.parameters,
             filename=self.filename,
             batch_size=self.batch_size,
             num_samples=self.num_samples,
             time_scale=self.time_scale,
-        )
+        ).get_estimators()
 
 
 class GWTCInjectionLoader(BaseLoader):
@@ -172,7 +171,7 @@ class GWTCInjectionLoader(BaseLoader):
     """Configuration for ``estimator_type: "injection"`` -- reweighted sensitivity
     injections.
 
-    Validates the knobs of :func:`~gwkokab.poisson_mean.poisson_mean_from_sensitivity_injections` and calls it.
+    Validates the knobs of :class:`~gwkokab.poisson_mean.InjectionPoissonMean` and builds it.
     """
 
     model_config = ConfigDict(extra="forbid")
@@ -199,22 +198,21 @@ class GWTCInjectionLoader(BaseLoader):
     """
 
     def get_estimators(self):
-        """Build the estimator by calling
-        :func:`~gwkokab.poisson_mean.poisson_mean_from_sensitivity_injections`.
+        """Build the estimator, a :class:`~gwkokab.poisson_mean.InjectionPoissonMean`.
 
         Returns
         -------
         tuple
             The triple described in :mod:`gwkokab.poisson_mean`.
         """
-        return poisson_mean_from_sensitivity_injections(
+        return InjectionPoissonMean(
             key=self.key,
             parameters=self.parameters,
             filename=self.filename,
             batch_size=self.batch_size,
             far_cut=self.far_cut,
             snr_cut=self.snr_cut,
-        )
+        ).get_estimators()
 
 
 class CustomPoissonMeanEstimationLoader(BaseLoader):

@@ -5,24 +5,29 @@ r"""Poisson mean (selection function) estimators.
 
 The inhomogeneous-Poisson likelihood needs the expected number of detections
 :math:`\mu(\Lambda)` for a population :math:`\Lambda` -- the integral of the population
-density against the detection probability. Each function here returns a callable that
-computes :math:`\log\mu` from a :class:`~gwkokab.models.utils.ScaledMixture`, differing
-only in how the sensitivity enters:
+density against the detection probability. Each class here is a
+:class:`PoissonMeanEstimator`: calling an instance with a
+:class:`~gwkokab.models.utils.ScaledMixture` returns :math:`\mu` and the Monte Carlo
+variance of that estimate. They differ only in how the sensitivity enters:
 
-- :func:`poisson_mean_from_neural_vt` -- a neural regressor for the sensitive
+- :class:`NeuralVTPoissonMean` -- a neural regressor for the sensitive
   volume-time :math:`VT`.
-- :func:`poisson_mean_from_neural_pdet` -- a neural regressor for the detection
+- :class:`NeuralPdetPoissonMean` -- a neural regressor for the detection
   probability :math:`p_{\text{det}}`.
-- :func:`poisson_mean_from_sensitivity_injections` -- Monte Carlo over a found-injection
+- :class:`InjectionPoissonMean` -- Monte Carlo over a found-injection
   campaign, with FAR and SNR cuts.
 
 Estimators are selected from ``pmean_cfg.json`` through
 :mod:`gwkokab.analysis.core.inference_io`, which also supports a ``custom`` loader for
-an estimator supplied by file path.
+an estimator supplied by file path. A new estimator is a subclass of
+:class:`PoissonMeanEstimator`, or of :class:`NeuralPoissonMean` when it is another
+reading of a network's output.
 """
 
-from ._injection_based import (
-    poisson_mean_from_sensitivity_injections as poisson_mean_from_sensitivity_injections,
+from ._base import (
+    NeuralPoissonMean as NeuralPoissonMean,
+    PoissonMeanEstimator as PoissonMeanEstimator,
 )
-from ._neural_pdet import poisson_mean_from_neural_pdet as poisson_mean_from_neural_pdet
-from ._neural_vt import poisson_mean_from_neural_vt as poisson_mean_from_neural_vt
+from ._injection_based import InjectionPoissonMean as InjectionPoissonMean
+from ._neural_pdet import NeuralPdetPoissonMean as NeuralPdetPoissonMean
+from ._neural_vt import NeuralVTPoissonMean as NeuralVTPoissonMean

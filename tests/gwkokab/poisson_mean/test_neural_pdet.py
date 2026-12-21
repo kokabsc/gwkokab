@@ -10,7 +10,7 @@ from numpyro.distributions import Independent, Uniform
 from gwkokab.models import PowerlawRedshiftModel
 from gwkokab.models.utils import JointDistribution, ScaledMixture
 from gwkokab.parameters import Parameters as P
-from gwkokab.poisson_mean import poisson_mean_from_neural_pdet
+from gwkokab.poisson_mean import NeuralPdetPoissonMean
 from gwkokab.utils.exceptions import LoggedTypeError, LoggedValueError
 
 
@@ -61,44 +61,40 @@ def _independent_mixture():
 def test_invalid_parameters_empty(linear_model_file):
     filename = linear_model_file(NAMES, [1.0, 1.0])
     with pytest.raises(LoggedValueError, match="cannot be empty"):
-        poisson_mean_from_neural_pdet(jrd.key(0), [], filename)
+        NeuralPdetPoissonMean(jrd.key(0), [], filename)
 
 
 @pytest.mark.parametrize("parameters", [{"a", "b"}, 3, iter(PARAMETERS)])
 def test_invalid_parameters_not_a_sequence(linear_model_file, parameters):
     filename = linear_model_file(NAMES, [1.0, 1.0])
     with pytest.raises(LoggedTypeError, match="must be a Sequence"):
-        poisson_mean_from_neural_pdet(jrd.key(0), parameters, filename)
+        NeuralPdetPoissonMean(jrd.key(0), parameters, filename)
 
 
 def test_invalid_parameters_not_strings(linear_model_file):
     filename = linear_model_file(NAMES, [1.0, 1.0])
     with pytest.raises(LoggedTypeError, match="must be strings"):
-        poisson_mean_from_neural_pdet(jrd.key(0), [P.REDSHIFT.value, 1], filename)
+        NeuralPdetPoissonMean(jrd.key(0), [P.REDSHIFT.value, 1], filename)
 
 
 @pytest.mark.parametrize("batch_size", [1.5, "8"])
 def test_invalid_batch_size_type(linear_model_file, batch_size):
     filename = linear_model_file(NAMES, [1.0, 1.0])
     with pytest.raises(LoggedTypeError, match="must be an integer"):
-        poisson_mean_from_neural_pdet(
-            jrd.key(0), PARAMETERS, filename, batch_size=batch_size
-        )
+        NeuralPdetPoissonMean(jrd.key(0), PARAMETERS, filename, batch_size=batch_size)
 
 
 @pytest.mark.parametrize("batch_size", [0, -3])
 def test_invalid_batch_size_value(linear_model_file, batch_size):
     filename = linear_model_file(NAMES, [1.0, 1.0])
     with pytest.raises(LoggedValueError, match="positive integer"):
-        poisson_mean_from_neural_pdet(
-            jrd.key(0), PARAMETERS, filename, batch_size=batch_size
-        )
+        NeuralPdetPoissonMean(jrd.key(0), PARAMETERS, filename, batch_size=batch_size)
 
 
 def test_missing_parameter_for_model(linear_model_file):
     filename = linear_model_file(NAMES, [1.0, 1.0])
     with pytest.raises(LoggedValueError, match="Missing"):
-        poisson_mean_from_neural_pdet(
+        NeuralPdetPoissonMean(
             jrd.key(0), [P.PRIMARY_MASS_SOURCE.value, P.ECCENTRICITY.value], filename
         )
 
@@ -108,7 +104,9 @@ def test_log_pdet_takes_the_log_and_reorders_columns(linear_model_file):
     coefficients = [0.001, 0.01]
     bias = 0.05
     filename = linear_model_file(NAMES, coefficients, bias)
-    log_pdet, _, _ = poisson_mean_from_neural_pdet(jrd.key(0), PARAMETERS, filename)
+    log_pdet, _, _ = NeuralPdetPoissonMean(
+        jrd.key(0), PARAMETERS, filename
+    ).get_estimators()
 
     # columns are (redshift, mass_1_source); the model wants (mass_1_source, redshift)
     x = jnp.asarray([[0.2, 30.0], [0.7, 12.0]])
@@ -119,7 +117,9 @@ def test_log_pdet_takes_the_log_and_reorders_columns(linear_model_file):
 def test_log_pdet_is_neginf_on_non_positive_output(linear_model_file):
     """A non-positive network output means "never detected", not ``nan``."""
     filename = linear_model_file(NAMES, [0.01, 0.0], -0.2)
-    log_pdet, _, _ = poisson_mean_from_neural_pdet(jrd.key(0), PARAMETERS, filename)
+    log_pdet, _, _ = NeuralPdetPoissonMean(
+        jrd.key(0), PARAMETERS, filename
+    ).get_estimators()
 
     # 0.01 * mass_1_source - 0.2, so mass_1_source = 20 sits exactly on the boundary
     x = jnp.asarray([[0.0, 10.0], [0.0, 20.0], [0.0, 50.0]])
@@ -131,9 +131,9 @@ def test_log_pdet_is_neginf_on_non_positive_output(linear_model_file):
 
 def test_time_scale_is_returned(linear_model_file):
     filename = linear_model_file(NAMES, [0.0, 0.0], 0.5)
-    _, _, kwargs = poisson_mean_from_neural_pdet(
+    _, _, kwargs = NeuralPdetPoissonMean(
         jrd.key(0), PARAMETERS, filename, time_scale=7.5
-    )
+    ).get_estimators()
     assert kwargs == {"T_obs": 7.5}
 
 
@@ -145,9 +145,9 @@ def test_constant_pdet_without_redshift_model(linear_model_file, mixture_fn):
     p_0 = 0.4
     time_scale = 3.0
     filename = linear_model_file(NAMES, [0.0, 0.0], p_0)
-    _, poisson_mean, kwargs = poisson_mean_from_neural_pdet(
+    _, poisson_mean, kwargs = NeuralPdetPoissonMean(
         jrd.key(0), PARAMETERS, filename, num_samples=16, time_scale=time_scale
-    )
+    ).get_estimators()
 
     mean, variance = poisson_mean(mixture_fn(), kwargs["T_obs"])
 
@@ -162,9 +162,9 @@ def test_constant_pdet_applies_per_component_redshift_normalisation(linear_model
     p_0 = 0.4
     time_scale = 3.0
     filename = linear_model_file(NAMES, [0.0, 0.0], p_0)
-    _, poisson_mean, kwargs = poisson_mean_from_neural_pdet(
+    _, poisson_mean, kwargs = NeuralPdetPoissonMean(
         jrd.key(0), PARAMETERS, filename, num_samples=16, time_scale=time_scale
-    )
+    ).get_estimators()
 
     mixture = _redshift_mixture()
     mean, variance = poisson_mean(mixture, kwargs["T_obs"])
@@ -183,9 +183,9 @@ def test_constant_pdet_applies_per_component_redshift_normalisation(linear_model
 def test_undetectable_population_gives_zero_mean(linear_model_file):
     """If the network reports :math:`p_{det} \\leq 0` everywhere the mean vanishes."""
     filename = linear_model_file(NAMES, [0.0, 0.0], -1.0)
-    _, poisson_mean, kwargs = poisson_mean_from_neural_pdet(
+    _, poisson_mean, kwargs = NeuralPdetPoissonMean(
         jrd.key(0), PARAMETERS, filename, num_samples=16
-    )
+    ).get_estimators()
     mean, variance = poisson_mean(_joint_mixture(), kwargs["T_obs"])
 
     np.testing.assert_allclose(mean, 0.0, atol=1e-12)
@@ -200,9 +200,9 @@ def test_matches_reference_implementation(linear_model_file):
     time_scale = 1.7
     filename = linear_model_file(NAMES, [0.001, 0.01], 0.05)
     key = jrd.key(7)
-    log_pdet, poisson_mean, kwargs = poisson_mean_from_neural_pdet(
+    log_pdet, poisson_mean, kwargs = NeuralPdetPoissonMean(
         key, PARAMETERS, filename, num_samples=num_samples, time_scale=time_scale
-    )
+    ).get_estimators()
 
     mixture = _redshift_mixture()
     mean, variance = poisson_mean(mixture, kwargs["T_obs"])
@@ -231,9 +231,9 @@ def test_scaling_with_observation_time(linear_model_file, time_scale):
     filename = linear_model_file(NAMES, [0.001, 0.01], 0.05)
 
     def _estimate(t):
-        _, poisson_mean, kwargs = poisson_mean_from_neural_pdet(
+        _, poisson_mean, kwargs = NeuralPdetPoissonMean(
             jrd.key(3), PARAMETERS, filename, num_samples=32, time_scale=t
-        )
+        ).get_estimators()
         return poisson_mean(_joint_mixture(), kwargs["T_obs"])
 
     mean, variance = _estimate(1.0)
@@ -245,9 +245,9 @@ def test_scaling_with_observation_time(linear_model_file, time_scale):
 
 def test_variance_is_non_negative(linear_model_file):
     filename = linear_model_file(NAMES, [0.001, 0.01], 0.05)
-    _, poisson_mean, kwargs = poisson_mean_from_neural_pdet(
+    _, poisson_mean, kwargs = NeuralPdetPoissonMean(
         jrd.key(11), PARAMETERS, filename, num_samples=64
-    )
+    ).get_estimators()
     _, variance = poisson_mean(_redshift_mixture(), kwargs["T_obs"])
     assert variance >= 0.0
 
@@ -257,9 +257,9 @@ def test_batch_size_does_not_change_the_estimate(linear_model_file, batch_size):
     filename = linear_model_file(NAMES, [0.001, 0.01], 0.05)
 
     def _estimate(size):
-        _, poisson_mean, kwargs = poisson_mean_from_neural_pdet(
+        _, poisson_mean, kwargs = NeuralPdetPoissonMean(
             jrd.key(5), PARAMETERS, filename, batch_size=size, num_samples=32
-        )
+        ).get_estimators()
         return poisson_mean(_joint_mixture(), kwargs["T_obs"])
 
     np.testing.assert_allclose(_estimate(batch_size), _estimate(None), rtol=1e-5)

@@ -9,7 +9,7 @@ from numpyro.distributions import Uniform
 
 from gwkokab.models.utils import JointDistribution, ScaledMixture
 from gwkokab.parameters import Parameters as P
-from gwkokab.poisson_mean import poisson_mean_from_sensitivity_injections
+from gwkokab.poisson_mean import InjectionPoissonMean
 
 
 PARAMETERS = [
@@ -41,9 +41,9 @@ def _constant_log_prob() -> float:
 
 def test_first_estimator_is_none(injections_file):
     """Unlike the neural estimators there is no per-point sensitivity function."""
-    log_vt, poisson_mean, kwargs = poisson_mean_from_sensitivity_injections(
+    log_vt, poisson_mean, kwargs = InjectionPoissonMean(
         jrd.key(0), PARAMETERS, injections_file()
-    )
+    ).get_estimators()
     assert log_vt is None
     assert callable(poisson_mean)
     assert set(kwargs) == {"samples", "log_weights", "T_obs"}
@@ -54,9 +54,9 @@ def test_samples_follow_the_requested_parameter_order(injections_file):
     redshift = np.linspace(0.05, 0.9, 5)
     filename = injections_file(mass_1=mass_1, redshift=redshift)
 
-    _, _, kwargs = poisson_mean_from_sensitivity_injections(
+    _, _, kwargs = InjectionPoissonMean(
         jrd.key(0), [P.REDSHIFT.value, P.PRIMARY_MASS_SOURCE.value], filename
-    )
+    ).get_estimators()
 
     assert kwargs["samples"].shape == (5, 2)
     np.testing.assert_allclose(kwargs["samples"][:, 0], redshift, rtol=1e-6)
@@ -82,9 +82,9 @@ def test_analytic_mean_and_variance(injections_file, prior_value):
         prior_value=prior_value,
     )
 
-    _, poisson_mean, kwargs = poisson_mean_from_sensitivity_injections(
+    _, poisson_mean, kwargs = InjectionPoissonMean(
         jrd.key(0), PARAMETERS, filename
-    )
+    ).get_estimators()
     mean, variance = poisson_mean(
         _flat_mixture(), kwargs["samples"], kwargs["log_weights"], kwargs["T_obs"]
     )
@@ -121,9 +121,9 @@ def test_out_of_support_injections_are_dropped(injections_file):
         analysis_time_years=analysis_time,
     )
 
-    _, poisson_mean, kwargs = poisson_mean_from_sensitivity_injections(
+    _, poisson_mean, kwargs = InjectionPoissonMean(
         jrd.key(0), PARAMETERS, filename
-    )
+    ).get_estimators()
     mean, variance = poisson_mean(
         _flat_mixture(masked=True),
         kwargs["samples"],
@@ -152,21 +152,21 @@ def test_far_cut_filters_injections(injections_file):
     ifar = np.asarray([0.1, 0.5, 2.0, 1e3, 1e3, 0.9, 3.0, 1e4])
     filename = injections_file(ifar=ifar)
 
-    _, _, kwargs = poisson_mean_from_sensitivity_injections(
+    _, _, kwargs = InjectionPoissonMean(
         jrd.key(0), PARAMETERS, filename, far_cut=1.0
-    )
+    ).get_estimators()
     assert kwargs["samples"].shape[0] == int(np.sum(ifar > 1.0))
 
-    _, _, loose_kwargs = poisson_mean_from_sensitivity_injections(
+    _, _, loose_kwargs = InjectionPoissonMean(
         jrd.key(0), PARAMETERS, filename, far_cut=10.0
-    )
+    ).get_estimators()
     assert loose_kwargs["samples"].shape[0] == int(np.sum(ifar > 0.1))
 
 
 def test_no_injection_passes_the_threshold(injections_file):
     filename = injections_file(ifar=np.full(8, 0.01))
     with pytest.raises(ValueError, match="No sensitivity injections pass threshold"):
-        poisson_mean_from_sensitivity_injections(jrd.key(0), PARAMETERS, filename)
+        InjectionPoissonMean(jrd.key(0), PARAMETERS, filename)
 
 
 @pytest.mark.parametrize("batch_size", [1, 3, None])
@@ -174,9 +174,9 @@ def test_batch_size_does_not_change_the_estimate(injections_file, batch_size):
     filename = injections_file()
 
     def _estimate(size):
-        _, poisson_mean, kwargs = poisson_mean_from_sensitivity_injections(
+        _, poisson_mean, kwargs = InjectionPoissonMean(
             jrd.key(0), PARAMETERS, filename, batch_size=size
-        )
+        ).get_estimators()
         return poisson_mean(
             _flat_mixture(), kwargs["samples"], kwargs["log_weights"], kwargs["T_obs"]
         )
@@ -191,9 +191,9 @@ def test_key_is_unused(injections_file):
     filename = injections_file()
 
     def _estimate(key):
-        _, poisson_mean, kwargs = poisson_mean_from_sensitivity_injections(
+        _, poisson_mean, kwargs = InjectionPoissonMean(
             key, PARAMETERS, filename
-        )
+        ).get_estimators()
         return poisson_mean(
             _flat_mixture(), kwargs["samples"], kwargs["log_weights"], kwargs["T_obs"]
         )
@@ -206,9 +206,9 @@ def test_scaling_with_observation_time(injections_file):
 
     def _estimate(analysis_time):
         filename = injections_file(analysis_time_years=analysis_time)
-        _, poisson_mean, kwargs = poisson_mean_from_sensitivity_injections(
+        _, poisson_mean, kwargs = InjectionPoissonMean(
             jrd.key(0), PARAMETERS, filename
-        )
+        ).get_estimators()
         return poisson_mean(
             _flat_mixture(), kwargs["samples"], kwargs["log_weights"], kwargs["T_obs"]
         )

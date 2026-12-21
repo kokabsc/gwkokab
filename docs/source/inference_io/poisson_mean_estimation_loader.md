@@ -273,6 +273,10 @@ def custom_poisson_mean_estimator(key, parameters, filename, **kwargs):
     return None, _poisson_mean, {"T_obs": time_scale}
 ```
 
+The estimator can equally be a class: subclass
+`gwkokab.poisson_mean.PoissonMeanEstimator`, implement `__call__`, and return
+`MyEstimator(...).get_estimators()`, which builds the same three-tuple.
+
 The first element is a log-selection function or `None`; the second is the estimator; the
 third is the keyword-argument dictionary that the analysis will splat back into it. Since
 the estimator is called inside a JIT-compiled likelihood, it must be written in JAX and be
