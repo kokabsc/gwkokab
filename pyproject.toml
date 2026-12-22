@@ -106,7 +106,7 @@ tpu = ["jax[tpu]>=0.7.0"]
 
 [dependency-groups]
 dev = ["prek>=0.2.30", "ruff>=0.8.0"]
-doc = [
+docs = [
     "astroid<5",
     "ipython!=8.7.0",
     "myst-nb",

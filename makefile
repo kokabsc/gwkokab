@@ -15,7 +15,7 @@ GROUP_FLAGS     := $(if $(GROUP),$(addprefix --group ,$(subst $(comma),$(space),
 PIP_FLAGS_LIST  := $(subst $(comma),$(space),$(PIP_FLAGS))
 
 .DEFAULT_GOAL   := help
-.PHONY: all install uninstall cache_clean help doc check-uv
+.PHONY: all install uninstall cache_clean help docs test check-uv
 
 install: uninstall check-uv
 	GWKOKAB_DEV_BUILD=1 $(ENV_VARS) $(UV) $(PIP) install . \
@@ -28,8 +28,11 @@ uninstall: check-uv
 cache_clean: check-uv
 	$(UV) cache clean
 
-doc: install
+docs: install
 	$(MAKE) -C docs html
+
+test: check-uv
+	$(UV) run --no-sync pytest tests
 
 check-uv:
 	@command -v $(UV) >/dev/null 2>&1 || { echo >&2 "Error: $(UV) is not installed."; exit 1; }

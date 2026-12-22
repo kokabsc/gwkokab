@@ -99,7 +99,7 @@ jobs:
             --upgrade \
             --extra cpu \
             --group dev \
-            --group doc \
+            --group docs \
             --group test
           uv pip freeze
       - name: Test documentation
