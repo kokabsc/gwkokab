@@ -958,7 +958,7 @@ dev = [
     { name = "prek" },
     { name = "ruff" },
 ]
-doc = [
+docs = [
     { name = "astroid" },
     { name = "ipython" },
     { name = "myst-nb" },
@@ -1014,7 +1014,7 @@ dev = [
     { name = "prek", specifier = ">=0.2.30" },
     { name = "ruff", specifier = ">=0.8.0" },
 ]
-doc = [
+docs = [
     { name = "astroid", specifier = "<5" },
     { name = "ipython", specifier = "!=8.7.0" },
     { name = "myst-nb" },

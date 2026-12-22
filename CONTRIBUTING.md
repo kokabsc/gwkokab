@@ -61,7 +61,7 @@ Follow these steps to contribute code:
    Then install the development dependencies:
 
    ```bash
-   make install --PIP_FLAGS=--upgrade EXTRA=dev,test,docs
+   make install PIP_FLAGS=--upgrade EXTRA=cpu GROUP=dev,test
    ```
 
    This allows you to modify the code and immediately test it out.
