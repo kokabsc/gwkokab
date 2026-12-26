@@ -1,7 +1,7 @@
 # Copyright 2023 The GWKokab Authors
 # SPDX-License-Identifier: Apache-2.0
 
-"""Tests for :mod:`gwkokab_scripts.delete_chains`.
+"""Tests for :mod:`gwkokab.scripts.hdf5.delete_chains`.
 
 The script surgically removes chains from a finished ``inference_data.hdf5``: it drops
 the per-chain groups, rewrites the flattened ``samples`` dataset without the deleted
@@ -18,8 +18,11 @@ import h5py
 import numpy as np
 import pytest
 
-from gwkokab_scripts import delete_chains
-from gwkokab_scripts.delete_chains import _delete_chains_factory, _parse_chain_names
+from gwkokab.scripts.hdf5 import delete_chains
+from gwkokab.scripts.hdf5.delete_chains import (
+    _delete_chains_factory,
+    _parse_chain_names,
+)
 
 
 N_SAMPLES = 4

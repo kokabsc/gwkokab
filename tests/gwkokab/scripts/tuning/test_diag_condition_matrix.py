@@ -1,7 +1,7 @@
 # Copyright 2023 The GWKokab Authors
 # SPDX-License-Identifier: Apache-2.0
 
-"""Tests for :mod:`gwkokab_scripts.diag_condition_matrix`.
+"""Tests for :mod:`gwkokab.scripts.tuning.diag_condition_matrix`.
 
 The script turns a pilot run into the diagonal of a mass matrix: it reads ``samples``
 and prints the per-parameter sample variance, which is what a follow-up run is seeded
@@ -14,7 +14,7 @@ import re
 import numpy as np
 import pytest
 
-from gwkokab_scripts import diag_condition_matrix
+from gwkokab.scripts.tuning import diag_condition_matrix
 
 
 def _printed_values(captured: str) -> np.ndarray:

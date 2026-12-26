@@ -1,19 +1,19 @@
 # Copyright 2023 The GWKokab Authors
 # SPDX-License-Identifier: Apache-2.0
 
-"""Tests for :mod:`gwkokab_scripts.scatter2d`.
+"""Tests for :mod:`gwkokab.scripts.plotting.scatter2d`.
 
-The script is the two-variable sibling of :mod:`gwkokab_scripts.hist`: one scatter layer
-per input file, both axes taken from fields of the same compound dataset. The drawn
-offsets are read back from the current figure, which is the only place the plotted data
-can be inspected.
+The script is the two-variable sibling of :mod:`gwkokab.scripts.plotting.hist`: one
+scatter layer per input file, both axes taken from fields of the same compound dataset.
+The drawn offsets are read back from the current figure, which is the only place the
+plotted data can be inspected.
 """
 
 import numpy as np
 import pytest
 from matplotlib import pyplot as plt
 
-from gwkokab_scripts import scatter2d
+from gwkokab.scripts.plotting import scatter2d
 
 
 DATASET = "events/posterior"

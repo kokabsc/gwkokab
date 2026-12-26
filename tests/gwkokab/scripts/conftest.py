@@ -1,7 +1,7 @@
 # Copyright 2023 The GWKokab Authors
 # SPDX-License-Identifier: Apache-2.0
 
-"""Shared fixtures for the :mod:`gwkokab_scripts` console entry points.
+"""Shared fixtures for the :mod:`gwkokab.scripts` console entry points.
 
 Every script in the package is a thin ``main()`` wrapped around ``sys.argv``: it parses
 arguments, reads an HDF5 or JSON file, and then either rewrites a file or prints a

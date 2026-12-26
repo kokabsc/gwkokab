@@ -16,6 +16,7 @@ hierarchical population analysis:
 
 The command-line drivers live in :mod:`gwkokab.analysis`; every user-facing entry
 point is declared as a console script in :file:`pyproject.toml`.
+The post-hoc console scripts live in :mod:`gwkokab.scripts`.
 """
 
 from . import (

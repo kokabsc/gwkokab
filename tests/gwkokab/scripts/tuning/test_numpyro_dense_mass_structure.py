@@ -1,7 +1,7 @@
 # Copyright 2023 The GWKokab Authors
 # SPDX-License-Identifier: Apache-2.0
 
-"""Tests for :mod:`gwkokab_scripts.numpyro_dense_mass_structure`.
+"""Tests for :mod:`gwkokab.scripts.tuning.numpyro_dense_mass_structure`.
 
 The script reads a pilot posterior and suggests ``dense_mass`` blocks for NUTS by
 clustering the columns of ``samples`` on their absolute correlation. Its output is meant
@@ -17,7 +17,7 @@ import json
 import numpy as np
 import pytest
 
-from gwkokab_scripts import numpyro_dense_mass_structure as dense_mass
+from gwkokab.scripts.tuning import numpyro_dense_mass_structure as dense_mass
 
 
 N_SAMPLES = 400

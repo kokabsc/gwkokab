@@ -1,12 +1,12 @@
 # Copyright 2023 The GWKokab Authors
 # SPDX-License-Identifier: Apache-2.0
 
-"""Tests for :mod:`gwkokab_scripts.param_lens`.
+"""Tests for :mod:`gwkokab.scripts.tuning.param_lens`.
 
 The script answers the question a chain plot cannot: which hyper-parameters were tied
 together, and which were frozen to the same value. It reads the two JSON side files an
 inference run leaves behind and clusters their entries by value, so
-:func:`~gwkokab_scripts.param_lens.create_grid` — the clustering itself — carries the
+:func:`~gwkokab.scripts.tuning.param_lens.create_grid` — the clustering itself — carries the
 logic worth testing, while ``main`` is checked for the file handling around it.
 """
 
@@ -15,8 +15,8 @@ import json
 import pytest
 from rich.table import Table
 
-from gwkokab_scripts import param_lens
-from gwkokab_scripts.param_lens import create_grid
+from gwkokab.scripts.tuning import param_lens
+from gwkokab.scripts.tuning.param_lens import create_grid
 
 
 def _labels(table: Table) -> list:

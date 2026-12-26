@@ -1,7 +1,7 @@
 # Copyright 2023 The GWKokab Authors
 # SPDX-License-Identifier: Apache-2.0
 
-"""Tests for :mod:`gwkokab_scripts.flowMC_info`.
+"""Tests for :mod:`gwkokab.scripts.tuning.flowMC_info`.
 
 The script explains a ``flowMC`` sampler config before it is run: how many samples each
 training loop keeps, when the history window saturates and starts forgetting, and what
@@ -16,8 +16,8 @@ import re
 import pytest
 from matplotlib import pyplot as plt
 
-from gwkokab_scripts import flowMC_info
-from gwkokab_scripts.flowMC_info import (
+from gwkokab.scripts.tuning import flowMC_info
+from gwkokab.scripts.tuning.flowMC_info import (
     display_config_table,
     display_diagnostics_panel,
     display_loop_table,

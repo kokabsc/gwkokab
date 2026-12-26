@@ -1,7 +1,7 @@
 # Copyright 2023 The GWKokab Authors
 # SPDX-License-Identifier: Apache-2.0
 
-"""Tests for :mod:`gwkokab_scripts.h5repack`.
+"""Tests for :mod:`gwkokab.scripts.hdf5.h5repack`.
 
 The script is a guarded wrapper around the external ``h5repack`` binary: repack into a
 sibling ``.tmp`` file, move it over the original on success, and delete it on failure.
@@ -18,7 +18,7 @@ import subprocess
 
 import pytest
 
-from gwkokab_scripts import h5repack
+from gwkokab.scripts.hdf5 import h5repack
 
 
 ORIGINAL = "original bytes"

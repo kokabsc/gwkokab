@@ -1,7 +1,7 @@
 # Copyright 2023 The GWKokab Authors
 # SPDX-License-Identifier: Apache-2.0
 
-"""Tests for :mod:`gwkokab_scripts.hist`.
+"""Tests for :mod:`gwkokab.scripts.plotting.hist`.
 
 The script overlays one step histogram per input file, all read from the same field of
 the same compound dataset, and saves the figure. Since it draws on the implicit current
@@ -13,7 +13,7 @@ import numpy as np
 import pytest
 from matplotlib import pyplot as plt
 
-from gwkokab_scripts import hist
+from gwkokab.scripts.plotting import hist
 
 
 DATASET = "events/posterior"
