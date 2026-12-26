@@ -22,7 +22,7 @@ with h5py.File(data_path, "w") as f:
     f.create_dataset("y", data=target)
 ```
 
-Now we can use the [`train_regressor`](https://gwkokab.readthedocs.io/en/latest/autoapi/gwkokab/utils/train/index.html#gwkokab.utils.neural.train.train_regressor) function to train an MLP on this data. We will specify the input and output keys, the architecture of the MLP (width and depth), batch size, data path, checkpoint path, number of epochs, validation split, and learning rate.
+Now we can use the [`train_regressor`](https://gwkokab.readthedocs.io/en/latest/autoapi/gwkokab/utils/neural/train/index.html#gwkokab.utils.neural.train.train_regressor) function to train an MLP on this data. We will specify the input and output keys, the architecture of the MLP (width and depth), batch size, data path, checkpoint path, number of epochs, validation split, and learning rate.
 
 ```python
 input_keys = ["x" + str(i) for i in range(5)]

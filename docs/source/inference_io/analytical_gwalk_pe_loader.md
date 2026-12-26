@@ -168,7 +168,7 @@ declares that change of variables, so the Gaussian can live in well-behaved coor
 while the population model keeps working in physical ones.
 
 The module must define a class named exactly `Transform`, subclassing
-[`SampleTransformer`](https://gwkokab.readthedocs.io/en/latest/autoapi/gwkokab/analysis/core/utils/index.html),
+[`SampleTransformer`](https://gwkokab.readthedocs.io/en/latest/autoapi/gwkokab/analysis/data/sample_transformer/index.html),
 and constructible with no arguments:
 
 ```python

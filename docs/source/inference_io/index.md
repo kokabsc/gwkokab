@@ -4,7 +4,7 @@ Every GWKokab analysis is assembled from a handful of JSON files. Nothing about 
 analysis is hard-coded: which event files to read, how to undo the parameter-estimation
 prior, how the expected number of detections is computed, and how the sampler is driven
 are all described by JSON and parsed by
-[`gwkokab.analysis.inference_io`](https://gwkokab.readthedocs.io/en/latest/autoapi/gwkokab/analysis/core/inference_io/index.html).
+[`gwkokab.analysis.inference_io`](https://gwkokab.readthedocs.io/en/latest/autoapi/gwkokab/analysis/inference_io/index.html).
 
 This section documents each of those interfaces from the point of view of the file on
 disk: what keys it accepts, what they mean, what the defaults are, and what happens when
@@ -72,7 +72,7 @@ minimal configuration for most analyses is two or three lines long.
 
 **JSON is strict JSON.** Comments, trailing commas and single quotes are not accepted.
 Parsing is done by
-[`gwkokab.utils.io.json_io.read_json`](https://gwkokab.readthedocs.io/en/latest/autoapi/gwkokab/analysis/utils/common/index.html),
+[`gwkokab.utils.io.json_io.read_json`](https://gwkokab.readthedocs.io/en/latest/autoapi/gwkokab/utils/io/json_io/index.html),
 which converts both a missing file and a malformed one into the same `ValueError`:
 
 ```text
