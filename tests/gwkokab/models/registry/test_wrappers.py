@@ -1,11 +1,11 @@
 # Copyright 2023 The GWKokab Authors
 # SPDX-License-Identifier: Apache-2.0
 
-"""Unit tests for :mod:`gwkokab.models.wrappers`."""
+"""Unit tests for :mod:`gwkokab.models.registry.wrappers`."""
 
 import pytest
 
-from gwkokab.models.wrappers import ModelRegistry
+from gwkokab.models.registry.wrappers import ModelRegistry
 
 
 def test_a_fresh_registry_is_empty():
