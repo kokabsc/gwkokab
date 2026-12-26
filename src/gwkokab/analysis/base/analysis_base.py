@@ -21,7 +21,7 @@ from abc import abstractmethod
 from argparse import ArgumentParser
 from collections import defaultdict
 from collections.abc import Callable
-from typing import Any, Dict, List, Set, Tuple, Union
+from typing import Any
 
 import h5py
 import jax
@@ -39,18 +39,18 @@ from gwkokab.utils.io.json_io import read_json
 from gwkokab.utils.logging.exceptions import LoggedValueError
 
 
-def _topological_sort(graph: Dict[str, Set[str]]) -> List[str]:
+def _topological_sort(graph: dict[str, set[str]]) -> list[str]:
     """Order the nodes of a dependency graph so dependencies come first.
 
     Parameters
     ----------
-    graph : Dict[str, Set[str]]
+    graph : dict[str, set[str]]
         A directed graph as an adjacency list; ``graph[a]`` holds the nodes that depend
         on ``a``.
 
     Returns
     -------
-    List[str]
+    list[str]
         The nodes in topological order.
 
     Notes
@@ -81,12 +81,12 @@ def _topological_sort(graph: Dict[str, Set[str]]) -> List[str]:
     return result
 
 
-def _check_cycles(graph: Dict[str, Set[str]]) -> bool:
+def _check_cycles(graph: dict[str, set[str]]) -> bool:
     """Checks if a directed graph has cycles using Depth-First Search (DFS).
 
     Parameters
     ----------
-    graph : Dict[str, Set[str]]
+    graph : dict[str, set[str]]
         A directed graph represented as an adjacency list.
 
     Returns
@@ -133,12 +133,12 @@ def _check_cycles(graph: Dict[str, Set[str]]) -> bool:
 
 def _classify_model_parameters(
     **params: Any,
-) -> Tuple[
-    Dict[str, int | float | None],
-    Dict[str, Distribution],
-    Dict[str, str],
-    Dict[str, Dict[str, str]],
-    List[str],
+) -> tuple[
+    dict[str, int | float | None],
+    dict[str, Distribution],
+    dict[str, str],
+    dict[str, dict[str, str]],
+    list[str],
 ]:
     """Separate constants, random variables, and lazy variables from model parameters.
 
@@ -149,12 +149,12 @@ def _classify_model_parameters(
 
     Returns
     -------
-    Tuple[
-        Dict[str, int | float | None],
-        Dict[str, Distribution],
-        Dict[str, str],
-        Dict[str, Dict[str, str]],
-        List[str],
+    tuple[
+        dict[str, int | float | None],
+        dict[str, Distribution],
+        dict[str, str],
+        dict[str, dict[str, str]],
+        list[str],
     ]
         A tuple containing:
         - constants: fixed numeric or None values
@@ -168,13 +168,13 @@ def _classify_model_parameters(
     ValueError
         If a parameter has an invalid type.
     """
-    constants: Dict[str, int | float | None] = {}
-    variables: Dict[str, Distribution] = {}
-    aliases: Dict[str, str] = {}
-    lazy_dependencies: Dict[str, Dict[str, str]] = {}
+    constants: dict[str, int | float | None] = {}
+    variables: dict[str, Distribution] = {}
+    aliases: dict[str, str] = {}
+    lazy_dependencies: dict[str, dict[str, str]] = {}
 
-    dependency_graph: Dict[str, Set[str]] = defaultdict(set)
-    variable_roots: List[str] = []
+    dependency_graph: dict[str, set[str]] = defaultdict(set)
+    variable_roots: list[str] = []
 
     # Pass 1: classify parameters
     for name, value in params.items():
@@ -262,7 +262,7 @@ class AnalysisBase(PRNGKeyMixin):
         analysis_name: str,
         check_leaks: bool,
         debug_nans: bool,
-        model: Union[Distribution, Callable[..., Distribution]],
+        model: Distribution | Callable[..., Distribution],
         poisson_mean_filename: str,
         prior_filename: str,
         profile_memory: bool,
@@ -279,7 +279,7 @@ class AnalysisBase(PRNGKeyMixin):
             Run the sampler under :func:`jax.checking_leaks`.
         debug_nans : bool
             Run the sampler under :func:`jax.debug_nans`.
-        model : Union[Distribution, Callable[..., Distribution]]
+        model : Distribution | Callable[..., Distribution]
             The population model, or a factory that builds it from hyper-parameters.
         poisson_mean_filename : str
             Path to ``pmean_cfg.json``, the selection-function configuration.
@@ -309,17 +309,17 @@ class AnalysisBase(PRNGKeyMixin):
 
     def classify_model_parameters(
         self,
-    ) -> Tuple[
-        Dict[str, Union[int, float, bool, None]],
+    ) -> tuple[
+        dict[str, int | float | bool | None],
         JointDistribution,
-        Dict[str, int],
-        Dict[str, int],
+        dict[str, int],
+        dict[str, int],
     ]:
         """Classify model parameters into constants, priors, and variables index.
 
         Returns
         -------
-        Tuple[ Dict[str, Union[int, float, bool, None]], Callable[..., Distribution], JointDistribution, Dict[str, int], ]
+        tuple[ dict[str, int | float | bool | None], Callable[..., Distribution], JointDistribution, dict[str, int], dict[str, int], ]
             A tuple containing the constants, the distribution function, the prior
             distribution, and the variables index.
         """
@@ -388,12 +388,12 @@ class AnalysisBase(PRNGKeyMixin):
 
     @property
     @logger.catch(reraise=True)
-    def parameters(self) -> Union[List[str], Tuple[str, ...]]:
+    def parameters(self) -> list[str] | tuple[str, ...]:
         """Returns the parameters (intrinsic + extrinsic).
 
         Returns
         -------
-        Union[List[str], Tuple[str, ...]]
+        list[str] | tuple[str, ...]
             List or tuple of parameter names.
 
         Raises
@@ -409,12 +409,12 @@ class AnalysisBase(PRNGKeyMixin):
 
     @property
     @logger.catch(reraise=True)
-    def model_parameters(self) -> List[str]:
+    def model_parameters(self) -> list[str]:
         """Returns the model parameters.
 
         Returns
         -------
-        List[str]
+        list[str]
             List of model parameters.
 
         Raises
@@ -432,10 +432,10 @@ class AnalysisBase(PRNGKeyMixin):
     def driver(
         self,
         *,
-        logpdf: Callable[[Array, Dict[str, Any]], Array],
+        logpdf: Callable[[Array, dict[str, Any]], Array],
         priors: JointDistribution,
         data: Any,
-        labels: List[str],
+        labels: list[str],
     ) -> None:
         """Run the sampler.
 
@@ -445,13 +445,13 @@ class AnalysisBase(PRNGKeyMixin):
 
         Parameters
         ----------
-        logpdf : Callable[[Array, Dict[str, Any]], Array]
+        logpdf : Callable[[Array, dict[str, Any]], Array]
             The log posterior, as built by :mod:`gwkokab.inference`.
         priors : JointDistribution
             Joint prior over the sampled variables.
         data : Any
             The event data, in whatever form the data-representation base produced.
-        labels : List[str]
+        labels : list[str]
             Names of the sampled dimensions, in ``variables_index`` order.
 
         Raises

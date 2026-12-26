@@ -22,8 +22,6 @@ which is what lets a set of mixing fractions be sampled coordinate by coordinate
 independent named sites.
 """
 
-from typing import List, Optional, Tuple, Union
-
 import jax
 from jax import numpy as jnp
 from jax.scipy.special import xlog1py
@@ -55,7 +53,7 @@ class _DirichletElement(Distribution):
         Total number of coordinates :math:`N` of the simplex.
     sum_of_concentrations : ArrayLike
         Sum :math:`\alpha_n` of the coordinates already drawn, which bounds this one.
-    validate_args : Optional[bool], optional
+    validate_args : bool | None, optional
         Whether to validate distribution parameters and inputs. Defaults to
         :data:`None`.
     """
@@ -71,7 +69,7 @@ class _DirichletElement(Distribution):
         order: float,
         n_dimensions: float,
         sum_of_concentrations: ArrayLike,
-        validate_args: Optional[bool] = None,
+        validate_args: bool | None = None,
     ):
         self.order = order
         self.n_dimensions = n_dimensions
@@ -112,14 +110,14 @@ class _DirichletElement(Distribution):
         log_norm = xlog1py(constant, -self.sum_of_concentrations) - jnp.log(constant)  # type: ignore
         return log_prob_unnorm - log_norm
 
-    def sample(self, key: PRNGKeyArray, sample_shape: Tuple[int, ...] = ()) -> Array:
+    def sample(self, key: PRNGKeyArray, sample_shape: tuple[int, ...] = ()) -> Array:
         r"""Draw samples by inverse transform sampling.
 
         Parameters
         ----------
         key : PRNGKeyArray
             JAX random key.
-        sample_shape : Tuple[int, ...]
+        sample_shape : tuple[int, ...]
             Shape of the sample batch to draw. Defaults to ``()``.
 
         Returns
@@ -135,7 +133,7 @@ class _DirichletElement(Distribution):
 def DirichletElement(
     order: int,
     n_dimensions: int,
-    validate_args: Optional[bool] = None,
+    validate_args: bool | None = None,
     **kwargs,
 ) -> Distribution:
     r"""Conditional Dirichlet Distribution.
@@ -162,7 +160,7 @@ def DirichletElement(
         order of the DirichletElement
     n_dimensions : int
         number of dimensions
-    validate_args : Optional[bool], optional
+    validate_args : bool | None, optional
         whether to validate the arguments, by default None
 
     Returns
@@ -232,12 +230,12 @@ def _available_prior(name: str) -> Distribution:
     return getattr(dist, name)
 
 
-def _is_lazy_prior(prior_dict: dict[str, Union[str, float]]) -> bool:
+def _is_lazy_prior(prior_dict: dict[str, str | float]) -> bool:
     """Check if the prior is a lazy prior.
 
     Parameters
     ----------
-    prior_dict : dict[str, Union[str, float]]
+    prior_dict : dict[str, str | float]
         dictionary of prior
 
     Returns
@@ -251,7 +249,7 @@ def _is_lazy_prior(prior_dict: dict[str, Union[str, float]]) -> bool:
     return False
 
 
-def get_processed_priors(params: List[str], priors: dict) -> dict:
+def get_processed_priors(params: list[str], priors: dict) -> dict:
     """Get the processed priors from a list of parameters.
 
     A processed prior is either an instantiated prior or a tuple of :code:`(jax.tree_util.Partial, lazy_vars)` where
@@ -259,7 +257,7 @@ def get_processed_priors(params: List[str], priors: dict) -> dict:
 
     Parameters
     ----------
-    params : List[str]
+    params : list[str]
         list of parameters
     priors : dict
         dictionary of priors

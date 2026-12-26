@@ -8,8 +8,6 @@ component -- that show up in more than one place: as spin magnitude models, as t
 models, and as generic two-component descriptions of an arbitrary bounded parameter.
 """
 
-from typing import Optional
-
 from jax import numpy as jnp
 from jaxtyping import ArrayLike
 from numpyro.distributions import (
@@ -25,41 +23,41 @@ from ..constraints import any_constraint
 
 
 def TwoTruncatedNormalMixture(
-    comp1_high: Optional[ArrayLike],
+    comp1_high: ArrayLike | None,
     comp1_loc: ArrayLike,
-    comp1_low: Optional[ArrayLike],
+    comp1_low: ArrayLike | None,
     comp1_scale: ArrayLike,
-    comp2_high: Optional[ArrayLike],
+    comp2_high: ArrayLike | None,
     comp2_loc: ArrayLike,
-    comp2_low: Optional[ArrayLike],
+    comp2_low: ArrayLike | None,
     comp2_scale: ArrayLike,
     zeta: ArrayLike,
     *,
-    validate_args: Optional[bool] = None,
+    validate_args: bool | None = None,
 ) -> MixtureGeneral:
     """Create a mixture model of two truncated normal distributions.
 
     Parameters
     ----------
-    comp1_high : Optional[ArrayLike]
+    comp1_high : ArrayLike | None
         Upper truncation for the first component.
     comp1_loc : ArrayLike
         Location parameter for the first component.
-    comp1_low : Optional[ArrayLike]
+    comp1_low : ArrayLike | None
         Lower truncation for the first component.
     comp1_scale : ArrayLike
         Scale parameter for the first component.
-    comp2_high : Optional[ArrayLike]
+    comp2_high : ArrayLike | None
         Upper truncation for the second component.
     comp2_loc : ArrayLike
         Location parameter for the second component.
-    comp2_low : Optional[ArrayLike]
+    comp2_low : ArrayLike | None
         Lower truncation for the second component.
     comp2_scale : ArrayLike
         Scale parameter for the second component.
     zeta : ArrayLike
         Mixing proportion for the second component.
-    validate_args : Optional[bool], optional
+    validate_args : bool | None, optional
         Whether to validate the arguments, by default None
 
     Returns
@@ -105,7 +103,7 @@ def NDTwoTruncatedNormalMixture(
     zeta: ArrayLike,
     *,
     batch_dim: int = 1,
-    validate_args: Optional[bool] = None,
+    validate_args: bool | None = None,
 ) -> MixtureGeneral:
     r"""General N-dimensional mixture model of two truncated normal distributions.
 
@@ -131,7 +129,7 @@ def NDTwoTruncatedNormalMixture(
         The mixing proportion for the second component.
     batch_dim : int, optional
         The batch dimension for the distributions, by default 1
-    validate_args : Optional[bool], optional
+    validate_args : bool | None, optional
         Whether to validate the arguments, by default None
     Returns
     -------
@@ -185,11 +183,11 @@ def NDIsotropicAndTruncatedNormalMixture(
     scale: ArrayLike,
     isotropic_low: ArrayLike,
     isotropic_high: ArrayLike,
-    gaussian_low: Optional[ArrayLike],
-    gaussian_high: Optional[ArrayLike],
+    gaussian_low: ArrayLike | None,
+    gaussian_high: ArrayLike | None,
     *,
     batch_dim: int = 1,
-    validate_args: Optional[bool] = None,
+    validate_args: bool | None = None,
 ) -> MixtureGeneral:
     r"""General N-dimensional mixture model of an isotropic uniform distribution and a
     truncated normal distribution.
@@ -224,13 +222,13 @@ def NDIsotropicAndTruncatedNormalMixture(
         The lower bound of the isotropic uniform distribution.
     isotropic_high : ArrayLike
         The upper bound of the isotropic uniform distribution.
-    gaussian_low : Optional[ArrayLike]
+    gaussian_low : ArrayLike | None
         The lower bound of the truncated normal distribution.
-    gaussian_high : Optional[ArrayLike]
+    gaussian_high : ArrayLike | None
         The upper bound of the truncated normal distribution.
     batch_dim : int, optional
         The batch dimension of the distributions, by default 1
-    validate_args : Optional[bool], optional
+    validate_args : bool | None, optional
         Whether to validate the parameters of the distributions, by default None
 
     Returns

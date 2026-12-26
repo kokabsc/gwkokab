@@ -22,7 +22,7 @@ Adding a new physical parameter to a family means adding a factory here and wiri
 it into that family's ``_build_*_distributions``.
 """
 
-from typing import Dict, List, Optional, TypeVar
+from typing import TypeVar
 
 from jax import numpy as jnp
 from jaxtyping import Array, ArrayLike
@@ -80,27 +80,27 @@ _VT = TypeVar("_VT")
 
 
 def _get_parameter(
-    params: Dict[_KT, _VT],
+    params: dict[_KT, _VT],
     name: _KT,
     is_necessary: bool = True,
-    default: Optional[_VT] = None,
-) -> Optional[_VT]:
+    default: _VT | None = None,
+) -> _VT | None:
     """Look a hyper-parameter up by name, with optional default and requirement.
 
     Parameters
     ----------
-    params : Dict[_KT, _VT]
+    params : dict[_KT, _VT]
         The flat hyper-parameter dictionary.
     name : _KT
         The name to look up.
     is_necessary : bool, optional
         Whether a missing value is an error. Defaults to :data:`True`.
-    default : Optional[_VT], optional
+    default : _VT | None, optional
         Value to fall back on when ``name`` is absent. Defaults to :data:`None`.
 
     Returns
     -------
-    Optional[_VT]
+    _VT | None
         The looked-up value, the default, or :data:`None` when the parameter is absent
         and optional.
 
@@ -120,7 +120,7 @@ def _get_parameter(
 
 
 def combine_distributions(
-    base_dists: List[List[Distribution]], add_dists: List[Distribution]
+    base_dists: list[list[Distribution]], add_dists: list[Distribution]
 ):
     """Append one extra distribution to each component's list of marginals.
 
@@ -129,14 +129,14 @@ def combine_distributions(
 
     Parameters
     ----------
-    base_dists : List[List[Distribution]]
+    base_dists : list[list[Distribution]]
         One list of marginals per mixture component.
-    add_dists : List[Distribution]
+    add_dists : list[Distribution]
         One additional marginal per mixture component, in the same order.
 
     Returns
     -------
-    List[List[Distribution]]
+    list[list[Distribution]]
         New per-component lists, each with its extra marginal appended.
     """
     return [dists + [add_dist] for dists, add_dist in zip(base_dists, add_dists)]
@@ -146,9 +146,9 @@ def create_beta_distributions(
     N: int,
     parameter_name: str,
     component_type: str,
-    params: Dict[str, Array],
-    validate_args: Optional[bool] = None,
-) -> List[Beta]:
+    params: dict[str, Array],
+    validate_args: bool | None = None,
+) -> list[Beta]:
     """Build per-component beta distributions from mean and variance.
 
     Uses the moment parameterisation of :func:`~gwkokab.models.spin.BetaFromMeanVar`,
@@ -166,16 +166,16 @@ def create_beta_distributions(
     component_type : str
         Component tag naming the family of components, e.g. ``"pl"``, ``"g"``,
         ``"spl"``, ``"bpl"``, ``"gpl"`` or ``"gg"``.
-    params : Dict[str, Array]
+    params : dict[str, Array]
         Flat dictionary of hyper-parameter values, keyed by
         ``<role>_<component_type>_<index>``.
-    validate_args : Optional[bool], optional
+    validate_args : bool | None, optional
         Whether to validate distribution parameters and inputs. Defaults to
         :data:`None`.
 
     Returns
     -------
-    List[Beta]
+    list[Beta]
         One :class:`~numpyro.distributions.Beta` per component.
 
     Raises
@@ -200,9 +200,9 @@ def create_truncated_normal_distributions(
     N: int,
     parameter_name: str,
     component_type: str,
-    params: Dict[str, Array],
-    validate_args: Optional[bool] = None,
-) -> List[Distribution]:
+    params: dict[str, Array],
+    validate_args: bool | None = None,
+) -> list[Distribution]:
     r"""Build per-component truncated normal distributions.
 
     The truncation bounds are optional: omitting ``low`` or ``high`` leaves that side
@@ -221,16 +221,16 @@ def create_truncated_normal_distributions(
     component_type : str
         Component tag naming the family of components, e.g. ``"pl"``, ``"g"``,
         ``"spl"``, ``"bpl"``, ``"gpl"`` or ``"gg"``.
-    params : Dict[str, Array]
+    params : dict[str, Array]
         Flat dictionary of hyper-parameter values, keyed by
         ``<role>_<component_type>_<index>``.
-    validate_args : Optional[bool], optional
+    validate_args : bool | None, optional
         Whether to validate distribution parameters and inputs. Defaults to
         :data:`None`.
 
     Returns
     -------
-    List[Distribution]
+    list[Distribution]
         One :class:`~numpyro.distributions.TruncatedNormal` per component.
 
     Raises
@@ -261,9 +261,9 @@ def create_powerlaw_primary_mass_ratios(
     N: int,
     parameter_name: str,
     component_type: str,
-    params: Dict[str, Array],
-    validate_args: Optional[bool] = None,
-) -> List[ExtendedSupportTransformedDistribution]:
+    params: dict[str, Array],
+    validate_args: bool | None = None,
+) -> list[ExtendedSupportTransformedDistribution]:
     """Build per-component power law mass models in component-mass coordinates.
 
     Each component is a :class:`~gwkokab.models.mass.PowerlawPrimaryMassRatio` in
@@ -282,16 +282,16 @@ def create_powerlaw_primary_mass_ratios(
     component_type : str
         Component tag naming the family of components, e.g. ``"pl"``, ``"g"``,
         ``"spl"``, ``"bpl"``, ``"gpl"`` or ``"gg"``.
-    params : Dict[str, Array]
+    params : dict[str, Array]
         Flat dictionary of hyper-parameter values, keyed by
         ``<role>_<component_type>_<index>``.
-    validate_args : Optional[bool], optional
+    validate_args : bool | None, optional
         Whether to validate distribution parameters and inputs. Defaults to
         :data:`None`.
 
     Returns
     -------
-    List[ExtendedSupportTransformedDistribution]
+    list[ExtendedSupportTransformedDistribution]
         One transformed mass model per component, over :math:`(m_1, m_2)`.
 
     Raises
@@ -327,9 +327,9 @@ def create_powerlaw_redshift_model(
     N: int,
     parameter_name: str,
     component_type: str,
-    params: Dict[str, Array],
-    validate_args: Optional[bool] = None,
-) -> List[Distribution]:
+    params: dict[str, Array],
+    validate_args: bool | None = None,
+) -> list[Distribution]:
     """Build per-component power law redshift models.
 
     See :class:`~gwkokab.models.redshift.PowerlawRedshiftModel`.
@@ -346,16 +346,16 @@ def create_powerlaw_redshift_model(
     component_type : str
         Component tag naming the family of components, e.g. ``"pl"``, ``"g"``,
         ``"spl"``, ``"bpl"``, ``"gpl"`` or ``"gg"``.
-    params : Dict[str, Array]
+    params : dict[str, Array]
         Flat dictionary of hyper-parameter values, keyed by
         ``<role>_<component_type>_<index>``.
-    validate_args : Optional[bool], optional
+    validate_args : bool | None, optional
         Whether to validate distribution parameters and inputs. Defaults to
         :data:`None`.
 
     Returns
     -------
-    List[Distribution]
+    list[Distribution]
         One redshift model per component.
 
     Raises
@@ -380,9 +380,9 @@ def create_madau_dickinson_redshift_model(
     N: int,
     parameter_name: str,
     component_type: str,
-    params: Dict[str, Array],
-    validate_args: Optional[bool] = None,
-) -> List[Distribution]:
+    params: dict[str, Array],
+    validate_args: bool | None = None,
+) -> list[Distribution]:
     """Build per-component Madau-Dickinson redshift models.
 
     See :class:`~gwkokab.models.redshift.MadauDickinsonRedshiftModel`.
@@ -399,16 +399,16 @@ def create_madau_dickinson_redshift_model(
     component_type : str
         Component tag naming the family of components, e.g. ``"pl"``, ``"g"``,
         ``"spl"``, ``"bpl"``, ``"gpl"`` or ``"gg"``.
-    params : Dict[str, Array]
+    params : dict[str, Array]
         Flat dictionary of hyper-parameter values, keyed by
         ``<role>_<component_type>_<index>``.
-    validate_args : Optional[bool], optional
+    validate_args : bool | None, optional
         Whether to validate distribution parameters and inputs. Defaults to
         :data:`None`.
 
     Returns
     -------
-    List[Distribution]
+    list[Distribution]
         One redshift model per component.
 
     Raises
@@ -436,9 +436,9 @@ def create_uniform_distributions(
     N: int,
     parameter_name: str,
     component_type: str,
-    params: Dict[str, Array],
-    validate_args: Optional[bool] = None,
-) -> List[Distribution]:
+    params: dict[str, Array],
+    validate_args: bool | None = None,
+) -> list[Distribution]:
     """Build per-component uniform distributions.
 
     Useful for a parameter that should contribute no shape information, only support.
@@ -455,16 +455,16 @@ def create_uniform_distributions(
     component_type : str
         Component tag naming the family of components, e.g. ``"pl"``, ``"g"``,
         ``"spl"``, ``"bpl"``, ``"gpl"`` or ``"gg"``.
-    params : Dict[str, Array]
+    params : dict[str, Array]
         Flat dictionary of hyper-parameter values, keyed by
         ``<role>_<component_type>_<index>``.
-    validate_args : Optional[bool], optional
+    validate_args : bool | None, optional
         Whether to validate distribution parameters and inputs. Defaults to
         :data:`None`.
 
     Returns
     -------
-    List[Distribution]
+    list[Distribution]
         One :class:`~numpyro.distributions.Uniform` per component.
 
     Raises
@@ -489,9 +489,9 @@ def create_broken_powerlaws(
     N: int,
     parameter_name: str,
     component_type: str,
-    params: Dict[str, Array],
-    validate_args: Optional[bool] = None,
-) -> List[Distribution]:
+    params: dict[str, Array],
+    validate_args: bool | None = None,
+) -> list[Distribution]:
     """Build per-component one-dimensional broken power laws.
 
     See :class:`~gwkokab.models.mass.BrokenPowerlaw`.
@@ -508,16 +508,16 @@ def create_broken_powerlaws(
     component_type : str
         Component tag naming the family of components, e.g. ``"pl"``, ``"g"``,
         ``"spl"``, ``"bpl"``, ``"gpl"`` or ``"gg"``.
-    params : Dict[str, Array]
+    params : dict[str, Array]
         Flat dictionary of hyper-parameter values, keyed by
         ``<role>_<component_type>_<index>``.
-    validate_args : Optional[bool], optional
+    validate_args : bool | None, optional
         Whether to validate distribution parameters and inputs. Defaults to
         :data:`None`.
 
     Returns
     -------
-    List[Distribution]
+    list[Distribution]
         One broken power law per component.
 
     Raises
@@ -547,9 +547,9 @@ def create_generic_tilt_model(
     N: int,
     parameter_name: str,
     component_type: str,
-    params: Dict[str, Array],
-    validate_args: Optional[bool] = None,
-) -> List[MixtureGeneral]:
+    params: dict[str, Array],
+    validate_args: bool | None = None,
+) -> list[MixtureGeneral]:
     """Build per-component spin tilt models.
 
     Each component is a :func:`~gwkokab.models.spin.GenericTiltModel`: a mixture of an
@@ -567,16 +567,16 @@ def create_generic_tilt_model(
     component_type : str
         Component tag naming the family of components, e.g. ``"pl"``, ``"g"``,
         ``"spl"``, ``"bpl"``, ``"gpl"`` or ``"gg"``.
-    params : Dict[str, Array]
+    params : dict[str, Array]
         Flat dictionary of hyper-parameter values, keyed by
         ``<role>_<component_type>_<index>``.
-    validate_args : Optional[bool], optional
+    validate_args : bool | None, optional
         Whether to validate distribution parameters and inputs. Defaults to
         :data:`None`.
 
     Returns
     -------
-    List[MixtureGeneral]
+    list[MixtureGeneral]
         One tilt model per component. The bounds default to :math:`[-1, 1]`.
 
     Raises
@@ -615,9 +615,9 @@ def create_powerlaws(
     N: int,
     parameter_name: str,
     component_type: str,
-    params: Dict[str, Array],
-    validate_args: Optional[bool] = None,
-) -> List[Distribution]:
+    params: dict[str, Array],
+    validate_args: bool | None = None,
+) -> list[Distribution]:
     r"""Build per-component truncated power laws with a sign-flipped index.
 
     The index is negated on the way in, so a positive ``alpha`` hyper-parameter means a
@@ -635,16 +635,16 @@ def create_powerlaws(
     component_type : str
         Component tag naming the family of components, e.g. ``"pl"``, ``"g"``,
         ``"spl"``, ``"bpl"``, ``"gpl"`` or ``"gg"``.
-    params : Dict[str, Array]
+    params : dict[str, Array]
         Flat dictionary of hyper-parameter values, keyed by
         ``<role>_<component_type>_<index>``.
-    validate_args : Optional[bool], optional
+    validate_args : bool | None, optional
         Whether to validate distribution parameters and inputs. Defaults to
         :data:`None`.
 
     Returns
     -------
-    List[Distribution]
+    list[Distribution]
         One :class:`~gwkokab.models.utils.DoublyTruncatedPowerLaw` per component.
 
     Raises
@@ -671,9 +671,9 @@ def create_generic_powerlaws(
     N: int,
     parameter_name: str,
     component_type: str,
-    params: Dict[str, Array],
-    validate_args: Optional[bool] = None,
-) -> List[Distribution]:
+    params: dict[str, Array],
+    validate_args: bool | None = None,
+) -> list[Distribution]:
     r"""Build per-component truncated power laws.
 
     As :func:`create_powerlaws`, but the index is taken at face value, so a positive
@@ -691,16 +691,16 @@ def create_generic_powerlaws(
     component_type : str
         Component tag naming the family of components, e.g. ``"pl"``, ``"g"``,
         ``"spl"``, ``"bpl"``, ``"gpl"`` or ``"gg"``.
-    params : Dict[str, Array]
+    params : dict[str, Array]
         Flat dictionary of hyper-parameter values, keyed by
         ``<role>_<component_type>_<index>``.
-    validate_args : Optional[bool], optional
+    validate_args : bool | None, optional
         Whether to validate distribution parameters and inputs. Defaults to
         :data:`None`.
 
     Returns
     -------
-    List[Distribution]
+    list[Distribution]
         One :class:`~gwkokab.models.utils.DoublyTruncatedPowerLaw` per component.
 
     Raises
@@ -726,9 +726,9 @@ def create_two_truncated_normal_mixture(
     N: int,
     parameter_name: str,
     component_type: str,
-    params: Dict[str, Array],
-    validate_args: Optional[bool] = None,
-) -> List[MixtureGeneral]:
+    params: dict[str, Array],
+    validate_args: bool | None = None,
+) -> list[MixtureGeneral]:
     """Build per-component mixtures of two truncated normals.
 
     See :func:`~gwkokab.models.sundry.TwoTruncatedNormalMixture`. The truncation bounds
@@ -747,16 +747,16 @@ def create_two_truncated_normal_mixture(
     component_type : str
         Component tag naming the family of components, e.g. ``"pl"``, ``"g"``,
         ``"spl"``, ``"bpl"``, ``"gpl"`` or ``"gg"``.
-    params : Dict[str, Array]
+    params : dict[str, Array]
         Flat dictionary of hyper-parameter values, keyed by
         ``<role>_<component_type>_<index>``.
-    validate_args : Optional[bool], optional
+    validate_args : bool | None, optional
         Whether to validate distribution parameters and inputs. Defaults to
         :data:`None`.
 
     Returns
     -------
-    List[MixtureGeneral]
+    list[MixtureGeneral]
         One two-component mixture per component.
 
     Raises
@@ -797,8 +797,8 @@ def create_spin_magnitude_mixture_models(
     N: int,
     parameter_name,
     component_type: str,
-    params: Dict[str, Array],
-    validate_args: Optional[bool] = None,
+    params: dict[str, Array],
+    validate_args: bool | None = None,
 ):
     # fmt: off
     """Build per-component joint spin magnitude models for both spins.
@@ -819,16 +819,16 @@ def create_spin_magnitude_mixture_models(
     component_type : str
         Component tag naming the family of components, e.g. ``"pl"``, ``"g"``,
         ``"spl"``, ``"bpl"``, ``"gpl"`` or ``"gg"``.
-    params : Dict[str, Array]
+    params : dict[str, Array]
         Flat dictionary of hyper-parameter values, keyed by
         ``<role>_<component_type>_<index>``.
-    validate_args : Optional[bool], optional
+    validate_args : bool | None, optional
         Whether to validate distribution parameters and inputs. Defaults to
         :data:`None`.
 
     Returns
     -------
-    List[Distribution]
+    list[Distribution]
         One two-dimensional spin magnitude model per component. Bounds default to
         :math:`[0, 1]`.
 
@@ -910,9 +910,9 @@ def create_gwtc4_effective_spin_skew_normal_models(
     N: int,
     parameter_name: str,
     component_type: str,
-    params: Dict[str, Array],
-    validate_args: Optional[bool] = None,
-) -> List[Distribution]:
+    params: dict[str, Array],
+    validate_args: bool | None = None,
+) -> list[Distribution]:
     """Build per-component GWTC-4 effective spin skew normal models.
 
     See :class:`~gwkokab.models.spin.GWTC4EffectiveSpinSkewNormalModel`.
@@ -929,16 +929,16 @@ def create_gwtc4_effective_spin_skew_normal_models(
     component_type : str
         Component tag naming the family of components, e.g. ``"pl"``, ``"g"``,
         ``"spl"``, ``"bpl"``, ``"gpl"`` or ``"gg"``.
-    params : Dict[str, Array]
+    params : dict[str, Array]
         Flat dictionary of hyper-parameter values, keyed by
         ``<role>_<component_type>_<index>``.
-    validate_args : Optional[bool], optional
+    validate_args : bool | None, optional
         Whether to validate distribution parameters and inputs. Defaults to
         :data:`None`.
 
     Returns
     -------
-    List[Distribution]
+    list[Distribution]
         One effective spin model per component.
 
     Raises
@@ -965,9 +965,9 @@ def create_smoothed_broken_powerlaws_mass_ratio_powerlaw(
     N: int,
     parameter_name: str,
     component_type: str,
-    params: Dict[str, Array],
-    validate_args: Optional[bool] = None,
-) -> List[Distribution]:
+    params: dict[str, Array],
+    validate_args: bool | None = None,
+) -> list[Distribution]:
     """Build per-component smoothed broken power law mass models.
 
     See :class:`~gwkokab.models.mass.SmoothedBrokenPowerlawMassRatioPowerlaw`. Each component is built in :math:`(m_1, q)` coordinates and pushed to
@@ -987,16 +987,16 @@ def create_smoothed_broken_powerlaws_mass_ratio_powerlaw(
     component_type : str
         Component tag naming the family of components, e.g. ``"pl"``, ``"g"``,
         ``"spl"``, ``"bpl"``, ``"gpl"`` or ``"gg"``.
-    params : Dict[str, Array]
+    params : dict[str, Array]
         Flat dictionary of hyper-parameter values, keyed by
         ``<role>_<component_type>_<index>``.
-    validate_args : Optional[bool], optional
+    validate_args : bool | None, optional
         Whether to validate distribution parameters and inputs. Defaults to
         :data:`None`.
 
     Returns
     -------
-    List[Distribution]
+    list[Distribution]
         One transformed mass model per component, over :math:`(m_1, m_2)`.
 
     Raises
@@ -1044,9 +1044,9 @@ def create_smoothed_gaussian_primary_mass_ratio(
     N: int,
     parameter_name: str,
     component_type: str,
-    params: Dict[str, Array],
-    validate_args: Optional[bool] = None,
-) -> List[Distribution]:
+    params: dict[str, Array],
+    validate_args: bool | None = None,
+) -> list[Distribution]:
     """Build per-component smoothed Gaussian mass models.
 
     See :class:`~gwkokab.models.mass.SmoothedGaussianPrimaryMassRatio`. Each component is built in :math:`(m_1, q)` coordinates and pushed to
@@ -1066,16 +1066,16 @@ def create_smoothed_gaussian_primary_mass_ratio(
     component_type : str
         Component tag naming the family of components, e.g. ``"pl"``, ``"g"``,
         ``"spl"``, ``"bpl"``, ``"gpl"`` or ``"gg"``.
-    params : Dict[str, Array]
+    params : dict[str, Array]
         Flat dictionary of hyper-parameter values, keyed by
         ``<role>_<component_type>_<index>``.
-    validate_args : Optional[bool], optional
+    validate_args : bool | None, optional
         Whether to validate distribution parameters and inputs. Defaults to
         :data:`None`.
 
     Returns
     -------
-    List[Distribution]
+    list[Distribution]
         One transformed mass model per component, over :math:`(m_1, m_2)`.
 
     Raises
@@ -1123,9 +1123,9 @@ def create_gaussian_primary_mass_ratio(
     N: int,
     parameter_name: str,
     component_type: str,
-    params: Dict[str, Array],
-    validate_args: Optional[bool] = None,
-) -> List[Distribution]:
+    params: dict[str, Array],
+    validate_args: bool | None = None,
+) -> list[Distribution]:
     """Build per-component Gaussian mass models.
 
     See :class:`~gwkokab.models.mass.GaussianPrimaryMassRatio`. Each component is built in :math:`(m_1, q)` coordinates and pushed to
@@ -1145,16 +1145,16 @@ def create_gaussian_primary_mass_ratio(
     component_type : str
         Component tag naming the family of components, e.g. ``"pl"``, ``"g"``,
         ``"spl"``, ``"bpl"``, ``"gpl"`` or ``"gg"``.
-    params : Dict[str, Array]
+    params : dict[str, Array]
         Flat dictionary of hyper-parameter values, keyed by
         ``<role>_<component_type>_<index>``.
-    validate_args : Optional[bool], optional
+    validate_args : bool | None, optional
         Whether to validate distribution parameters and inputs. Defaults to
         :data:`None`.
 
     Returns
     -------
-    List[Distribution]
+    list[Distribution]
         One transformed mass model per component, over :math:`(m_1, m_2)`.
 
     Raises
@@ -1195,9 +1195,9 @@ def create_smoothed_powerlaw_primary_mass_ratio(
     N: int,
     parameter_name: str,
     component_type: str,
-    params: Dict[str, Array],
-    validate_args: Optional[bool] = None,
-) -> List[Distribution]:
+    params: dict[str, Array],
+    validate_args: bool | None = None,
+) -> list[Distribution]:
     """Build per-component smoothed power law mass models.
 
     See :class:`~gwkokab.models.mass.SmoothedPowerlawPrimaryMassRatio`. Each component is built in :math:`(m_1, q)` coordinates and pushed to
@@ -1217,16 +1217,16 @@ def create_smoothed_powerlaw_primary_mass_ratio(
     component_type : str
         Component tag naming the family of components, e.g. ``"pl"``, ``"g"``,
         ``"spl"``, ``"bpl"``, ``"gpl"`` or ``"gg"``.
-    params : Dict[str, Array]
+    params : dict[str, Array]
         Flat dictionary of hyper-parameter values, keyed by
         ``<role>_<component_type>_<index>``.
-    validate_args : Optional[bool], optional
+    validate_args : bool | None, optional
         Whether to validate distribution parameters and inputs. Defaults to
         :data:`None`.
 
     Returns
     -------
-    List[Distribution]
+    list[Distribution]
         One transformed mass model per component, over :math:`(m_1, m_2)`.
 
     Raises
@@ -1269,12 +1269,12 @@ def create_smoothed_powerlaw_primary_mass_ratio(
 
 def create_generic_smoothed_powerlaw_mass_ratio(
     N: int,
-    primary_mass_distributions: List[Distribution],
+    primary_mass_distributions: list[Distribution],
     parameter_name: str,
     component_type: str,
-    params: Dict[str, Array],
-    validate_args: Optional[bool] = None,
-) -> List[Distribution]:
+    params: dict[str, Array],
+    validate_args: bool | None = None,
+) -> list[Distribution]:
     """Build per-component mass models over supplied primary mass distributions.
 
     Wraps each given primary mass distribution in a
@@ -1291,22 +1291,22 @@ def create_generic_smoothed_powerlaw_mass_ratio(
     ----------
     N : int
         Number of mixture components to build.
-    primary_mass_distributions : List[Distribution]
+    primary_mass_distributions : list[Distribution]
         One primary mass distribution per component. Each must have an interval
         support, which supplies the mass bounds.
     parameter_name : str
         Unused; the hyper-parameter names of this factory are fixed.
     component_type : str
         Component tag naming the family of components.
-    params : Dict[str, Array]
+    params : dict[str, Array]
         Flat dictionary of hyper-parameter values.
-    validate_args : Optional[bool], optional
+    validate_args : bool | None, optional
         Whether to validate distribution parameters and inputs. Defaults to
         :data:`None`.
 
     Returns
     -------
-    List[Distribution]
+    list[Distribution]
         One mass model per component, over :math:`(m_1, q)`.
 
     Raises

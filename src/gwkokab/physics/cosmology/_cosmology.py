@@ -9,8 +9,6 @@ are plain :func:`jax.numpy.interp` lookups -- differentiable, ``jit``-able, and 
 Python control flow.
 """
 
-from typing import Optional
-
 import equinox as eqx
 import jax.numpy as jnp
 import quadax
@@ -146,7 +144,7 @@ class Cosmology(eqx.Module):
         """
         return self.dDcdz(z) * (1.0 + z) + self.z_to_Dc(z)
 
-    def logdVcdz(self, z: ArrayLike, Dc: Optional[ArrayLike] = None) -> ArrayLike:
+    def logdVcdz(self, z: ArrayLike, Dc: ArrayLike | None = None) -> ArrayLike:
         r"""Log differential comoving volume, integrated over the sky.
 
         .. math::
@@ -159,7 +157,7 @@ class Cosmology(eqx.Module):
         ----------
         z : ArrayLike
             Redshift.
-        Dc : Optional[ArrayLike]
+        Dc : ArrayLike | None
             Comoving distance at ``z``, in Mpc. Defaults to :data:`None`, in which case it
             is interpolated with :meth:`z_to_Dc`. Pass it explicitly to avoid a redundant
             lookup, or to break the circularity during ``__init__``.
@@ -179,14 +177,14 @@ class Cosmology(eqx.Module):
             + jnp.log(self.dDcdz(z))
         )
 
-    def dVcdz(self, z: ArrayLike, Dc: Optional[ArrayLike] = None) -> ArrayLike:
+    def dVcdz(self, z: ArrayLike, Dc: ArrayLike | None = None) -> ArrayLike:
         r"""Differential comoving volume, integrated over the sky.
 
         Parameters
         ----------
         z : ArrayLike
             Redshift.
-        Dc : Optional[ArrayLike]
+        Dc : ArrayLike | None
             Comoving distance at ``z``, in Mpc. Defaults to :data:`None`, in which case it
             is interpolated with :meth:`z_to_Dc`.
 

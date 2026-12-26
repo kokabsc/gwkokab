@@ -4,7 +4,6 @@
 """Constraints built out of other constraints."""
 
 from collections.abc import Sequence
-from typing import Tuple, Union
 
 from jax import lax, numpy as jnp
 from jaxtyping import Array
@@ -26,7 +25,7 @@ class _AllConstraint(Constraint):
     ----------
     constraints : Sequence[Constraint]
         One constraint per slice.
-    event_slices : Sequence[int | Tuple[int, int]]
+    event_slices : Sequence[int | tuple[int, int]]
         Position of each slice on the event axis: an ``int`` index for a scalar slice,
         a ``(start, stop)`` pair for a contiguous block. Must be the same length as
         ``constraints``.
@@ -42,7 +41,7 @@ class _AllConstraint(Constraint):
     def __init__(
         self,
         constraints: Sequence[Constraint],
-        event_slices: Sequence[int | Tuple[int, int]],
+        event_slices: Sequence[int | tuple[int, int]],
     ):
         assert len(constraints) == len(event_slices), (
             f"Number of constraints ({len(constraints)}) must match the number of "
@@ -269,7 +268,7 @@ class _TransformedConstraint(Constraint):
     ----------
     base_support : Constraint
         The constraint satisfied before any transform is applied.
-    transforms : Union[Transform, Sequence[Transform]]
+    transforms : Transform | Sequence[Transform]
         The transform, or chain of transforms, applied to the base space in order.
 
     See Also
@@ -280,7 +279,7 @@ class _TransformedConstraint(Constraint):
     def __init__(
         self,
         base_support: Constraint,
-        transforms: Union[Transform, Sequence[Transform]],
+        transforms: Transform | Sequence[Transform],
     ):
         self.base_support = base_support
         if isinstance(transforms, Transform):

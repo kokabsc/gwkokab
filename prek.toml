@@ -84,6 +84,9 @@ rev = "v1.7.8"
 hooks = [
     {
         id = "docformatter",
+        # Import-less module: docformatter and ruff disagree on the blank lines between
+        # the module docstring and the first function.
+        exclude = '^src/gwkokab/analysis/hyperparameters/naming\.py$',
         additional_dependencies = ["tomli"],
         args = [
             "--close-quotes-on-newline",

@@ -11,7 +11,7 @@ indices, say. :func:`match_all` resolves those patterns against the actual
 
 import re
 import warnings
-from typing import Dict, Sequence
+from collections.abc import Sequence
 
 
 def matches_regex(pattern: str, string: str) -> bool:
@@ -33,24 +33,24 @@ def matches_regex(pattern: str, string: str) -> bool:
 
 
 def match_all(
-    strings: Sequence[str], pattern_dict_with_val: Dict[str, str | int | float | None]
-) -> Dict[str, int | float | None]:
+    strings: Sequence[str], pattern_dict_with_val: dict[str, str | int | float | None]
+) -> dict[str, int | float | None]:
     """Match all strings in a list with a dictionary of regex patterns.
 
     Parameters
     ----------
-    strings : List[str]
+    strings : list[str]
         list of strings to match
-    pattern_dict_with_val : Dict[str, str  |  int  |  float  |  None]
+    pattern_dict_with_val : dict[str, str | int | float | None]
         dictionary of regex patterns with values
 
     Returns
     -------
-    Dict[str, int | float | None]
+    dict[str, int | float | None]
         dictionary of matched patterns with values
     """
     # TODO(Qazalbash): Simplify the logic
-    matches: Dict[str, int | float | None] = {}
+    matches: dict[str, int | float | None] = {}
     duplicates = []
     for string in strings:
         if pattern_dict_with_val.get(string):  # Exact match

@@ -17,8 +17,6 @@ The ``psi``/``chi_eff`` helpers and :func:`mock_spin_error` are refactored from
 copyright and CC0 licence notice.
 """
 
-from typing import Optional
-
 import numpy as np
 from jax import random as jrd
 from jaxtyping import PRNGKeyArray
@@ -127,8 +125,8 @@ def truncated_normal_error(
     scale: float,
     estimates: dict[str | P, np.ndarray],
     rho: np.ndarray,
-    low: Optional[float] = None,
-    high: Optional[float] = None,
+    low: float | None = None,
+    high: float | None = None,
 ) -> np.ndarray:
     r"""Add normal error to the given values, reflected back into the allowed range.
 
@@ -157,9 +155,9 @@ def truncated_normal_error(
         model signature.
     rho : np.ndarray
         SNR of the event, used to scale the error.
-    low : Optional[float], optional
+    low : float | None, optional
         Lower bound for the reflection. Defaults to :data:`None` (no lower bound).
-    high : Optional[float], optional
+    high : float | None, optional
         Upper bound for the reflection. Defaults to :data:`None` (no upper bound).
 
     Returns

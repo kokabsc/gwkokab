@@ -17,16 +17,12 @@ and is held by the loader.
 """
 
 import os
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from typing import (
     Any,
-    Callable,
     ClassVar,
-    Dict,
     Literal,
-    Optional,
     Self,
-    Tuple,
     TypeVar,
 )
 
@@ -44,8 +40,8 @@ from gwkokab.utils.logging.exceptions import LoggedImportError, LoggedValueError
 
 #: What a Poisson mean loader loads: the log sensitivity function (or :data:`None`),
 #: the estimator, and the extra arguments to splat into it.
-Estimators = Tuple[
-    Optional[Callable[[Array], Array]],
+Estimators = tuple[
+    Callable[[Array], Array] | None,
     Callable[..., Array],
     dict[str, Any],
 ]
@@ -72,7 +68,7 @@ class NeuralPoissonMeanConfig(PoissonMeanConfig):
 
     estimator_type: Literal["neural_vt", "neural_pdet"]
 
-    batch_size: Optional[PositiveInt] = None
+    batch_size: PositiveInt | None = None
     """Chunk size for evaluating the network.
 
     Defaults to :data:`None`.
@@ -111,13 +107,13 @@ class InjectionPoissonMeanConfig(PoissonMeanConfig):
     estimator_type: Literal["injection"]
     """The value selecting this configuration."""
 
-    batch_size: Optional[PositiveInt] = None
+    batch_size: PositiveInt | None = None
     """Chunk size for evaluating the population density over the injections.
 
     Defaults to :data:`None`.
     """
 
-    injections: Dict[str, Any] = Field(default_factory=dict)
+    injections: dict[str, Any] = Field(default_factory=dict)
     """How the injection file is read: fields of :class:`gwio.LVKInjectionConfig` other
     than ``file``, ``parameters`` and ``nonfinite``, such as ``detection``,
     ``draw_prior`` and ``cuts``.
@@ -128,7 +124,7 @@ class InjectionPoissonMeanConfig(PoissonMeanConfig):
 
     @field_validator("injections")
     @classmethod
-    def _stated_once(cls, injections: Dict[str, Any]) -> Dict[str, Any]:
+    def _stated_once(cls, injections: dict[str, Any]) -> dict[str, Any]:
         """Refuse the :mod:`gwio` fields this configuration states itself."""
         stated_elsewhere = sorted({"file", "parameters", "nonfinite"} & set(injections))
         if stated_elsewhere:
@@ -151,7 +147,7 @@ class CustomPoissonMeanConfig(PoissonMeanConfig):
     filename, **kwargs)``.
     """
 
-    kwargs: Dict[str, Any]
+    kwargs: dict[str, Any]
     """Extra keyword arguments forwarded to that function."""
 
 
@@ -178,7 +174,7 @@ class PoissonMeanEstimationLoader(gwio.Loader[ConfigT, Estimators]):
     """
 
     #: The ``estimator_type`` a subclass reads; :data:`None` on this base.
-    estimator_type: ClassVar[Optional[str]] = None
+    estimator_type: ClassVar[str | None] = None
 
     _estimator_loaders: ClassVar[dict[str, type["PoissonMeanEstimationLoader"]]] = {}
 
@@ -211,7 +207,7 @@ class PoissonMeanEstimationLoader(gwio.Loader[ConfigT, Estimators]):
 
     @classmethod
     def read_from_json(
-        cls, config_path: str, key: PRNGKeyArray, parameters: Tuple[str, ...]
+        cls, config_path: str, key: PRNGKeyArray, parameters: tuple[str, ...]
     ) -> "PoissonMeanEstimationLoader":
         """Parse a ``pmean_cfg.json`` with the loader its ``estimator_type`` names.
 
@@ -224,7 +220,7 @@ class PoissonMeanEstimationLoader(gwio.Loader[ConfigT, Estimators]):
             Path to the JSON configuration file.
         key : PRNGKeyArray
             JAX random key for the estimator.
-        parameters : Tuple[str, ...]
+        parameters : tuple[str, ...]
             Names of the event coordinates, in the order the population model produces them.
 
         Returns

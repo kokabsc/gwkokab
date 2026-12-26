@@ -23,7 +23,8 @@ gwkokab.models.hybrids._subpopulation :
     the full component.
 """
 
-from typing import Callable, Dict, List, Literal, Optional, Sequence, Tuple
+from collections.abc import Callable, Sequence
+from typing import Literal
 
 from jax import numpy as jnp, tree as jtr
 from jaxtyping import Array
@@ -58,7 +59,7 @@ from ._ncombination import (
 def _build_non_mass_distributions(
     N: int,
     component_type: Literal["spl", "bpl", "gpl", "gg"],
-    mass_distributions: List[Distribution],
+    mass_distributions: list[Distribution],
     use_beta_spin_magnitude: bool,
     use_spin_magnitude_mixture: bool,
     use_truncated_normal_spin_x: bool,
@@ -73,9 +74,9 @@ def _build_non_mass_distributions(
     use_mean_anomaly: bool,
     use_powerlaw_redshift: bool,
     use_madau_dickinson_redshift: bool,
-    params: Dict[str, Array],
-    validate_args: Optional[bool] = None,
-) -> List[Distribution]:
+    params: dict[str, Array],
+    validate_args: bool | None = None,
+) -> list[Distribution]:
     """Build the per-component marginals for every non-mass parameter that is enabled.
 
     Walks a fixed table of ``(flag, parameter name, factory)`` triples and, for each
@@ -90,7 +91,7 @@ def _build_non_mass_distributions(
         Number of components.
     component_type : Literal["spl", "bpl", "gpl", "gg"]
         Component tag identifying this family of components.
-    mass_distributions : List[Distribution]
+    mass_distributions : list[Distribution]
         Per-component lists of mass marginals, which the non-mass marginals are
         appended to.
     use_beta_spin_magnitude : bool
@@ -121,15 +122,15 @@ def _build_non_mass_distributions(
         Model redshift with a power law rate evolution.
     use_madau_dickinson_redshift : bool
         Model redshift with the Madau-Dickinson rate evolution.
-    params : Dict[str, Array]
+    params : dict[str, Array]
         Flat dictionary of hyper-parameter values.
-    validate_args : Optional[bool], optional
+    validate_args : bool | None, optional
         Whether to validate distribution parameters and inputs. Defaults to
         :data:`None`.
 
     Returns
     -------
-    List[Distribution]
+    list[Distribution]
         One list of marginals per component, mass marginals first.
 
     Raises
@@ -139,7 +140,7 @@ def _build_non_mass_distributions(
     """
     build_distributions = mass_distributions
     # fmt: off
-    _info_collection: Sequence[Tuple[bool, str, Callable[..., Sequence[Distribution]]]] = [
+    _info_collection: Sequence[tuple[bool, str, Callable[..., Sequence[Distribution]]]] = [
         (use_beta_spin_magnitude, P.PRIMARY_SPIN_MAGNITUDE, create_beta_distributions),
         (use_beta_spin_magnitude, P.SECONDARY_SPIN_MAGNITUDE, create_beta_distributions),
         # combined spin magnitude distribution
@@ -197,9 +198,9 @@ def _build_component_distributions(
     use_mean_anomaly: bool,
     use_powerlaw_redshift: bool,
     use_madau_dickinson_redshift: bool,
-    params: Dict[str, Array],
-    validate_args: Optional[bool] = None,
-) -> List[JointDistribution]:
+    params: dict[str, Array],
+    validate_args: bool | None = None,
+) -> list[JointDistribution]:
     """Build the joint distribution for each component of one mass family.
 
     The mass model is chosen by ``component_type``: a smoothed power law (``spl``), a
@@ -242,15 +243,15 @@ def _build_component_distributions(
         Model redshift with a power law rate evolution.
     use_madau_dickinson_redshift : bool
         Model redshift with the Madau-Dickinson rate evolution.
-    params : Dict[str, Array]
+    params : dict[str, Array]
         Flat dictionary of hyper-parameter values.
-    validate_args : Optional[bool], optional
+    validate_args : bool | None, optional
         Whether to validate distribution parameters and inputs. Defaults to
         :data:`None`.
 
     Returns
     -------
-    List[JointDistribution]
+    list[JointDistribution]
         One joint distribution per component of this family.
     """
     if N == 0:
@@ -419,7 +420,7 @@ def MultiSourceModel(
         Model redshift with a power law rate evolution. Defaults to :data:`False`.
     use_madau_dickinson_redshift : bool
         Model redshift with the Madau-Dickinson rate evolution. Defaults to :data:`False`.
-    validate_args : Optional[bool], optional
+    validate_args : bool | None, optional
         Whether to validate distribution parameters and inputs. Defaults to
         :data:`None`.
     **params : Array

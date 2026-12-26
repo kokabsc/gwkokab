@@ -13,7 +13,8 @@ pair -- and is what backs the ``--derive-parameters`` flag of the synthetic-data
 
 import inspect
 from collections import defaultdict, deque
-from typing import Any, Callable, Dict, Set, Tuple
+from collections.abc import Callable
+from typing import Any
 
 import numpy as np
 
@@ -75,7 +76,7 @@ class RelationMesh:
         self._out_edges = defaultdict(list)
         self._all_params = set()
 
-    def add_rule(self, inputs: Tuple[Any, ...], output: Any, func: Callable):
+    def add_rule(self, inputs: tuple[Any, ...], output: Any, func: Callable):
         """Add a rule to the mesh.
 
         Multiple rules can target the same output; during :meth:`resolve` the first one
@@ -83,7 +84,7 @@ class RelationMesh:
 
         Parameters
         ----------
-        inputs : Tuple[Any, ...]
+        inputs : tuple[Any, ...]
             Parameter names ``func`` consumes, in call order.
         output : Any
             Parameter name ``func`` produces, or a tuple of names when ``func`` returns
@@ -131,7 +132,7 @@ class RelationMesh:
         for inp in inputs:
             self._out_edges[inp].append(rule_idx)
 
-    def resolve(self, initial_state: Dict[Any, Any]) -> Dict[Any, Any]:
+    def resolve(self, initial_state: dict[Any, Any]) -> dict[Any, Any]:
         """Derive every parameter reachable from the given state.
 
         Rules are fired by forward chaining until no further rule can be applied: a rule
@@ -140,13 +141,13 @@ class RelationMesh:
 
         Parameters
         ----------
-        initial_state : Dict[Any, Any]
+        initial_state : dict[Any, Any]
             The parameters that are already known, keyed by :class:`Parameters` member (or
             the equivalent string).
 
         Returns
         -------
-        Dict[Any, Any]
+        dict[Any, Any]
             A new dictionary containing the initial state plus every derivable parameter.
         """
         state = dict(initial_state)
@@ -200,8 +201,8 @@ class RelationMesh:
         return state
 
     def derive_only(
-        self, initial_state: Dict[Any, Any], targets: Set[Any]
-    ) -> Dict[Any, Any]:
+        self, initial_state: dict[Any, Any], targets: set[Any]
+    ) -> dict[Any, Any]:
         """Derive a chosen subset of parameters.
 
         The full resolution is run first, so intermediate parameters needed to reach the
@@ -209,14 +210,14 @@ class RelationMesh:
 
         Parameters
         ----------
-        initial_state : Dict[Any, Any]
+        initial_state : dict[Any, Any]
             The parameters that are already known.
-        targets : Set[Any]
+        targets : set[Any]
             The parameter names to return.
 
         Returns
         -------
-        Dict[Any, Any]
+        dict[Any, Any]
             The subset of the resolved state restricted to ``targets``. Targets that could
             not be derived are silently absent.
         """
@@ -227,8 +228,8 @@ class RelationMesh:
         return {t: full_state[t] for t in targets if t in full_state}
 
     def resolve_from_arrays(
-        self, initial_state: np.ndarray, param_order: Tuple[Any, ...]
-    ) -> Tuple[np.ndarray, Tuple[Any, ...]]:
+        self, initial_state: np.ndarray, param_order: tuple[Any, ...]
+    ) -> tuple[np.ndarray, tuple[Any, ...]]:
         """Resolve a 2-D array of samples whose columns are named by ``param_order``.
 
         Parameters
@@ -236,12 +237,12 @@ class RelationMesh:
         initial_state : np.ndarray
             Array of shape ``(n_samples, len(param_order))``; column ``i`` holds the values
             of ``param_order[i]``.
-        param_order : Tuple[Any, ...]
+        param_order : tuple[Any, ...]
             Names of the columns of ``initial_state``.
 
         Returns
         -------
-        Tuple[np.ndarray, Tuple[Any, ...]]
+        tuple[np.ndarray, tuple[Any, ...]]
             The resolved samples and the names of their columns. Columns are sorted by name
             so the output order is deterministic and independent of ``param_order``.
         """

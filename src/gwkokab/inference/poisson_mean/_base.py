@@ -18,7 +18,7 @@ like any other JAX value.
 
 import abc
 from collections.abc import Callable, Sequence
-from typing import Any, Dict, List, Optional, Tuple, Union
+from typing import Any
 
 import equinox as eqx
 import jax
@@ -45,7 +45,7 @@ class PoissonMeanEstimator(eqx.Module):
 
     Parameters
     ----------
-    call_kwargs : Dict[str, Any]
+    call_kwargs : dict[str, Any]
         Keyword arguments to splat into the estimator at call time.
 
     Notes
@@ -55,7 +55,7 @@ class PoissonMeanEstimator(eqx.Module):
     and Equations 9 and 11 of `arXiv:2406.16813 <https://arxiv.org/abs/2406.16813>`_.
     """
 
-    call_kwargs: Dict[str, Any]
+    call_kwargs: dict[str, Any]
 
     def __hash__(self) -> int:
         """Hash by identity.
@@ -74,7 +74,7 @@ class PoissonMeanEstimator(eqx.Module):
     @abc.abstractmethod
     def __call__(
         self, scaled_mixture: ScaledMixture, **kwargs: Any
-    ) -> Tuple[Array, Array]:
+    ) -> tuple[Array, Array]:
         """Estimate the Poisson mean and its Monte Carlo variance.
 
         Parameters
@@ -86,18 +86,18 @@ class PoissonMeanEstimator(eqx.Module):
 
         Returns
         -------
-        Tuple[Array, Array]
+        tuple[Array, Array]
             The expected number of detections and the variance of that estimate.
         """
         raise NotImplementedError
 
     @property
-    def log_sensitivity_fn(self) -> Optional[Callable[[Array], Array]]:
+    def log_sensitivity_fn(self) -> Callable[[Array], Array] | None:
         """The log sensitivity as a function of the event coordinates, if there is one.
 
         Returns
         -------
-        Optional[Callable[[Array], Array]]
+        Callable[[Array], Array] | None
             :data:`None` here; estimators whose sensitivity is a function rather than a
             table override this.
         """
@@ -105,14 +105,12 @@ class PoissonMeanEstimator(eqx.Module):
 
     def get_estimators(
         self,
-    ) -> Tuple[
-        Optional[Callable[[Array], Array]], "PoissonMeanEstimator", Dict[str, Any]
-    ]:
+    ) -> tuple[Callable[[Array], Array] | None, "PoissonMeanEstimator", dict[str, Any]]:
         """The triple the analysis layer consumes.
 
         Returns
         -------
-        Tuple[Optional[Callable[[Array], Array]], PoissonMeanEstimator, Dict[str, Any]]
+        tuple[Callable[[Array], Array] | None, PoissonMeanEstimator, dict[str, Any]]
             A triple of:
 
             - the log sensitivity function, exposed so it can be plotted or reused (or
@@ -151,12 +149,12 @@ class NeuralPoissonMean(PoissonMeanEstimator):
         Must be a superset of the network's inputs.
     filename : str
         Path to the HDF5 file holding the trained network.
-    batch_size : Optional[int], optional
+    batch_size : int | None, optional
         Chunk size for evaluating the network. Defaults to :data:`None`, meaning no
         chunking.
     num_samples : int, optional
         Number of Monte Carlo samples drawn per component. Defaults to ``1000``.
-    time_scale : Union[int, float, Array], optional
+    time_scale : int | float | Array, optional
         Observing time :math:`T_{\text{obs}}`, in the same units the rates are expressed
         in. Defaults to ``1.0``. Returned as ``call_kwargs["T_obs"]``.
 
@@ -172,8 +170,8 @@ class NeuralPoissonMean(PoissonMeanEstimator):
 
     key: PRNGKeyArray
     network: Callable[[Array], Array]
-    shuffle_indices: List[int]
-    batch_size: Optional[int]
+    shuffle_indices: list[int]
+    batch_size: int | None
     num_samples: int
 
     def __init__(
@@ -181,9 +179,9 @@ class NeuralPoissonMean(PoissonMeanEstimator):
         key: PRNGKeyArray,
         parameters: Sequence[str],
         filename: str,
-        batch_size: Optional[int] = None,
+        batch_size: int | None = None,
         num_samples: int = 1_000,
-        time_scale: Union[int, float, Array] = 1.0,
+        time_scale: int | float | Array = 1.0,
     ) -> None:
         if not parameters:
             raise LoggedValueError("parameters sequence cannot be empty")
@@ -282,7 +280,7 @@ class NeuralPoissonMean(PoissonMeanEstimator):
 
     def __call__(  # type: ignore[override]
         self, scaled_mixture: ScaledMixture, T_obs: Array
-    ) -> Tuple[Array, Array]:
+    ) -> tuple[Array, Array]:
         """Estimate the Poisson mean and its Monte Carlo variance.
 
         Parameters
@@ -294,7 +292,7 @@ class NeuralPoissonMean(PoissonMeanEstimator):
 
         Returns
         -------
-        Tuple[Array, Array]
+        tuple[Array, Array]
             The expected number of detections and the variance of that estimate.
         """
         num_samples = self.num_samples

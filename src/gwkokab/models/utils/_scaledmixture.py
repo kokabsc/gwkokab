@@ -10,8 +10,6 @@ rate rather than to one. That is what lets the Poisson-mean estimators in
 off the model, and hence what lets rates and population shapes be inferred jointly.
 """
 
-from typing import List, Optional
-
 import jax
 from jax import lax, numpy as jnp
 from jaxtyping import Array, ArrayLike
@@ -40,16 +38,16 @@ class ScaledMixture(Distribution):
     log_scales : Array
         Log rates :math:`\log\mathcal{R}_k` of the components; the trailing axis fixes
         the mixture size.
-    component_distributions : List[Distribution]
+    component_distributions : list[Distribution]
         The component distributions. All must share an event shape and a support type,
         and their number must match the mixture size.
-    support : Optional[constraints.Constraint], optional
+    support : constraints.Constraint | None, optional
         Support of the mixture. Defaults to :data:`None`, in which case the first
         component's support is used and every component is required to have the same
         support type. Pass it explicitly when components have genuinely different
         supports; out-of-support components are then masked in
         :meth:`component_log_probs`.
-    validate_args : Optional[bool], optional
+    validate_arg : bool | None, optional
         Whether to validate distribution parameters and inputs. Defaults to
         :data:`None`.
 
@@ -91,10 +89,10 @@ class ScaledMixture(Distribution):
     def __init__(
         self,
         log_scales: Array,
-        component_distributions: List[Distribution],
+        component_distributions: list[Distribution],
         *,
-        support: Optional[constraints.Constraint] = None,
-        validate_args: Optional[bool] = None,
+        support: constraints.Constraint | None = None,
+        validate_args: bool | None = None,
     ):
         self.log_scales = log_scales
         try:
@@ -157,7 +155,7 @@ class ScaledMixture(Distribution):
 
         Returns
         -------
-        List[Distribution]
+        list[Distribution]
             The component distributions, in the order matching ``log_scales``.
         """
         return self._component_distributions

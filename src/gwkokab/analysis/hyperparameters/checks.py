@@ -9,8 +9,6 @@ exist for constraints a prior cannot express, such as the requirement that a
 mean/variance pair actually correspond to a valid Beta distribution.
 """
 
-from typing import Union
-
 from jax import numpy as jnp
 from jaxtyping import Array
 
@@ -20,8 +18,8 @@ def check_min_concentration_for_beta_dist(
     var: Array,
     /,
     *,
-    alpha_min: Union[Array, float] = 1.0,
-    beta_min: Union[Array, float] = 1.0,
+    alpha_min: Array | float = 1.0,
+    beta_min: Array | float = 1.0,
 ) -> Array:
     r"""Check if the mean and variance are valid for a given minimum alpha and beta of a
     Beta distribution.
@@ -38,9 +36,9 @@ def check_min_concentration_for_beta_dist(
         The location parameter (mean).
     var : Array
         The variance parameter.
-    alpha_min : Union[Array, float]
+    alpha_min : Array | float
         The minimum allowed value for alpha, default is 1.0.
-    beta_min : Union[Array, float]
+    beta_min : Array | float
         The minimum allowed value for beta, default is 1.0.
 
     Returns

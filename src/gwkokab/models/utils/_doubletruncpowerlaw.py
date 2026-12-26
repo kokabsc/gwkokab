@@ -19,8 +19,6 @@ distributions
 <https://github.com/pyro-ppl/numpyro/blob/94f4b99710d855bea456210cf91e6e55eeac3926/numpyro/distributions/truncated.py>`_.
 """
 
-from typing import Optional
-
 import jax
 from jax import numpy as jnp
 from jaxtyping import ArrayLike
@@ -565,7 +563,7 @@ class DoublyTruncatedPowerLaw(Distribution):
         Lower bound :math:`a` of the distribution.
     high : ArrayLike
         Upper bound :math:`b` of the distribution.
-    validate_args : Optional[bool], optional
+    validate_args : bool | None, optional
         Whether to validate distribution parameters and inputs. Defaults to
         :data:`None`.
     """
@@ -585,7 +583,7 @@ class DoublyTruncatedPowerLaw(Distribution):
         low: ArrayLike,
         high: ArrayLike,
         *,
-        validate_args: Optional[bool] = None,
+        validate_args: bool | None = None,
     ):
         self.alpha, self.low, self.high = promote_shapes(alpha, low, high)
         self._support = constraints.interval(low, high)

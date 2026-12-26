@@ -57,7 +57,7 @@ def test_write_json_missing_directory_raises_value_error(tmp_path):
 
 
 def test_read_json_accepts_a_top_level_list(tmp_path):
-    """``read_json`` is annotated ``-> Dict`` but never checks; a list comes back as
+    """``read_json`` is annotated ``-> dict`` but never checks; a list comes back as
     is.
     """
     path = tmp_path / "cfg.json"

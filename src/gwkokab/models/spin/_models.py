@@ -14,8 +14,6 @@ parameterisation, so only the genuinely new density --
 :class:`~numpyro.distributions.Distribution` subclass.
 """
 
-from typing import Optional
-
 import jax
 from jax import numpy as jnp
 from jax.scipy.stats import truncnorm
@@ -39,7 +37,7 @@ def GaussianSpinModel(
     sigma_p: ArrayLike,
     rho: ArrayLike,
     *,
-    validate_args: Optional[bool] = None,
+    validate_args: bool | None = None,
 ) -> MultivariateNormal:
     r"""Bivariate normal distribution for the effective and precessing spins.
     See Eq. (D3) and (D4) in `Population Properties of Compact Objects from
@@ -95,7 +93,7 @@ def BetaFromMeanVar(
     mean: ArrayLike,
     variance: ArrayLike,
     *,
-    validate_args: Optional[bool] = None,
+    validate_args: bool | None = None,
 ) -> Beta:
     r"""Beta distribution parameterized by the expected value and variance.
 
@@ -132,7 +130,7 @@ def GenericTiltModel(
     high1: ArrayLike = 1.0,
     high2: ArrayLike = 1.0,
     *,
-    validate_args: Optional[bool] = None,
+    validate_args: bool | None = None,
 ) -> MixtureGeneral:
     """A mixture model of spin orientations with isotropic and normally distributed
     components, with a minimum and maximum tilt constraint for each spin.
@@ -157,7 +155,7 @@ def GenericTiltModel(
         Maximum cosine tilt angle of the first component, by default 1.0
     high2 : ArrayLike, optional
         Maximum cosine tilt angle of the second component, by default 1.0
-    validate_args : Optional[bool], optional
+    validate_args : bool | None, optional
         Whether to validate the arguments, by default None
 
     Returns
@@ -216,7 +214,7 @@ class GWTC4EffectiveSpinSkewNormalModel(Distribution):
     epsilon : ArrayLike
         Skewness :math:`\epsilon \in (-1, 1)`. Positive values widen the density below
         the mode and narrow it above; zero recovers a truncated normal.
-    validate_args : Optional[bool], optional
+    validate_args : bool | None, optional
         Whether to validate distribution parameters and inputs. Defaults to
         :data:`None`.
     """
@@ -235,7 +233,7 @@ class GWTC4EffectiveSpinSkewNormalModel(Distribution):
         scale: ArrayLike,
         epsilon: ArrayLike,
         *,
-        validate_args: Optional[bool] = None,
+        validate_args: bool | None = None,
     ):
         self.loc, self.scale, self.epsilon = promote_shapes(loc, scale, epsilon)
         batch_shape = jax.lax.broadcast_shapes(

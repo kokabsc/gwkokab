@@ -105,7 +105,7 @@ class NumpyroNUTSSamplerConfig(BaseModel):
     If not specified, it will be set to 1.
     """
 
-    inverse_mass_matrix: None | NumPyArrayTypeForPydantic | dict = Field(default=None)
+    inverse_mass_matrix: NumPyArrayTypeForPydantic | dict | None = Field(default=None)
     r"""Initial value for inverse mass matrix.
 
     This may be adapted during warmup if `adapt_mass_matrix = True`. If no value is

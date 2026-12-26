@@ -19,7 +19,6 @@ gwkokab.analysis.data.analytical_gwalk_base :
 import warnings
 from argparse import ArgumentParser
 from collections.abc import Callable
-from typing import List, Optional, Tuple, Union
 
 import gwio
 import jax
@@ -48,14 +47,14 @@ class DiscreteBase(AnalysisBase):
     def __init__(
         self,
         likelihood_fn: Callable[..., Callable[..., Array]],
-        model: Union[Distribution, Callable[..., Distribution]],
-        where_fns: Optional[List[Callable[..., Array]]],
+        model: Distribution | Callable[..., Distribution],
+        where_fns: list[Callable[..., Array]] | None,
         data_loader_cfg: str,
         prior_filename: str,
         poisson_mean_filename: str,
         sampler_cfg,
         variance_cut_threshold: float | None,
-        n_buckets: Optional[int],
+        n_buckets: int | None,
         threshold: float,
         debug_nans: bool = False,
         profile_memory: bool = False,
@@ -69,9 +68,9 @@ class DiscreteBase(AnalysisBase):
         likelihood_fn : Callable[..., Callable[..., Array]]
             Likelihood factory, as returned by
             :func:`~gwkokab.inference.samplers.factory.get_likelihood_fn`.
-        model : Union[Distribution, Callable[..., Distribution]]
+        model : Distribution | Callable[..., Distribution]
             The population model, or a factory that builds it from hyper-parameters.
-        where_fns : Optional[List[Callable[..., Array]]]
+        where_fns : list[Callable[..., Array]] | None
             Extra validity predicates on the hyper-parameters, beyond the prior support.
         data_loader_cfg : str
             Path to ``data_loader_cfg.json``, the configuration of a
@@ -85,7 +84,7 @@ class DiscreteBase(AnalysisBase):
             The parsed sampler configuration.
         variance_cut_threshold : float | None
             Threshold above which a noisy Poisson mean estimate is penalised.
-        n_buckets : Optional[int]
+        n_buckets : int | None
             Number of buckets to partition events into. :data:`None` lets the Jenks natural
             breaks algorithm choose.
         threshold : float
@@ -141,7 +140,7 @@ class DiscreteBase(AnalysisBase):
 
     def read_data(
         self,
-    ) -> Tuple[Tuple[Array, ...], Tuple[Array, ...], Tuple[Array, ...]]:
+    ) -> tuple[tuple[Array, ...], tuple[Array, ...], tuple[Array, ...]]:
         """Load the per-event posterior samples and bucket them.
 
         An event with no ``prior`` configured is taken to have been drawn under a flat
@@ -152,7 +151,7 @@ class DiscreteBase(AnalysisBase):
 
         Returns
         -------
-        Tuple[Tuple[Array, ...], Tuple[Array, ...], Tuple[Array, ...]]
+        tuple[tuple[Array, ...], tuple[Array, ...], tuple[Array, ...]]
             The bucketed samples, their log PE priors, and the masks marking real entries.
 
         Raises
@@ -220,13 +219,13 @@ class DiscreteBase(AnalysisBase):
         primary_devices = jax.devices()
         logger.info(f"Staging data groups to JAX devices: {primary_devices}")
 
-        data_group: Tuple[Array, ...] = jax.block_until_ready(
+        data_group: tuple[Array, ...] = jax.block_until_ready(
             jax.device_put(_data_group)
         )
-        log_ref_priors_group: Tuple[Array, ...] = jax.block_until_ready(
+        log_ref_priors_group: tuple[Array, ...] = jax.block_until_ready(
             jax.device_put(_log_ref_priors_group)
         )
-        masks_group: Tuple[Array, ...] = jax.block_until_ready(
+        masks_group: tuple[Array, ...] = jax.block_until_ready(
             jax.device_put(_masks_group)
         )
 

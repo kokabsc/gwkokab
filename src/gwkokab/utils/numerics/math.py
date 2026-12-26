@@ -9,8 +9,6 @@ numerically stable primitives (:func:`logsubexp`, :func:`truncnorm_logpdf`) that
 :mod:`jax.scipy` do not provide directly.
 """
 
-from typing import Tuple
-
 import jax
 import numpy as np
 from jax import numpy as jnp
@@ -26,7 +24,7 @@ def beta_dist_concentrations_to_mean_variance(
     beta: ArrayLike,
     loc: ArrayLike = 0.0,
     scale: ArrayLike = 1.0,
-) -> Tuple[ArrayLike, ArrayLike]:
+) -> tuple[ArrayLike, ArrayLike]:
     r"""Let :math:`\alpha` and :math:`\beta` be the shape parameters of a beta
     distribution, :math:`a` being the location and :math:`b` being the scale. This
     function returns the mean and variance of the distribution. Then concentrations are
@@ -49,7 +47,7 @@ def beta_dist_concentrations_to_mean_variance(
 
     Returns
     -------
-    Tuple[ArrayLike, ArrayLike]
+    tuple[ArrayLike, ArrayLike]
         The mean :math:`\mu` and variance :math:`\sigma^2` of the beta distribution.
     """
     sum_of_concentrations = jnp.add(alpha, beta)
@@ -69,7 +67,7 @@ def beta_dist_mean_variance_to_concentrations(
     variance: ArrayLike,
     loc: ArrayLike = 0.0,
     scale: ArrayLike = 1.0,
-) -> Tuple[ArrayLike, ArrayLike]:
+) -> tuple[ArrayLike, ArrayLike]:
     r"""Let :math:`\mu` and :math:`\sigma^2` be the mean and variance of a beta
     distribution, :math:`a` being the location and :math:`b` being the scale. This
     function returns the shape parameters :math:`\alpha` and :math:`\beta` of the
@@ -92,7 +90,7 @@ def beta_dist_mean_variance_to_concentrations(
 
     Returns
     -------
-    Tuple[ArrayLike, ArrayLike]
+    tuple[ArrayLike, ArrayLike]
         The shape parameters :math:`\alpha` and :math:`\beta` of the beta distribution.
     """
     low = loc

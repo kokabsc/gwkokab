@@ -18,7 +18,7 @@ gwkokab.analysis.samplers.flowMC_base : The alternative sampler backend.
 
 import warnings
 from collections.abc import Callable
-from typing import Any, Dict, List
+from typing import Any
 
 import h5py
 import jax
@@ -90,7 +90,7 @@ def _run_mcmc(
     key: PRNGKeyArray,
     kernel: numpyro.infer.NUTS,
     mcmc_cfg: NumpyroMCMCConfig,
-    data: Dict[str, Any],
+    data: dict[str, Any],
 ):
     """Run every chain, in device-sized batches, saving as it goes.
 
@@ -107,7 +107,7 @@ def _run_mcmc(
         The configured NUTS kernel.
     mcmc_cfg : NumpyroMCMCConfig
         Chain counts, warmup, thinning and progress settings.
-    data : Dict[str, Any]
+    data : dict[str, Any]
         Keyword arguments passed to the NumPyro model on each run.
     """
     n_devices = jax.device_count()
@@ -187,10 +187,10 @@ class NumpyroBase(AnalysisBase):
     def driver(
         self,
         *,
-        logpdf: Callable[[Array, Dict[str, Any]], Array],
+        logpdf: Callable[[Array, dict[str, Any]], Array],
         priors: JointDistribution,
-        data: Dict[str, Any],
-        labels: List[str],
+        data: dict[str, Any],
+        labels: list[str],
     ) -> None:
         """Run NUTS over the given model and data.
 
@@ -201,14 +201,14 @@ class NumpyroBase(AnalysisBase):
 
         Parameters
         ----------
-        logpdf : Callable[[Array, Dict[str, Any]], Array]
+        logpdf : Callable[[Array, dict[str, Any]], Array]
             The NumPyro model built by :mod:`gwkokab.inference`.
         priors : JointDistribution
             Unused; NumPyro draws each hyper-parameter at its own ``sample`` site, so the
             priors are already baked into the model.
-        data : Dict[str, Any]
+        data : dict[str, Any]
             Keyword arguments passed to the model.
-        labels : List[str]
+        labels : list[str]
             Unused; NumPyro's sites carry their own names.
         """
         del labels

@@ -18,7 +18,7 @@ import glob
 import warnings
 from functools import cached_property
 from pathlib import Path
-from typing import Any, NamedTuple, Optional, Self
+from typing import Any, NamedTuple, Self
 
 import gwio
 import h5py
@@ -68,12 +68,12 @@ def _data_loader_cfg_template() -> None:
     write_json(args.output, cfg)
 
 
-def _load_transform(path: Optional[str]) -> SampleTransformer:
+def _load_transform(path: str | None) -> SampleTransformer:
     """Load the sample transformer named by a Python file path.
 
     Parameters
     ----------
-    path : Optional[str]
+    path : str | None
         Path to a Python file defining a ``Transform`` class that subclasses
         :class:`~gwkokab.analysis.data.sample_transformer.SampleTransformer`. :data:`None` selects the
         identity transform.
@@ -166,7 +166,7 @@ class AnalyticalGWalkPEConfig(gwio.LoaderConfig):
     alternate_waveforms: dict[str, str] = Field(default_factory=dict)
     """Mapping of event names to the group that event's summary is read from instead."""
 
-    transform_module_path: Optional[str] = None
+    transform_module_path: str | None = None
     """Path to a Python file defining a ``Transform`` class, a
     :class:`~gwkokab.analysis.data.sample_transformer.SampleTransformer` applied as
     samples are drawn from the summaries.

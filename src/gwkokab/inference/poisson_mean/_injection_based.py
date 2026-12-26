@@ -17,7 +17,7 @@ ones that were missed contribute zero. The injection file is read by
 the analysis coordinates, and carries the draw density :math:`\pi` onto them.
 """
 
-from typing import Any, List, Optional, Tuple
+from typing import Any
 
 import gwio
 import jax
@@ -59,11 +59,11 @@ class InjectionPoissonMean(PoissonMeanEstimator):
     ----------
     key : PRNGKeyArray
         Unused; accepted so every estimator shares one constructor signature.
-    parameters : List[str]
+    parameters : list[str]
         Names of the event coordinates, in the order the population model expects them.
     filename : str
         Path to the HDF5 injection file.
-    batch_size : Optional[int], optional
+    batch_size : int | None, optional
         Chunk size for evaluating the population density over the injections. Defaults
         to :data:`None`, meaning no chunking.
     **injection_cfg : Any
@@ -81,15 +81,15 @@ class InjectionPoissonMean(PoissonMeanEstimator):
         ``parameters``.
     """
 
-    batch_size: Optional[int]
+    batch_size: int | None
     total_injections: Array
 
     def __init__(
         self,
         key: PRNGKeyArray,
-        parameters: List[str],
+        parameters: list[str],
         filename: str,
-        batch_size: Optional[int] = None,
+        batch_size: int | None = None,
         **injection_cfg: Any,
     ) -> None:
         del key  # Unused.
@@ -158,7 +158,7 @@ class InjectionPoissonMean(PoissonMeanEstimator):
         samples: Array,
         log_weights: Array,
         T_obs: float,
-    ) -> Tuple[Array, Array]:
+    ) -> tuple[Array, Array]:
         r"""Estimate the Poisson mean and its Monte Carlo variance by importance
         sampling.
 

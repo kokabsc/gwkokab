@@ -11,7 +11,6 @@ drivers call.
 """
 
 from collections.abc import Callable
-from typing import Dict, List, Optional, Tuple
 
 from jaxtyping import Array
 from numpyro.distributions import Distribution
@@ -38,22 +37,22 @@ class FlowMCDiscretePoissonLikelihood(FlowMCPoissonLikelihood):
         Builds the population model from the sampled variables and the constants.
     priors : JointDistribution
         Joint prior over the sampled variables, ordered as ``variables_index`` says.
-    variables : Dict[str, Distribution]
+    variables : dict[str, Distribution]
         Unused here; flowMC takes its priors from ``priors`` as a joint distribution
         rather than site by site.
-    variables_index : Dict[str, int]
+    variables_index : dict[str, int]
         Maps each variable name to its position in the flat parameter vector. This is
         the ordering recorded as ``variables_index`` in the output HDF5.
     poisson_mean_estimator : Callable
         Estimator of :math:`\mu(\Lambda)`, returning ``(mean, variance)``. See
         :mod:`gwkokab.inference.poisson_mean`.
-    where_fns : Optional[List[Callable[..., Array]]]
+    where_fns : list[Callable[..., Array]] | None
         Extra validity predicates on the hyper-parameters, beyond the prior support.
         Points failing any of them get :math:`-\infty`. :data:`None` skips the check
         entirely.
-    constants : Dict[str, Array]
+    constants : dict[str, Array]
         Hyper-parameters frozen by the prior configuration rather than sampled.
-    variance_cut_threshold : Optional[float]
+    variance_cut_threshold : float | None
         Threshold above which the Monte Carlo variance of the estimate is penalised by
         :func:`~gwkokab.inference.likelihoods.poisson.variance_tapering_fn`.
         :data:`None` disables the penalty.
@@ -63,12 +62,12 @@ class FlowMCDiscretePoissonLikelihood(FlowMCPoissonLikelihood):
         self,
         dist_fn: Callable[..., Distribution],
         priors: JointDistribution,
-        variables: Optional[Dict[str, Distribution]],
-        variables_index: Dict[str, int],
-        poisson_mean_estimator: Callable[..., Tuple[Array, Array]],
-        where_fns: Optional[List[Callable[..., Array]]],
-        constants: Dict[str, Array],
-        variance_cut_threshold: Optional[float] = None,
+        variables: dict[str, Distribution] | None,
+        variables_index: dict[str, int],
+        poisson_mean_estimator: Callable[..., tuple[Array, Array]],
+        where_fns: list[Callable[..., Array]] | None,
+        constants: dict[str, Array],
+        variance_cut_threshold: float | None = None,
     ) -> None:
         del variables
         super().__init__(

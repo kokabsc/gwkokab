@@ -19,7 +19,6 @@ gwkokab.analysis.data.discrete_base :
 from argparse import ArgumentParser
 from collections.abc import Callable
 from pathlib import Path
-from typing import Union
 
 import gwio
 import h5py
@@ -153,7 +152,7 @@ class AnalyticalGWalkBase(AnalysisBase):
     def __init__(
         self,
         likelihood_fn: Callable[..., Callable],
-        model: Union[Distribution, Callable[..., Distribution]],
+        model: Distribution | Callable[..., Distribution],
         data_loader_cfg: str,
         prior_filename: str,
         poisson_mean_filename: str,
@@ -171,7 +170,7 @@ class AnalyticalGWalkBase(AnalysisBase):
         ----------
         likelihood_fn : Callable[..., Callable[..., Array]]
             A function that takes the model parameters and returns a function that computes the log-likelihood.
-        model : Union[Distribution, Callable[..., Distribution]]
+        model : Distribution | Callable[..., Distribution]
             model to be used in the AnalyticalGWalkBase class. It can be a Distribution or a callable
             that returns a Distribution.
         data_loader_cfg : str

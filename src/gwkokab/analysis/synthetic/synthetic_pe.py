@@ -24,7 +24,7 @@ import warnings
 from argparse import ArgumentDefaultsHelpFormatter, ArgumentParser
 from collections.abc import Callable
 from pathlib import Path
-from typing import Literal, Optional, TypeAlias
+from typing import Literal, TypeAlias
 
 import h5py
 import numpy as np
@@ -86,7 +86,7 @@ class SyntheticDiscretePE(PRNGKeyMixin):
         error_params_filename: str,
         size: int,
         derive_parameters: bool = False,
-        coords: Optional[list[str]] = None,
+        coords: list[str] | None = None,
         is_delta_error: bool = False,
     ) -> None:
         """Configure the generation of mock posterior samples.
@@ -107,7 +107,7 @@ class SyntheticDiscretePE(PRNGKeyMixin):
             Derive every reachable parameter with
             :func:`~gwkokab.physics.parameters.default_relation_mesh` before saving. Defaults to
             :data:`False`.
-        coords : Optional[list[str]]
+        coords : list[str] | None
             Restrict the output to these coordinates. Defaults to :data:`None`, which keeps
             all of them.
         is_delta_error : bool
@@ -187,8 +187,8 @@ class SyntheticDiscretePE(PRNGKeyMixin):
         def generic_truncated_normal_error_fn(
             parameter: P,
             *,
-            low: Optional[float] = None,
-            high: Optional[float] = None,
+            low: float | None = None,
+            high: float | None = None,
         ) -> tuple[tuple[str, ...], Callable]:
             """Build a truncated normal error model for one parameter.
 
@@ -198,10 +198,10 @@ class SyntheticDiscretePE(PRNGKeyMixin):
                 The parameter to blur. Its scale, and optionally its bounds, are read from the
                 error parameters file under ``<parameter>_scale``, ``<parameter>_low`` and
                 ``<parameter>_high``.
-            low : Optional[float]
+            low : float | None
                 Default lower bound, used when the error parameters file gives none. Defaults to
                 :data:`None`.
-            high : Optional[float]
+            high : float | None
                 Default upper bound, used when the error parameters file gives none. Defaults to
                 :data:`None`.
 
@@ -223,9 +223,9 @@ class SyntheticDiscretePE(PRNGKeyMixin):
                     Parameter estimates blurred so far.
                 rho : np.ndarray
                     SNR of the event.
-                default_low : Optional[float]
+                default_low : float | None
                     Lower bound to fall back on; bound at closure time.
-                default_high : Optional[float]
+                default_high : float | None
                     Upper bound to fall back on; bound at closure time.
                 **kwargs : np.ndarray
                     The true event parameters and the error model's scale and bounds.
@@ -367,7 +367,7 @@ class SyntheticDiscretePE(PRNGKeyMixin):
             "Parsing delta error thresholds for coordinates: {coords}", coords=coords
         )
         default_err_key = "delta_threshold"
-        default_delta_threshold: Optional[float] = match_all(
+        default_delta_threshold: float | None = match_all(
             (default_err_key,), error_params
         ).pop(default_err_key, None)  # type: ignore[assignment]
         if default_delta_threshold is None:
@@ -680,7 +680,7 @@ def histogram_pdf(
     samples: np.ndarray,
     bins: int,
     value_range: tuple[float, float],
-    weights: Optional[np.ndarray] = None,
+    weights: np.ndarray | None = None,
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     """Build a normalized histogram-based discrete PDF."""
     hist, edges = np.histogram(
@@ -778,7 +778,7 @@ class SyntheticAnalyticalGWalkPE(PRNGKeyMixin):
         self,
         filename: str,
         discrete_waveform: str,
-        coords: Optional[tuple[str, ...]] = None,
+        coords: tuple[str, ...] | None = None,
     ) -> None:
         """Configure the Gaussian summarisation of an event file.
 
@@ -788,7 +788,7 @@ class SyntheticAnalyticalGWalkPE(PRNGKeyMixin):
             Path to the event HDF5 file, which is modified in place.
         discrete_waveform : str
             Name of the HDF5 group holding the posterior samples to summarise.
-        coords : Optional[tuple[str, ...]]
+        coords : tuple[str, ...] | None
             Restrict the summary to these coordinates. Defaults to :data:`None`, which uses
             all of them.
         """

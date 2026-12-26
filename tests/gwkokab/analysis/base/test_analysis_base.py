@@ -2,8 +2,6 @@
 # SPDX-License-Identifier: Apache-2.0
 
 
-from typing import Dict, Set
-
 import pytest
 
 from gwkokab.analysis.base.analysis_base import _check_cycles
@@ -23,5 +21,5 @@ from gwkokab.analysis.base.analysis_base import _check_cycles
     ],
 )
 # fmt: on
-def test_check_cycles(graph: Dict[str, Set[str]], has_cycle: bool) -> None:
+def test_check_cycles(graph: dict[str, set[str]], has_cycle: bool) -> None:
     assert _check_cycles(graph) == has_cycle, f"Failed for graph: {graph}"

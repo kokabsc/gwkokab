@@ -25,8 +25,6 @@ See Also
 gwkokab.models.mass._bpls : Broken power law variants.
 """
 
-from typing import Optional
-
 from jax import lax, numpy as jnp, random as jrd
 from jax.scipy import special
 from jax.scipy.stats import norm, truncnorm, uniform
@@ -69,7 +67,7 @@ class PowerlawPrimaryMassRatio(Distribution):
         Minimum mass.
     mmax : ArrayLike
         Maximum mass.
-    validate_args : Optional[bool], optional
+    validate_args : bool | None, optional
         Whether to validate distribution parameters and inputs. Defaults to
         :data:`None`.
     """
@@ -90,7 +88,7 @@ class PowerlawPrimaryMassRatio(Distribution):
         mmin: ArrayLike,
         mmax: ArrayLike,
         *,
-        validate_args: Optional[bool] = None,
+        validate_args: bool | None = None,
     ) -> None:
         self.alpha, self.beta, self.mmin, self.mmax = promote_shapes(
             alpha, beta, mmin, mmax
@@ -195,7 +193,7 @@ class Wysocki2019MassModel(Distribution):
         Lower mass limit.
     mmax : ArrayLike
         Upper mass limit.
-    validate_args : Optional[bool], optional
+    validate_args : bool | None, optional
         Whether to validate distribution parameters and inputs. Defaults to
         :data:`None`.
     """
@@ -214,7 +212,7 @@ class Wysocki2019MassModel(Distribution):
         mmin: ArrayLike,
         mmax: ArrayLike,
         *,
-        validate_args: Optional[bool] = None,
+        validate_args: bool | None = None,
     ) -> None:
         self.alpha_m, self.mmin, self.mmax = promote_shapes(alpha_m, mmin, mmax)
         batch_shape = lax.broadcast_shapes(
@@ -330,7 +328,7 @@ class SmoothedTwoComponentPrimaryMassRatio(Distribution):
         Minimum mass.
     scale : ArrayLike
         Scale :math:`\sigma` of the Gaussian peak.
-    validate_args : Optional[bool], optional
+    validate_args : bool | None, optional
         Whether to validate distribution parameters and inputs. Defaults to
         :data:`None`.
 
@@ -579,7 +577,7 @@ class SmoothedGaussianPrimaryMassRatio(Distribution):
         Width of the smoothing window above :math:`m_{1,\text{min}}`.
     delta_m2 : ArrayLike
         Width of the smoothing window above :math:`m_{2,\text{min}}`.
-    validate_args : Optional[bool], optional
+    validate_args : bool | None, optional
         Whether to validate distribution parameters and inputs. Defaults to
         :data:`None`.
 
@@ -812,7 +810,7 @@ class GaussianPrimaryMassRatio(Distribution):
         Minimum mass.
     mmax : ArrayLike
         Maximum mass.
-    validate_args : Optional[bool], optional
+    validate_args : bool | None, optional
         Whether to validate distribution parameters and inputs. Defaults to
         :data:`None`.
 
@@ -839,7 +837,7 @@ class GaussianPrimaryMassRatio(Distribution):
         mmin: ArrayLike,
         mmax: ArrayLike,
         *,
-        validate_args: Optional[bool] = None,
+        validate_args: bool | None = None,
     ) -> None:
         self.loc, self.scale, self.beta, self.mmin, self.mmax = promote_shapes(
             loc, scale, beta, mmin, mmax
@@ -936,7 +934,7 @@ class SmoothedPowerlawPrimaryMassRatio(Distribution):
         Minimum primary mass.
     m2min : ArrayLike
         Minimum secondary mass.
-    validate_args : Optional[bool], optional
+    validate_args : bool | None, optional
         Whether to validate distribution parameters and inputs. Defaults to
         :data:`None`.
 
@@ -1147,7 +1145,7 @@ class GenericSmoothedPowerlawMassRatio(Distribution):
         Width of the smoothing window above :math:`m_{2,\text{min}}`.
     m2min : ArrayLike
         Minimum secondary mass.
-    validate_args : Optional[bool], optional
+    validate_args : bool | None, optional
         Whether to validate distribution parameters and inputs. Defaults to
         :data:`None`.
 
@@ -1191,7 +1189,7 @@ class GenericSmoothedPowerlawMassRatio(Distribution):
         delta_m2: ArrayLike,
         m2min: ArrayLike,
         *,
-        validate_args: Optional[bool] = None,
+        validate_args: bool | None = None,
     ) -> None:
         if not isinstance(primary_mass_distribution.support, constraints.interval):
             raise ValueError(

@@ -14,8 +14,6 @@ file:`docs/source/examples/ecc_plus_spin/`
 for a complete worked run.
 """
 
-from typing import List, Optional, Tuple
-
 from jax import numpy as jnp
 from jaxtyping import Array
 from numpyro.distributions import TruncatedNormal
@@ -35,7 +33,7 @@ def EccentricityMattersModel(
     low: Array,
     high: Array,
     *,
-    validate_args: Optional[bool] = None,
+    validate_args: bool | None = None,
 ) -> ScaledMixture:
     r"""Build the eccentricity-matters population model.
 
@@ -62,7 +60,7 @@ def EccentricityMattersModel(
         Lower truncation of the eccentricity distribution.
     high : Array
         Upper truncation of the eccentricity distribution.
-    validate_args : Optional[bool], optional
+    validate_args : bool | None, optional
         Whether to validate distribution parameters and inputs. Defaults to
         :data:`None`.
 
@@ -99,18 +97,18 @@ class EccentricityMattersCore:
     """The population model factory, :func:`EccentricityMattersModel`."""
 
     @property
-    def parameters(self) -> Tuple[str, ...]:
+    def parameters(self) -> tuple[str, ...]:
         """The event coordinates this analysis reads from the data.
 
         Returns
         -------
-        Tuple[str, ...]
+        tuple[str, ...]
             The two source-frame component masses and the eccentricity, in that order.
         """
         return (P.PRIMARY_MASS_SOURCE, P.SECONDARY_MASS_SOURCE, P.ECCENTRICITY)
 
     @property
-    def model_parameters(self) -> List[str]:
+    def model_parameters(self) -> list[str]:
         """The flat list of population hyper-parameters to be inferred.
 
         Fixed, since this family has no optional physical parameters. These names are what
@@ -118,7 +116,7 @@ class EccentricityMattersCore:
 
         Returns
         -------
-        List[str]
+        list[str]
             Hyper-parameter names.
         """
         return ["log_rate", "alpha_m", "mmin", "mmax", "loc", "scale", "low", "high"]

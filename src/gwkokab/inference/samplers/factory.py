@@ -5,7 +5,7 @@
 backend and analysis type.
 """
 
-from typing import Literal, Type
+from typing import Literal
 
 from gwkokab.inference.samplers.base import SamplerLikelihood
 from gwkokab.inference.samplers.flowMC_analytical_gwalk import (
@@ -26,7 +26,7 @@ from gwkokab.utils.logging.exceptions import LoggedValueError
 def get_likelihood_fn(
     sampler_name: Literal["flowMC", "numpyro"],
     analysis_type: Literal["discrete", "analytical_gwalk"],
-) -> Type[SamplerLikelihood]:
+) -> type[SamplerLikelihood]:
     """Fetch the likelihood class for a sampler backend and analysis type.
 
     The 2x2 of ``(sampler backend, data representation)`` maps onto the four concrete classes
@@ -42,7 +42,7 @@ def get_likelihood_fn(
 
     Returns
     -------
-    Type[~gwkokab.inference.samplers.base.SamplerLikelihood]
+    type[~gwkokab.inference.samplers.base.SamplerLikelihood]
         The matching likelihood class; instantiating it gives the callable the sampler
         runs.
 

@@ -13,7 +13,7 @@ samplable. See the *lazy prior* case in
 
 import warnings
 from collections.abc import Sequence
-from typing import Dict, List, Literal, Optional, Tuple, Union
+from typing import Literal
 
 import jax
 from jax import lax, numpy as jnp, random as jrd
@@ -32,21 +32,21 @@ class _LazyConstraint(constraints.Constraint):
 
     def __init__(
         self,
-        *marginal_distributions: Union[Distribution, jax.tree_util.Partial],
-        dependencies: Dict[int, Dict[str, int]],
-        event_slices: Sequence[int | Tuple[int, int]],
+        *marginal_distributions: Distribution | jax.tree_util.Partial,
+        dependencies: dict[int, dict[str, int]],
+        event_slices: Sequence[int | tuple[int, int]],
     ) -> None:
         """Construct the support of a :class:`LazyJointDistribution`.
 
         Parameters
         ----------
-        *marginal_distributions : Union[Distribution, jax.tree_util.Partial]
+        *marginal_distributions : Distribution | jax.tree_util.Partial
             The marginals, in event order. Lazy marginals are
             :class:`jax.tree_util.Partial` objects.
-        dependencies : Dict[int, Dict[str, int]]
+        dependencies : dict[int, dict[str, int]]
             For each lazy marginal index, a map from its remaining keyword argument names
             to the event-axis indices supplying them.
-        event_slices : Sequence[int | Tuple[int, int]]
+        event_slices : Sequence[int | tuple[int, int]]
             Position of each marginal on the event axis: an ``int`` for a scalar marginal,
             a ``(start, stop)`` pair for a vector-valued one.
         """
@@ -171,13 +171,13 @@ class LazyJointDistribution(Distribution):
 
     def __init__(
         self,
-        *marginal_distributions: Union[Distribution, jax.tree_util.Partial],
-        dependencies: Dict[int, Dict[str, int]],
-        partial_order: List[int],
-        dependencies_event_shape: Optional[List[Tuple[int, ...]]] = None,
-        flatten_method: Optional[Literal["deep", "shallow"]] = None,
-        support: Optional[constraints.Constraint] = None,
-        validate_args: Optional[bool] = None,
+        *marginal_distributions: Distribution | jax.tree_util.Partial,
+        dependencies: dict[int, dict[str, int]],
+        partial_order: list[int],
+        dependencies_event_shape: list[tuple[int, ...]] | None = None,
+        flatten_method: Literal["deep", "shallow"] | None = None,
+        support: constraints.Constraint | None = None,
+        validate_args: bool | None = None,
     ) -> None:
         """Construct a joint distribution from one or more marginal distributions.
 
@@ -187,33 +187,34 @@ class LazyJointDistribution(Distribution):
 
         Parameters
         ----------
-        marginal_distributions : Union[Distribution, jax.tree_util.Partial]
+        marginal_distributions : Distribution | jax.tree_util.Partial
             One or more marginal distributions. Each marginal distribution can be an instance of
             `numpyro.distributions.Distribution` or a `jax.tree_util.Partial` that returns a
             `numpyro.distributions.Distribution` when called with its arguments.
-        dependencies : Dict[int, Dict[str, int]]
+        dependencies : dict[int, dict[str, int]]
             A dictionary mapping the index of each marginal distribution that is a
             `jax.tree_util.Partial` to another dictionary that maps the names of its dependency
             parameters to the indices of the marginal distributions they depend on.
             This is used to specify which variables each lazy variable depends on.
-        partial_order : Optional[Tuple[str, int, int]], optional
+        partial_order : tuple[str, int, int] | None, optional
             A tuple defining a partial order for the lazy variables.
             Each entry in the tuple should be of the form (var_name, event_index, marginal_index),
             such that elements coming earlier in the tuple are not dependent on elements coming later.
             This is used to ensure that when sampling from the joint distribution, the lazy variables
             are sampled in an order that respects their dependencies.
-        dependencies_event_shape : Optional[List[Tuple[int, ...]]], optional
+        dependencies_event_shape : list[tuple[int, ...]] | None, optional
             A list of event shapes for the dependencies of each marginal distribution.
             This is used to validate the shapes of the dependency variables when constructing
-        flatten_method : Optional[Literal[&quot;deep&quot;, &quot;shallow&quot;]], optional
+            the joint distribution.
+        flatten_method : Literal["deep", "shallow"] | None, optional
             Currently not used.
             If "shallow", one level of nested :class:`LazyJointDistribution` objects will be flattened.
             If "deep", all levels of nested :class:`LazyJointDistribution` objects will be recursively flattened.
             If None (default), the nesting is preserved as-is.
-        support : Optional[constraints.Constraint], optional
+        support : constraints.Constraint | None, optional
             The constraint object representing the support of the joint distribution.
             If not provided, it is computed from the support of the marginals.
-        validate_args : Optional[bool], optional
+        validate_args : bool | None, optional
             Whether to validate distribution parameters and inputs. Default is None.
 
         Raises
@@ -249,10 +250,10 @@ class LazyJointDistribution(Distribution):
         #     marginal_distributions, flatten_method
         # )
         marginal_flatten = marginal_distributions
-        self.marginal_distributions: Sequence[
-            Union[Distribution, jax.tree_util.Partial]
-        ] = tuple(marginal_flatten)
-        self.shaped_values: Sequence[Union[int, Tuple[int, int]]] = tuple()
+        self.marginal_distributions: Sequence[Distribution | jax.tree_util.Partial] = (
+            tuple(marginal_flatten)
+        )
+        self.shaped_values: Sequence[int | tuple[int, int]] = tuple()
         dependencies = dependencies or {}  # for type checker
         k = 0
         for i, d in enumerate(marginal_flatten):
@@ -315,7 +316,7 @@ class LazyJointDistribution(Distribution):
         Array
             The summed log density, of shape ``batch_shape``.
         """
-        marginal_dists: List[Distribution] = list(self.marginal_distributions)  # type: ignore
+        marginal_dists: list[Distribution] = list(self.marginal_distributions)  # type: ignore
         for i, dep in self.dependencies.items():
             kwargs = {
                 k: jax.lax.dynamic_index_in_dim(value, v, axis=-1, keepdims=False)
