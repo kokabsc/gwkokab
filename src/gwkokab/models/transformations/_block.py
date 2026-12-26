@@ -3,7 +3,7 @@
 
 """Composition of transforms acting on disjoint slices of an event."""
 
-from typing import Sequence, Tuple, Union
+from collections.abc import Sequence
 
 import jax
 from jax import numpy as jnp
@@ -62,7 +62,7 @@ class BlockTransform(Transform):
     *transforms : Transform
         A sequence of sub-transforms :math:`T_1, \dots, T_K`. Each transform is
         applied independently to its corresponding slice of the input.
-    event_slices : Sequence[Union[int, Tuple[int, int]]]
+    event_slices : Sequence[int | tuple[int, int]]
         A sequence specifying the slices :math:`S_i` of the event dimension.
         Each entry is either:
         - an integer ``j`` (interpreted as selecting ``x[..., j]``), or
@@ -98,7 +98,7 @@ class BlockTransform(Transform):
     def __init__(
         self,
         *transforms: Transform,
-        event_slices: Sequence[Union[int, Tuple[int, int]]],
+        event_slices: Sequence[int | tuple[int, int]],
     ):
         self.event_slices = tuple(event_slices)
         self.transforms = transforms
@@ -132,14 +132,14 @@ class BlockTransform(Transform):
         return all_constraint([t.codomain for t in self.transforms], self.event_slices)
 
     @staticmethod
-    def _block(x: Array, event_slice: Union[int, Tuple[int, int]]) -> Array:
+    def _block(x: Array, event_slice: int | tuple[int, int]) -> Array:
         """Take the block of the event dimension that ``event_slice`` selects.
 
         Parameters
         ----------
         x : Array
             Array whose last axis is the event axis.
-        event_slice : Union[int, Tuple[int, int]]
+        event_slice : int | tuple[int, int]
             A bare index, which drops the event axis, or a half-open ``(start, end)`` pair,
             which keeps it.
 

@@ -20,7 +20,7 @@ it.
 """
 
 from argparse import ArgumentParser
-from typing import Callable, List, Optional
+from collections.abc import Callable
 
 from jax import numpy as jnp
 from jaxtyping import Array
@@ -35,7 +35,7 @@ from gwkokab.physics.parameters import Parameters as P
 
 def where_fns_list(
     use_beta_spin_magnitude: bool,
-) -> Optional[List[Callable[..., Array]]]:
+) -> list[Callable[..., Array]] | None:
     r"""Build the extra validity predicates this configuration needs.
 
     These are applied on top of the prior support: a point failing any of them is
@@ -49,7 +49,7 @@ def where_fns_list(
 
     Returns
     -------
-    Optional[List[Callable[..., Array]]]
+    list[Callable[..., Array]] | None
         The predicates, or :data:`None` when none are needed.
     """
     where_fns = []

@@ -4,7 +4,6 @@
 """Unit tests for :mod:`gwkokab.models.utils._scaledmixture`."""
 
 from collections.abc import Sequence
-from typing import Tuple
 
 import jax
 import numpy as np
@@ -368,7 +367,7 @@ def test_scales_that_are_not_an_array_are_rejected():
 rng_key = jax.random.key(42)
 
 
-def get_normal(batch_shape: Tuple[int, ...]) -> Normal:
+def get_normal(batch_shape: tuple[int, ...]) -> Normal:
     """Get parameterized Normal with given batch shape."""
     loc = jnp.zeros(batch_shape)
     scale = jnp.ones(batch_shape)
@@ -376,14 +375,14 @@ def get_normal(batch_shape: Tuple[int, ...]) -> Normal:
     return normal
 
 
-def get_half_normal(batch_shape: Tuple[int, ...]) -> HalfNormal:
+def get_half_normal(batch_shape: tuple[int, ...]) -> HalfNormal:
     """Get parameterized HalfNormal with given batch shape."""
     scale = jnp.ones(batch_shape)
     half_normal = HalfNormal(scale=scale)
     return half_normal
 
 
-def get_mvn(batch_shape: Tuple[int, ...]) -> MultivariateNormal:
+def get_mvn(batch_shape: tuple[int, ...]) -> MultivariateNormal:
     """Get parameterized MultivariateNormal with given batch shape."""
     dimensions = 2
     loc = jnp.zeros((*batch_shape, dimensions))

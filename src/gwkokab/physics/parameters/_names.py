@@ -9,7 +9,7 @@ everywhere as ``from gwkokab.physics.parameters import Parameters as P``.
 """
 
 import enum
-from typing import Dict, Iterable, Tuple
+from collections.abc import Iterable
 
 
 class Parameters(str, enum.Enum):
@@ -105,13 +105,13 @@ class Parameters(str, enum.Enum):
 #: The parameters :mod:`gwio` spells differently. There ``chirp_mass`` is the
 #: detector-frame chirp mass, as in the GWTC releases, while here it is the source-frame
 #: one; every other shared name agrees.
-_GWIO_SPELLINGS: Dict[str, str] = {
+_GWIO_SPELLINGS: dict[str, str] = {
     Parameters.CHIRP_MASS.value: "chirp_mass_source",
     Parameters.CHIRP_MASS_DETECTOR.value: "chirp_mass",
 }
 
 
-def gwio_names(parameters: Iterable[str]) -> Tuple[str, ...]:
+def gwio_names(parameters: Iterable[str]) -> tuple[str, ...]:
     """Spell parameter names the way :mod:`gwio` does.
 
     The loaders of :mod:`gwio` derive parameters and carry densities onto them by name,
@@ -127,7 +127,7 @@ def gwio_names(parameters: Iterable[str]) -> Tuple[str, ...]:
 
     Returns
     -------
-    Tuple[str, ...]
+    tuple[str, ...]
         The same parameters, in the same order, as :mod:`gwio` names them.
     """
     names = (p.value if isinstance(p, Parameters) else str(p) for p in parameters)

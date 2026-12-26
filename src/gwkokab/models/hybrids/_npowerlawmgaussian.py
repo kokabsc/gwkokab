@@ -14,7 +14,8 @@ Hyper-parameters are named ``<role>_<tag>_<index>``, and the per-component log r
 ``log_rate_{N_pl-1}`` are the power-law components and the rest are the Gaussian ones.
 """
 
-from typing import Callable, Dict, List, Literal, Optional, Tuple
+from collections.abc import Callable
+from typing import Literal
 
 from jax import numpy as jnp, tree as jtr
 from jaxtyping import Array
@@ -47,7 +48,7 @@ from ._ncombination import (
 def _build_non_mass_distributions(
     N: int,
     component_type: Literal["pl", "g"],
-    mass_distributions: List[Distribution],
+    mass_distributions: list[Distribution],
     use_beta_spin_magnitude: bool,
     use_spin_magnitude_mixture: bool,
     use_truncated_normal_spin_x: bool,
@@ -71,9 +72,9 @@ def _build_non_mass_distributions(
     use_phi_2: bool,
     use_phi_12: bool,
     use_phi_orb: bool,
-    params: Dict[str, Array],
-    validate_args: Optional[bool] = None,
-) -> List[Distribution]:
+    params: dict[str, Array],
+    validate_args: bool | None = None,
+) -> list[Distribution]:
     """Build the per-component marginals for every non-mass parameter that is enabled.
 
     Walks a fixed table of ``(flag, parameter name, factory)`` triples and, for each
@@ -88,7 +89,7 @@ def _build_non_mass_distributions(
         Number of components.
     component_type : Literal["pl", "g"]
         Component tag identifying this family of components.
-    mass_distributions : List[Distribution]
+    mass_distributions : list[Distribution]
         Per-component lists of mass marginals, which the non-mass marginals are
         appended to.
     use_beta_spin_magnitude : bool
@@ -137,15 +138,15 @@ def _build_non_mass_distributions(
         Model the relative spin azimuth with a uniform distribution.
     use_phi_orb : bool
         Model the orbital phase with a uniform distribution.
-    params : Dict[str, Array]
+    params : dict[str, Array]
         Flat dictionary of hyper-parameter values.
-    validate_args : Optional[bool], optional
+    validate_args : bool | None, optional
         Whether to validate distribution parameters and inputs. Defaults to
         :data:`None`.
 
     Returns
     -------
-    List[Distribution]
+    list[Distribution]
         One list of marginals per component, mass marginals first.
 
     Raises
@@ -155,7 +156,7 @@ def _build_non_mass_distributions(
     """
     build_distributions = mass_distributions
     # fmt: off
-    _info_collection: List[Tuple[bool, str, Callable[..., List[Distribution]]]] = [
+    _info_collection: list[tuple[bool, str, Callable[..., list[Distribution]]]] = [
         (use_beta_spin_magnitude, P.PRIMARY_SPIN_MAGNITUDE, create_beta_distributions),
         (use_beta_spin_magnitude, P.SECONDARY_SPIN_MAGNITUDE, create_beta_distributions),
         # combined spin magnitude distribution
@@ -230,9 +231,9 @@ def _build_pl_component_distributions(
     use_phi_2: bool,
     use_phi_12: bool,
     use_phi_orb: bool,
-    params: Dict[str, Array],
-    validate_args: Optional[bool] = None,
-) -> List[JointDistribution]:
+    params: dict[str, Array],
+    validate_args: bool | None = None,
+) -> list[JointDistribution]:
     """Build distributions for power-law components.
 
     Parameters
@@ -267,14 +268,14 @@ def _build_pl_component_distributions(
         whether to include phi_12
     use_phi_orb : bool
         whether to include phi_orb
-    params : Dict[str, Array]
+    params : dict[str, Array]
         dictionary of parameters
-    validate_args : Optional[bool], optional
+    validate_args : bool | None, optional
         whether to validate arguments, by default None
 
     Returns
     -------
-    List[JointDistribution]
+    list[JointDistribution]
         list of JointDistribution
     """
     powerlaws = create_powerlaw_primary_mass_ratios(
@@ -353,9 +354,9 @@ def _build_g_component_distributions(
     use_phi_2: bool,
     use_phi_12: bool,
     use_phi_orb: bool,
-    params: Dict[str, Array],
-    validate_args: Optional[bool] = None,
-) -> List[JointDistribution]:
+    params: dict[str, Array],
+    validate_args: bool | None = None,
+) -> list[JointDistribution]:
     """Build distributions for Gaussian components.
 
     Parameters
@@ -390,14 +391,14 @@ def _build_g_component_distributions(
         whether to include phi_12
     use_phi_orb : bool
         whether to include phi_orb
-    params : Dict[str, Array]
+    params : dict[str, Array]
         dictionary of parameters
-    validate_args : Optional[bool], optional
+    validate_args : bool | None, optional
         whether to validate arguments, by default None
 
     Returns
     -------
-    List[JointDistribution]
+    list[JointDistribution]
         list of JointDistribution
     """
     m1_dists = create_truncated_normal_distributions(
@@ -600,7 +601,7 @@ def NPowerlawMGaussian(
         whether to include phi_12, defaults to False
     use_phi_orb : bool
         whether to include phi_orb, defaults to False
-    validate_args : Optional[bool], optional
+    validate_args : bool | None, optional
         whether to validate arguments, defaults to None
 
     Returns

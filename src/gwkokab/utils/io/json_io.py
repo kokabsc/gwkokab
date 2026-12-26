@@ -4,10 +4,9 @@
 """Reading and writing the JSON configuration files."""
 
 import json
-from typing import Dict
 
 
-def read_json(json_file: str) -> Dict:
+def read_json(json_file: str) -> dict:
     """Read json file and return.
 
     Parameters
@@ -33,7 +32,7 @@ def read_json(json_file: str) -> Dict:
     return content
 
 
-def write_json(json_file: str, content: Dict) -> None:
+def write_json(json_file: str, content: dict) -> None:
     """Write a dictionary to a json file.
 
     Parameters

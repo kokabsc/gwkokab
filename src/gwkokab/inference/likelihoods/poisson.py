@@ -39,7 +39,7 @@ like any other JAX value, and rebuilt with one field swapped via
 
 import abc
 from collections.abc import Callable
-from typing import Any, Dict, Optional, Tuple
+from typing import Any
 
 import equinox as eqx
 import jax
@@ -107,19 +107,19 @@ class PoissonLikelihood(eqx.Module):
     poisson_mean_estimator : Callable
         Estimator of :math:`\mu(\Lambda)`, returning ``(mean, variance)``. See
         :mod:`gwkokab.inference.poisson_mean`.
-    variance_cut_threshold : Optional[float]
+    variance_cut_threshold : float | None
         Threshold above which the Monte Carlo variance of the estimate is penalised by
         :func:`~gwkokab.inference.likelihoods.poisson.variance_tapering_fn`.
         :data:`None` disables the penalty.
     """
 
-    poisson_mean_estimator: Callable[..., Tuple[Array, Array]]
-    variance_cut_threshold: Optional[float] = None
+    poisson_mean_estimator: Callable[..., tuple[Array, Array]]
+    variance_cut_threshold: float | None = None
 
     @abc.abstractmethod
     def events_log_likelihood(
         self, model_instance: Distribution, **event_data: Any
-    ) -> Tuple[Array, Array, int]:
+    ) -> tuple[Array, Array, int]:
         r"""Sum of the per-event log integrals for one data representation.
 
         Parameters
@@ -131,7 +131,7 @@ class PoissonLikelihood(eqx.Module):
 
         Returns
         -------
-        Tuple[Array, Array, int]
+        tuple[Array, Array, int]
             The scalar :math:`\sum_n \log \int \ell_n\,\rho\,\mathrm{d}\lambda`, the
             Monte Carlo variance of that estimate, and the number of events.
         """
@@ -140,7 +140,7 @@ class PoissonLikelihood(eqx.Module):
     def __call__(
         self,
         model_instance: Distribution,
-        pmean_kwargs: Dict[str, Any],
+        pmean_kwargs: dict[str, Any],
         **event_data: Any,
     ) -> Array:
         """Evaluate the log-likelihood of a population model.
@@ -149,7 +149,7 @@ class PoissonLikelihood(eqx.Module):
         ----------
         model_instance : Distribution
             The population model at the current hyper-parameters.
-        pmean_kwargs : Dict[str, Any]
+        pmean_kwargs : dict[str, Any]
             Extra arguments for the Poisson mean estimator; must include ``T_obs``.
         **event_data : Any
             The event data, forwarded to :meth:`events_log_likelihood`.
@@ -212,7 +212,7 @@ class DiscretePoissonLikelihood(PoissonLikelihood):
     poisson_mean_estimator : Callable
         Estimator of :math:`\mu(\Lambda)`, returning ``(mean, variance)``. See
         :mod:`gwkokab.inference.poisson_mean`.
-    variance_cut_threshold : Optional[float]
+    variance_cut_threshold : float | None
         Threshold above which the Monte Carlo variance of the estimate is penalised by
         :func:`~gwkokab.inference.likelihoods.poisson.variance_tapering_fn`.
         :data:`None` disables the penalty.
@@ -221,30 +221,30 @@ class DiscretePoissonLikelihood(PoissonLikelihood):
     def events_log_likelihood(  # type: ignore[override]
         self,
         model_instance: Distribution,
-        data_group: Tuple[Array, ...],
-        log_ref_priors_group: Tuple[Array, ...],
-        masks_group: Tuple[Array, ...],
-        N_pes: Tuple[Array, ...],
-    ) -> Tuple[Array, Array, int]:
+        data_group: tuple[Array, ...],
+        log_ref_priors_group: tuple[Array, ...],
+        masks_group: tuple[Array, ...],
+        N_pes: tuple[Array, ...],
+    ) -> tuple[Array, Array, int]:
         r"""Sum the per-event log integrals over every bucket.
 
         Parameters
         ----------
         model_instance : Distribution
             The population model at the current hyper-parameters.
-        data_group : Tuple[Array, ...]
+        data_group : tuple[Array, ...]
             One padded array of posterior samples per bucket of events.
-        log_ref_priors_group : Tuple[Array, ...]
+        log_ref_priors_group : tuple[Array, ...]
             Log PE prior :math:`\log\pi_{n,i}` of each sample, bucketed to match.
-        masks_group : Tuple[Array, ...]
+        masks_group : tuple[Array, ...]
             Boolean masks marking the real samples in each bucket, as opposed to
             padding.
-        N_pes : Tuple[Array, ...]
+        N_pes : tuple[Array, ...]
             Number of real posterior samples :math:`M_n` per event, bucketed to match.
 
         Returns
         -------
-        Tuple[Array, Array, int]
+        tuple[Array, Array, int]
             The summed log integrals, the variance of the per-event Monte Carlo
             estimates, and the number of events.
         """
@@ -303,7 +303,7 @@ class AnalyticalGWalkPoissonLikelihood(PoissonLikelihood):
     poisson_mean_estimator : Callable
         Estimator of :math:`\mu(\Lambda)`, returning ``(mean, variance)``. See
         :mod:`gwkokab.inference.poisson_mean`.
-    variance_cut_threshold : Optional[float]
+    variance_cut_threshold : float | None
         Threshold above which the Monte Carlo variance of the estimate is penalised by
         :func:`~gwkokab.inference.likelihoods.poisson.variance_tapering_fn`.
         :data:`None` disables the penalty.
@@ -314,7 +314,7 @@ class AnalyticalGWalkPoissonLikelihood(PoissonLikelihood):
         model_instance: Distribution,
         samples_stack: Array,
         ln_offsets: Array,
-    ) -> Tuple[Array, Array, int]:
+    ) -> tuple[Array, Array, int]:
         """Sum the per-event log integrals over the resampled points.
 
         Parameters
@@ -329,7 +329,7 @@ class AnalyticalGWalkPoissonLikelihood(PoissonLikelihood):
 
         Returns
         -------
-        Tuple[Array, Array, int]
+        tuple[Array, Array, int]
             The summed log integrals, a zero variance, and the number of events.
         """
         mask = model_instance.support.check(samples_stack)

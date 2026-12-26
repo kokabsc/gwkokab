@@ -22,7 +22,8 @@ See Also
 gwkokab.analysis.samplers.numpyro_base : The alternative sampler backend.
 """
 
-from typing import Any, Callable, Dict, List, Literal, Optional
+from collections.abc import Callable
+from typing import Any, Literal
 
 import equinox as eqx
 import h5py
@@ -377,7 +378,7 @@ class Sampler:
     rng_key: PRNGKeyArray
     resources: dict[str, Resource]
     strategies: dict[str, Strategy]
-    strategy_order: Optional[list[str]]
+    strategy_order: list[str] | None
 
     # Logging hyperparameters
     verbose: bool = False
@@ -389,10 +390,10 @@ class Sampler:
         n_dim: int,
         n_chains: int,
         rng_key: PRNGKeyArray,
-        resources: None | dict[str, Resource] = None,
-        strategies: None | dict[str, Strategy] = None,
-        strategy_order: None | list[str] = None,
-        resource_strategy_bundles: None | ResourceStrategyBundle = None,
+        resources: dict[str, Resource] | None = None,
+        strategies: dict[str, Strategy] | None = None,
+        strategy_order: list[str] | None = None,
+        resource_strategy_bundles: ResourceStrategyBundle | None = None,
         **kwargs,
     ):
         # Copying input into the model
@@ -435,7 +436,7 @@ class Sampler:
         data: dict,
         n_local_steps_per_loop: int,
         n_global_steps_per_loop: int,
-        labels: List[str],
+        labels: list[str],
     ):
         """Sample from the posterior using the local sampler.
 
@@ -651,10 +652,10 @@ class FlowMCBase(AnalysisBase):
     def driver(
         self,
         *,
-        logpdf: Callable[[Array, Dict[str, Any]], Array],
+        logpdf: Callable[[Array, dict[str, Any]], Array],
         priors: JointDistribution,
-        data: Dict[str, Any],
-        labels: List[str],
+        data: dict[str, Any],
+        labels: list[str],
     ) -> None:
         """Run flowMC over the given log posterior and data.
 
@@ -666,13 +667,13 @@ class FlowMCBase(AnalysisBase):
 
         Parameters
         ----------
-        logpdf : Callable[[Array, Dict[str, Any]], Array]
+        logpdf : Callable[[Array, dict[str, Any]], Array]
             The log posterior built by :mod:`gwkokab.inference`.
         priors : JointDistribution
             Joint prior over the sampled variables, used to draw the initial chain positions.
-        data : Dict[str, Any]
+        data : dict[str, Any]
             The event data, passed through to ``logpdf`` on every evaluation.
-        labels : List[str]
+        labels : list[str]
             Names of the sampled dimensions, in ``variables_index`` order.
         """
         sampler_cfg: FlowMCGlobalConfig = self.sampler_cfg

@@ -3,10 +3,8 @@
 
 """Hyper-parameter name expansion."""
 
-from typing import List
 
-
-def expand_arguments(arg: str, n: int) -> List[str]:
+def expand_arguments(arg: str, n: int) -> list[str]:
     """Extend the argument with a number of strings.
 
     .. code:: python
@@ -23,7 +21,7 @@ def expand_arguments(arg: str, n: int) -> List[str]:
 
     Returns
     -------
-    List[str]
+    list[str]
         list of extended arguments
     """
     return [f"{arg}_{i}" for i in range(n)]

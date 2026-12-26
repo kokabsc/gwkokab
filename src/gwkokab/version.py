@@ -16,7 +16,7 @@ __all__ = ["__version__"]
 import datetime
 import os
 import subprocess
-from typing import Final, Optional
+from typing import Final
 
 
 MAJOR_VERSION: Final[int] = 0
@@ -24,14 +24,14 @@ MINOR_VERSION: Final[int] = 3
 PATCH_VERSION: Final[int] = 1
 
 
-def get_git_commit_hash() -> Optional[str]:
+def get_git_commit_hash() -> str | None:
     """Attempts to get the commit hash from the git repository.
 
     Uses :code:`git rev- parse HEAD` to retrieve the current commit hash if possible.
 
     Returns
     -------
-    Optional[str]
+    str | None
         The git commit hash or None if unavailable.
     """
     try:

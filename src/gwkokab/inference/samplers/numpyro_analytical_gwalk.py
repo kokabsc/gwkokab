@@ -10,7 +10,7 @@ cloud of posterior samples.
 """
 
 from collections.abc import Callable
-from typing import Any, Dict, Optional, Tuple
+from typing import Any
 
 from jaxtyping import Array
 from numpyro.distributions import Distribution
@@ -38,17 +38,17 @@ class NumpyroAnalyticalGWalkPoissonLikelihood(NumpyroPoissonLikelihood):
         Builds the population model from the sampled variables and the constants.
     priors : JointDistribution
         Joint prior over the sampled variables, ordered as ``variables_index`` says.
-    variables : Dict[str, Distribution]
+    variables : dict[str, Distribution]
         The sampled variables and their priors.
-    constant_params : Dict[str, Any]
+    constant_params : dict[str, Any]
         Hyper-parameters frozen by the prior configuration rather than sampled.
-    variables_index : Dict[str, int]
+    variables_index : dict[str, int]
         Maps each variable name to its position in the flat parameter vector. This is
         the ordering recorded as ``variables_index`` in the output HDF5.
     poisson_mean_estimator : Callable
         Estimator of :math:`\mu(\Lambda)`, returning ``(mean, variance)``. See
         :mod:`gwkokab.inference.poisson_mean`.
-    variance_cut_threshold : Optional[float]
+    variance_cut_threshold : float | None
         Threshold above which the Monte Carlo variance of the estimate is penalised by
         :func:`~gwkokab.inference.likelihoods.poisson.variance_tapering_fn`.
         :data:`None` disables the penalty.
@@ -58,11 +58,11 @@ class NumpyroAnalyticalGWalkPoissonLikelihood(NumpyroPoissonLikelihood):
         self,
         dist_fn: Callable[..., Distribution],
         priors: JointDistribution,
-        variables: Dict[str, Distribution],
-        constant_params: Dict[str, Any],
-        variables_index: Dict[str, int],
-        poisson_mean_estimator: Callable[..., Tuple[Array, Array]],
-        variance_cut_threshold: Optional[float] = None,
+        variables: dict[str, Distribution],
+        constant_params: dict[str, Any],
+        variables_index: dict[str, int],
+        poisson_mean_estimator: Callable[..., tuple[Array, Array]],
+        variance_cut_threshold: float | None = None,
     ) -> None:
         super().__init__(
             likelihood=AnalyticalGWalkPoissonLikelihood(

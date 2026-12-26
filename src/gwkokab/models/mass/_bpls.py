@@ -12,8 +12,6 @@ build it into two-dimensional :math:`(m_1, q)` models with Planck-tapered edges,
 normalised numerically at construction as in :mod:`gwkokab.models.mass._models`.
 """
 
-from typing import Optional
-
 import jax
 from jax import numpy as jnp
 from jax._src.lax import lax
@@ -105,7 +103,7 @@ class BrokenPowerlaw(Distribution):
         Maximum mass.
     mmin : ArrayLike
         Minimum mass.
-    validate_args : Optional[bool], optional
+    validate_args : bool | None, optional
         Whether to validate distribution parameters and inputs. Defaults to
         :data:`None`.
 
@@ -130,7 +128,7 @@ class BrokenPowerlaw(Distribution):
         mbreak: ArrayLike,
         mmax: ArrayLike,
         mmin: ArrayLike,
-        validate_args: Optional[bool] = None,
+        validate_args: bool | None = None,
     ) -> None:
         (self.alpha1, self.alpha2, self.mbreak, self.mmax, self.mmin) = promote_shapes(
             alpha1, alpha2, mbreak, mmax, mmin
@@ -262,7 +260,7 @@ class BrokenPowerlawTwoPeak(Distribution):
         Maximum mass.
     mbreak : ArrayLike
         Break mass :math:`m_{\mathrm{break}}`.
-    validate_args : Optional[bool], optional
+    validate_args : bool | None, optional
         Whether to validate distribution parameters and inputs. Defaults to
         :data:`None`.
 
@@ -328,7 +326,7 @@ class BrokenPowerlawTwoPeak(Distribution):
         m2min: ArrayLike,
         mmax: ArrayLike,
         mbreak: ArrayLike,
-        validate_args: Optional[bool] = None,
+        validate_args: bool | None = None,
     ) -> None:
         (
             self.alpha1,
@@ -553,7 +551,7 @@ class SmoothedBrokenPowerlawMassRatioPowerlaw(Distribution):
         Width of the smoothing window above :math:`m_{1,\text{min}}`.
     delta_m2 : ArrayLike
         Width of the smoothing window above :math:`m_{2,\text{min}}`.
-    validate_args : Optional[bool], optional
+    validate_args : bool | None, optional
         Whether to validate distribution parameters and inputs. Defaults to
         :data:`None`.
 
@@ -600,7 +598,7 @@ class SmoothedBrokenPowerlawMassRatioPowerlaw(Distribution):
         m2min: ArrayLike,
         delta_m1: ArrayLike,
         delta_m2: ArrayLike,
-        validate_args: Optional[bool] = None,
+        validate_args: bool | None = None,
     ) -> None:
         (
             self.alpha1,

@@ -3,7 +3,7 @@
 
 
 import math
-from typing import Callable, Dict, Iterable
+from collections.abc import Callable, Iterable
 
 import pytest
 
@@ -14,7 +14,7 @@ _TWO_PI = 2.0 * math.pi
 # keyed by role is enough to build a complete, physically sensible parameter set for any
 # combination of ``use_*`` switches. Keeping the table keyed by role (rather than by full
 # name) means it stays valid as the number of components changes.
-_ROLE_VALUES: Dict[str, float] = {
+_ROLE_VALUES: dict[str, float] = {
     # rates and mixing weights
     "log_rate": -1.0,
     "lambda": 0.25,
@@ -154,7 +154,7 @@ def _role_of(name: str) -> str:
 
 
 @pytest.fixture(scope="session")
-def hyper_parameters() -> Callable[[Iterable[str]], Dict[str, float]]:
+def hyper_parameters() -> Callable[[Iterable[str]], dict[str, float]]:
     """Build a value for every hyper-parameter name a model family asks for.
 
     The analysis-layer ``*Core`` classes expose exactly the names their model factory
@@ -162,7 +162,7 @@ def hyper_parameters() -> Callable[[Iterable[str]], Dict[str, float]]:
     model and checks that the two lists have not drifted apart.
     """
 
-    def _build(names: Iterable[str]) -> Dict[str, float]:
+    def _build(names: Iterable[str]) -> dict[str, float]:
         params = {}
         for name in names:
             role = _role_of(name)

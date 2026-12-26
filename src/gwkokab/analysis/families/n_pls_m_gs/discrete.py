@@ -12,7 +12,7 @@ flowMC, one NumPyro -- and :func:`main` picks between them after reading that fi
 """
 
 from argparse import ArgumentDefaultsHelpFormatter, ArgumentParser
-from typing import Callable
+from collections.abc import Callable
 
 from numpyro.distributions.distribution import enable_validation
 

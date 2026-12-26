@@ -14,8 +14,6 @@ the default cosmology, and a rate evolution :math:`\psi(z)`. Subclasses supply o
 numerically on a fixed redshift grid.
 """
 
-from typing import Optional
-
 import quadax
 from jax import Array, lax, numpy as jnp, random as jrd
 from jax.scipy.integrate import trapezoid
@@ -38,7 +36,7 @@ class _RedshiftModel(Distribution):
         Maximum redshift, the upper limit of the support.
     batch_shape : tuple, optional
         Batch shape, broadcast against the shape of ``z_max``. Defaults to ``()``.
-    validate_args : Optional[bool], optional
+    validate_args : bool | None, optional
         Whether to validate distribution parameters and inputs. Defaults to
         :data:`None`.
     """
@@ -48,7 +46,7 @@ class _RedshiftModel(Distribution):
         z_max: Array,
         batch_shape=(),
         *,
-        validate_args: Optional[bool] = None,
+        validate_args: bool | None = None,
     ):
         self.z_max = z_max
         batch_shape = lax.broadcast_shapes(jnp.shape(z_max), batch_shape)
@@ -193,7 +191,7 @@ class PowerlawRedshiftModel(_RedshiftModel):
         The maximum redshift, the upper limit of the support.
     kappa : Array
         The power-law exponent :math:`\kappa`.
-    validate_args : Optional[bool], optional
+    validate_args : bool | None, optional
         Whether to validate distribution parameters and inputs. Defaults to
         :data:`None`.
     """
@@ -202,7 +200,7 @@ class PowerlawRedshiftModel(_RedshiftModel):
     pytree_data_fields = ("_support", "kappa", "z_max")
 
     def __init__(
-        self, z_max: Array, kappa: Array, *, validate_args: Optional[bool] = None
+        self, z_max: Array, kappa: Array, *, validate_args: bool | None = None
     ):
         z_max, self.kappa = promote_shapes(z_max, kappa)
         batch_shape = lax.broadcast_shapes(jnp.shape(z_max), jnp.shape(kappa))
@@ -260,7 +258,7 @@ class MadauDickinsonRedshiftModel(_RedshiftModel):
         The high-redshift slope :math:`\gamma`.
     z_peak : Array
         The redshift :math:`z_{\text{peak}}` at which the merger rate peaks.
-    validate_args : Optional[bool], optional
+    validate_args : bool | None, optional
         Whether to validate distribution parameters and inputs. Defaults to
         :data:`None`.
     """
@@ -280,7 +278,7 @@ class MadauDickinsonRedshiftModel(_RedshiftModel):
         gamma: Array,
         z_peak: Array,
         *,
-        validate_args: Optional[bool] = None,
+        validate_args: bool | None = None,
     ):
         z_max, self.kappa, self.gamma, self.z_peak = promote_shapes(
             z_max, kappa, gamma, z_peak

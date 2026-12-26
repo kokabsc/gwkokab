@@ -12,7 +12,7 @@ the fixtures here cover exactly those three.
 
 import sys
 import warnings
-from typing import Callable, Mapping, Optional, Sequence
+from collections.abc import Callable, Mapping, Sequence
 
 import h5py
 import matplotlib
@@ -90,7 +90,7 @@ def samples_file(tmp_path) -> Callable[..., str]:
 
     def _make(
         samples: np.ndarray,
-        variables_index: Optional[Mapping[str, int]] = None,
+        variables_index: Mapping[str, int] | None = None,
     ) -> str:
         path = str(tmp_path / f"posterior_{counter['n']}.hdf5")
         counter["n"] += 1

@@ -14,8 +14,9 @@ integrates the rest away on a grid.
 import functools as ft
 import inspect
 from collections import defaultdict
+from collections.abc import Callable
 from pathlib import Path
-from typing import Callable, NamedTuple
+from typing import NamedTuple
 
 import h5py
 import jax
@@ -522,7 +523,7 @@ def plot_marginal_with_intervals(
     scale : float | Callable, optional
         A scaling factor for the marginal densities. If a callable is provided, it will
         be evaluated with the parameters from the HDF5 file, by default 1.0
-    weights : list[float  |  Callable] | None, optional
+    weights : list[float | Callable] | None, optional
         The weights for each component's marginal density. If None, equal weights are assumed, by default None
     normalize : bool, optional
         Whether to normalize the marginal densities, by default False

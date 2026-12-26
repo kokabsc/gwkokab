@@ -123,7 +123,8 @@ Style is `pytest.mark.parametrize` plus plain asserts, with `chex` for array/sha
 
 - Every source file starts with `# Copyright 2023 The GWKokab Authors` and `# SPDX-License-Identifier: Apache-2.0`.
 - `__init__.py` re-exports use the explicit `from .x import y as y` form (required for the strict re-export rules the docs/type-checkers rely on). Public modules are also re-exported as `from . import x as x`.
-- numpydoc-style docstrings; docformatter wraps at 88. Ruff: line length 88, double quotes, isort with `order-by-type = false`, `combine-as-imports`, two blank lines after imports.
+- numpydoc-style docstrings; docformatter wraps at 88. Ruff: line length 88, double quotes, isort with `order-by-type = false`, `combine-as-imports`, two blank lines after imports, `None` last in unions (`X | None`, `RUF036`).
+- Type annotations: import abstract types (`Callable`, `Sequence`, `Mapping`, `Iterable`, …) from `collections.abc`, never from `typing`. Write containers as the built-in generics `list`, `tuple`, `dict`, `set`, `type`, not `List`, `Tuple`, `Dict`, `Set`, `Type`, and unions as `X | Y` / `X | None`, not `Union` / `Optional`. `typing` is only for names with no such equivalent (`Any`, `Literal`, `Final`, `TypeVar`, `NamedTuple`, …). The same spelling applies in docstrings. Ruff does not enforce this bullet.
 - Test files must be named `test_*.py` (enforced by the `name-tests-test` hook).
 - Commit messages follow Conventional Commits (`feat:`, `fix:`, `refactor:`, `docs:`, `chore:`, `build:`).
 - prek hooks also enforce: HTTPS-only URLs in markdown/yaml, no nested-bracket link pattern (the `no-bracket-links` hook in `prek.toml`), codespell, gitleaks, and JSON-schema validation of workflow/dependabot/readthedocs files.

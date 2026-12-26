@@ -19,7 +19,7 @@ method, so a variant is a subclass overriding the one step it changes.
 """
 
 from collections.abc import Callable, Sequence
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any
 
 import equinox as eqx
 import jax
@@ -65,17 +65,17 @@ class SamplerLikelihood(eqx.Module):
         The log-likelihood of a population model given the event data.
     dist_fn : Callable[..., Distribution]
         Builds the population model from the sampled variables and the constants.
-    variables_index : Dict[str, int]
+    variables_index : dict[str, int]
         Maps each variable name to its position among the sampled variables. This is
         the ordering recorded as ``variables_index`` in the output HDF5.
-    constants : Dict[str, Any]
+    constants : dict[str, Any]
         Hyper-parameters frozen by the prior configuration rather than sampled.
     """
 
     likelihood: PoissonLikelihood
     dist_fn: Callable[..., Distribution]
-    variables_index: Dict[str, int]
-    constants: Dict[str, Any]
+    variables_index: dict[str, int]
+    constants: dict[str, Any]
 
     def __hash__(self) -> int:
         """Hash by identity.
@@ -92,12 +92,12 @@ class SamplerLikelihood(eqx.Module):
         """
         return object.__hash__(self)
 
-    def build_model(self, params: Dict[str, Array], **kwargs: Any) -> Distribution:
+    def build_model(self, params: dict[str, Array], **kwargs: Any) -> Distribution:
         """Build the population model at a point in hyper-parameter space.
 
         Parameters
         ----------
-        params : Dict[str, Array]
+        params : dict[str, Array]
             The sampled hyper-parameters, keyed by name.
         **kwargs : Any
             Extra keyword arguments for ``dist_fn``, such as ``validate_args``.
@@ -133,27 +133,27 @@ class FlowMCPoissonLikelihood(SamplerLikelihood):
         Builds the population model from the sampled variables and the constants.
     priors : JointDistribution
         Joint prior over the sampled variables, ordered as ``variables_index`` says.
-    variables_index : Dict[str, int]
+    variables_index : dict[str, int]
         Maps each variable name to its position in the flat parameter vector.
-    constants : Dict[str, Any]
+    constants : dict[str, Any]
         Hyper-parameters frozen by the prior configuration rather than sampled.
-    where_fns : Optional[Sequence[Callable[..., Array]]]
+    where_fns : Sequence[Callable[..., Array]] | None
         Extra validity predicates on the hyper-parameters, beyond the prior support.
         Points failing any of them get :math:`-\infty`. :data:`None` skips the
         validity check entirely, prior support included.
     """
 
     priors: JointDistribution
-    where_fns: Optional[Sequence[Callable[..., Array]]]
+    where_fns: Sequence[Callable[..., Array]] | None
 
     def __init__(
         self,
         likelihood: PoissonLikelihood,
         dist_fn: Callable[..., Distribution],
         priors: JointDistribution,
-        variables_index: Dict[str, int],
-        constants: Dict[str, Any],
-        where_fns: Optional[Sequence[Callable[..., Array]]] = None,
+        variables_index: dict[str, int],
+        constants: dict[str, Any],
+        where_fns: Sequence[Callable[..., Array]] | None = None,
     ) -> None:
         self.likelihood = likelihood
         self.dist_fn = dist_fn
@@ -162,7 +162,7 @@ class FlowMCPoissonLikelihood(SamplerLikelihood):
         self.priors = priors
         self.where_fns = where_fns
 
-    def map_params(self, x: Array) -> Dict[str, Array]:
+    def map_params(self, x: Array) -> dict[str, Array]:
         """Split the flat parameter vector into named hyper-parameters.
 
         Parameters
@@ -172,7 +172,7 @@ class FlowMCPoissonLikelihood(SamplerLikelihood):
 
         Returns
         -------
-        Dict[str, Array]
+        dict[str, Array]
             The hyper-parameters, keyed by name.
         """
         return {
@@ -195,14 +195,14 @@ class FlowMCPoissonLikelihood(SamplerLikelihood):
         """
         return self.priors.log_prob(x)
 
-    def log_likelihood(self, x: Array, data: Dict[str, Any]) -> Array:
+    def log_likelihood(self, x: Array, data: dict[str, Any]) -> Array:
         r"""Evaluate :math:`\log\mathcal{L}(\Lambda)`.
 
         Parameters
         ----------
         x : Array
             The flat parameter vector.
-        data : Dict[str, Any]
+        data : dict[str, Any]
             The event data: ``pmean_kwargs`` plus whatever the likelihood's
             :meth:`~gwkokab.inference.likelihoods.poisson.PoissonLikelihood.events_log_likelihood`
             takes.
@@ -236,14 +236,14 @@ class FlowMCPoissonLikelihood(SamplerLikelihood):
             predicate = jnp.logical_and(predicate, where_fn(**self.constants, **params))
         return jnp.logical_and(jnp.all(jnp.isfinite(x)), predicate)
 
-    def __call__(self, x: Array, data: Dict[str, Any]) -> Array:
+    def __call__(self, x: Array, data: dict[str, Any]) -> Array:
         r"""Evaluate the log posterior at a point.
 
         Parameters
         ----------
         x : Array
             The flat parameter vector.
-        data : Dict[str, Any]
+        data : dict[str, Any]
             The event data; see :meth:`log_likelihood`.
 
         Returns
@@ -284,36 +284,36 @@ class NumpyroPoissonLikelihood(SamplerLikelihood):
     priors : JointDistribution
         Joint prior over the sampled variables. Only consulted for the dependency
         structure of a lazy prior; the densities come from ``variables``.
-    variables : Dict[str, Distribution]
+    variables : dict[str, Distribution]
         The sampled variables and their priors.
-    variables_index : Dict[str, int]
+    variables_index : dict[str, int]
         Maps each variable name to its position in the sorted list of variables.
-    constants : Dict[str, Any]
+    constants : dict[str, Any]
         Hyper-parameters frozen by the prior configuration rather than sampled.
-    where_fns : Optional[Sequence[Callable[..., Array]]]
+    where_fns : Sequence[Callable[..., Array]] | None
         Extra validity predicates on the hyper-parameters. Points failing any of them
         get a log-likelihood of :math:`-\\infty`.
-    validate_args : Optional[bool]
+    validate_args : bool | None
         Forwarded to ``dist_fn`` as ``validate_args`` unless :data:`None`, in which case
         ``dist_fn`` is called without it.
     """
 
-    variables: Tuple[Tuple[str, Any], ...]
-    where_fns: Optional[Sequence[Callable[..., Array]]]
-    validate_args: Optional[bool]
-    dependencies: Optional[Dict[int, Dict[str, int]]]
-    partial_order: Optional[Sequence[int]]
+    variables: tuple[tuple[str, Any], ...]
+    where_fns: Sequence[Callable[..., Array]] | None
+    validate_args: bool | None
+    dependencies: dict[int, dict[str, int]] | None
+    partial_order: Sequence[int] | None
 
     def __init__(
         self,
         likelihood: PoissonLikelihood,
         dist_fn: Callable[..., Distribution],
         priors: JointDistribution,
-        variables: Dict[str, Distribution],
-        variables_index: Dict[str, int],
-        constants: Dict[str, Any],
-        where_fns: Optional[Sequence[Callable[..., Array]]] = None,
-        validate_args: Optional[bool] = None,
+        variables: dict[str, Distribution],
+        variables_index: dict[str, int],
+        constants: dict[str, Any],
+        where_fns: Sequence[Callable[..., Array]] | None = None,
+        validate_args: bool | None = None,
     ) -> None:
         self.likelihood = likelihood
         self.dist_fn = dist_fn
@@ -329,12 +329,12 @@ class NumpyroPoissonLikelihood(SamplerLikelihood):
             self.dependencies = None
             self.partial_order = None
 
-    def sample_variables(self) -> List[Array]:
+    def sample_variables(self) -> list[Array]:
         """Draw every hyper-parameter at its own ``sample`` site.
 
         Returns
         -------
-        List[Array]
+        list[Array]
             The sampled values, in sorted-name order.
         """
         if self.partial_order is None or self.dependencies is None:
@@ -344,7 +344,7 @@ class NumpyroPoissonLikelihood(SamplerLikelihood):
             ]
 
         # first pass: everything that does not wait on another variable
-        samples: List[Any] = [
+        samples: list[Any] = [
             numpyro.sample(parameter_name, prior_dist)
             if isinstance(prior_dist, Distribution)
             else (parameter_name, prior_dist)
@@ -365,7 +365,7 @@ class NumpyroPoissonLikelihood(SamplerLikelihood):
 
         return samples
 
-    def map_params(self, samples: Sequence[Array]) -> Dict[str, Array]:
+    def map_params(self, samples: Sequence[Array]) -> dict[str, Array]:
         """Name the sampled values.
 
         Parameters
@@ -375,12 +375,12 @@ class NumpyroPoissonLikelihood(SamplerLikelihood):
 
         Returns
         -------
-        Dict[str, Array]
+        dict[str, Array]
             The hyper-parameters, keyed by name.
         """
         return {name: samples[i] for name, i in self.variables_index.items()}
 
-    def guard(self, log_likelihood: Array, params: Dict[str, Array]) -> Array:
+    def guard(self, log_likelihood: Array, params: dict[str, Array]) -> Array:
         r"""Screen the log-likelihood before it is handed to NumPyro.
 
         Points failing a ``where_fn`` get :math:`-\infty`, and so does any non-finite
@@ -390,7 +390,7 @@ class NumpyroPoissonLikelihood(SamplerLikelihood):
         ----------
         log_likelihood : Array
             The scalar log likelihood.
-        params : Dict[str, Array]
+        params : dict[str, Array]
             The hyper-parameters it was evaluated at, keyed by name.
 
         Returns

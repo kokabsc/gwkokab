@@ -11,8 +11,7 @@ serialising it in the layout that :func:`load_model` -- and hence
 :mod:`gwkokab.inference.poisson_mean` -- expects.
 """
 
-from collections.abc import Sequence
-from typing import Callable, List, Optional, Tuple
+from collections.abc import Callable, Sequence
 
 import equinox as eqx
 import h5py
@@ -36,7 +35,7 @@ from numpyro.util import is_prng_key
 @eqx.filter_value_and_grad
 @eqx.filter_jit
 def mse_loss_fn(
-    model: PyTree, x: Array, y: Array, batch_size: Optional[int] = 256
+    model: PyTree, x: Array, y: Array, batch_size: int | None = 256
 ) -> Array:
     """Mean squared error loss.
 
@@ -51,7 +50,7 @@ def mse_loss_fn(
         Target outputs, of the same shape as the model outputs.
     x : Array
         Input features, mapped over the leading axis.
-    batch_size : Optional[int]
+    batch_size : int | None
         Chunk size for :func:`jax.lax.map`. Defaults to ``256``.
 
     Returns
@@ -69,7 +68,7 @@ def bce_logits_loss_fn(
     model: PyTree,
     x: Array,
     y: Array,
-    batch_size: Optional[int] = 256,
+    batch_size: int | None = 256,
     eps: float = 1e-6,
 ) -> Array:
     r"""Binary cross-entropy with logits (numerically stable).
@@ -87,7 +86,7 @@ def bce_logits_loss_fn(
         Input features, mapped over the leading axis.
     y : Array
         Target probabilities in :math:`[0, 1]`.
-    batch_size : Optional[int]
+    batch_size : int | None
         Chunk size for :func:`jax.lax.map`. Defaults to ``256``.
     eps : float
         Clipping tolerance applied to ``y``. Defaults to ``1e-6``.
@@ -104,7 +103,7 @@ def bce_logits_loss_fn(
 
 
 @eqx.filter_jit
-def predict(model: PyTree, x: Array, batch_size: Optional[int] = 256) -> Array:
+def predict(model: PyTree, x: Array, batch_size: int | None = 256) -> Array:
     """Predict outputs for inputs ``x``.
 
     Parameters
@@ -113,7 +112,7 @@ def predict(model: PyTree, x: Array, batch_size: Optional[int] = 256) -> Array:
         The network to evaluate.
     x : Array
         Input features, mapped over the leading axis.
-    batch_size : Optional[int]
+    batch_size : int | None
         Chunk size for :func:`jax.lax.map`. Defaults to ``256``.
 
     Returns
@@ -196,7 +195,7 @@ def save_model(
     filepath: str,
     datafilepath: str,
     model: eqx.nn.MLP,
-    names: Optional[Sequence[str]] = None,
+    names: Sequence[str] | None = None,
     is_log: bool = False,
 ) -> None:
     """Persist model weights and metadata to HDF5.
@@ -217,7 +216,7 @@ def save_model(
         Path to the training-data HDF5 file whose attributes are copied over.
     model : eqx.nn.MLP
         The trained network, wrapped by :func:`equinox.filter_checkpoint`.
-    names : Optional[Sequence[str]]
+    names : Sequence[str] | None
         Names of the input parameters, in input order. Defaults to :data:`None`, in
         which case no ``names`` dataset is written.
     is_log : bool
@@ -262,7 +261,7 @@ def save_model(
             )  # type: ignore
 
 
-def load_model(filename: str) -> Tuple[List[str], eqx.nn.MLP]:
+def load_model(filename: str) -> tuple[list[str], eqx.nn.MLP]:
     """Load a network and its input parameter names from HDF5.
 
     The architecture is rebuilt from the scalar datasets written by
@@ -276,7 +275,7 @@ def load_model(filename: str) -> Tuple[List[str], eqx.nn.MLP]:
 
     Returns
     -------
-    Tuple[List[str], eqx.nn.MLP]
+    tuple[list[str], eqx.nn.MLP]
         The input parameter names and the reconstructed network.
     """
     with h5py.File(filename, "r") as f:
@@ -317,7 +316,7 @@ def _train_test_data_split(
     Y: Array,
     batch_size: int,
     test_size: float = 0.2,
-    seed: Optional[int] = None,
+    seed: int | None = None,
 ) -> tuple[Array, Array, Array, Array]:
     """Split ``X``/``Y`` into train and validation sets, aligned to ``batch_size``.
 
@@ -335,7 +334,7 @@ def _train_test_data_split(
         Batch size the split point is snapped to.
     test_size : float
         Fraction of the data held out for validation. Defaults to ``0.2``.
-    seed : Optional[int]
+    seed : int | None
         Seed for the shuffling RNG. Defaults to :data:`None`, which draws from the
         global NumPy RNG.
 
@@ -377,7 +376,7 @@ def train_regressor(
     depth: int,
     batch_size: int,
     data_path: str,
-    checkpoint_path: Optional[str] = None,
+    checkpoint_path: str | None = None,
     epochs: int = 50,
     validation_split: float = 0.2,
     learning_rate: float = 1e-3,
@@ -389,7 +388,7 @@ def train_regressor(
     use_cosine_decay: bool = True,
     min_lr: float = 1e-6,
     warmup_epochs: int = 3,
-    seed: Optional[int] = 42,
+    seed: int | None = 42,
 ) -> None:
     r"""Train an MLP regressor and save it to an HDF5 checkpoint.
 
@@ -412,7 +411,7 @@ def train_regressor(
         Mini-batch size.
     data_path : str
         Path to the training-data HDF5 file.
-    checkpoint_path : Optional[str]
+    checkpoint_path : str | None
         Destination for the trained network; must end in ``.hdf5``. Required.
     epochs : int
         Number of training epochs. Defaults to ``50``.
@@ -435,7 +434,7 @@ def train_regressor(
         Final learning rate of the cosine decay. Defaults to ``1e-6``.
     warmup_epochs : int
         Number of warmup epochs. Defaults to ``3``.
-    seed : Optional[int]
+    seed : int | None
         Seed fixing the train/validation split. Defaults to ``42``.
 
     Raises

@@ -11,7 +11,7 @@ processing large datasets.
 """
 
 from collections.abc import Sequence
-from typing import Optional, Tuple, TypeVar, Union
+from typing import TypeVar
 
 import jenkspy
 import numpy as np
@@ -219,7 +219,7 @@ def _partition_data_for_bucket(
 
 
 def _partition_data(
-    data: Sequence[int], n_buckets: Optional[int] = None, threshold: float = 3.0
+    data: Sequence[int], n_buckets: int | None = None, threshold: float = 3.0
 ) -> Sequence[int]:
     """Determine the optimal bucketing indices for the data."""
     if len(data) == 0:
@@ -300,13 +300,13 @@ def _partition_data(
     return indexes
 
 
-def _pad_and_stack_bucket(bucket: Sequence[Union[Array, np.ndarray]]) -> Array:
+def _pad_and_stack_bucket(bucket: Sequence[Array | np.ndarray]) -> Array:
     """Pad a bucket of arrays to the size of the largest array in the bucket and stack
     them.
 
     Parameters
     ----------
-    bucket : Sequence[Union[Array, np.ndarray]]
+    bucket : Sequence[Array | np.ndarray]
         A sequence of arrays to pad and stack.
 
     Returns
@@ -334,12 +334,12 @@ def _pad_and_stack_bucket(bucket: Sequence[Union[Array, np.ndarray]]) -> Array:
     return jnp.stack(bucket_padded, axis=0)
 
 
-def _bucket_mask(bucket: Sequence[Union[Array, np.ndarray]]) -> Array:
+def _bucket_mask(bucket: Sequence[Array | np.ndarray]) -> Array:
     """Create a mask for a bucket of arrays.
 
     Parameters
     ----------
-    bucket : Sequence[Union[Array, np.ndarray]]
+    bucket : Sequence[Array | np.ndarray]
         A sequence of arrays to create a mask for.
 
     Returns
@@ -366,18 +366,18 @@ def _bucket_mask(bucket: Sequence[Union[Array, np.ndarray]]) -> Array:
 
 
 def pad_and_stack(
-    *arrays: Sequence[Union[Array, np.ndarray]],
-    n_buckets: Optional[int] = None,
+    *arrays: Sequence[Array | np.ndarray],
+    n_buckets: int | None = None,
     threshold: float = 3.0,
-) -> Tuple[Sequence[Array], ...]:
+) -> tuple[Sequence[Array], ...]:
     """Pad and stack multiple arrays into buckets.
 
     Parameters
     ----------
-    *arrays : Sequence[Union[Array, np.ndarray]]
+    *arrays : Sequence[Array | np.ndarray]
         Variable number of array sequences to be bucketed. All sequences must
         have the same length.
-    n_buckets : Optional[int]
+    n_buckets : int | None
         The number of buckets to create from the data. If None, the function will
         partition the data into buckets based on the sizes of the arrays.
     threshold : float
@@ -386,7 +386,7 @@ def pad_and_stack(
 
     Returns
     -------
-    Tuple[Sequence[Array], ...]
+    tuple[Sequence[Array], ...]
         A sequence of lists of padded arrays, where each list corresponds to an original
         array sequence, and the elements of the inner list are the stacked buckets.
         The last element of the returned tuple is the list of mask arrays (one mask array

@@ -2,7 +2,8 @@
 # SPDX-License-Identifier: Apache-2.0
 
 
-from typing import Any, Callable, Dict, Optional, Sequence
+from collections.abc import Callable, Sequence
+from typing import Any
 
 import h5py
 import numpy as np
@@ -75,14 +76,14 @@ def injections_file(tmp_path) -> Callable[..., str]:
 
     def _make(
         *,
-        mass_1: Optional[np.ndarray] = None,
-        mass_2: Optional[np.ndarray] = None,
-        redshift: Optional[np.ndarray] = None,
-        ifar: Optional[np.ndarray] = None,
+        mass_1: np.ndarray | None = None,
+        mass_2: np.ndarray | None = None,
+        redshift: np.ndarray | None = None,
+        ifar: np.ndarray | None = None,
         total_generated: int = 100,
         analysis_time_years: float = 2.0,
         prior_value: float = 1.0,
-        extra: Optional[Dict[str, Any]] = None,
+        extra: dict[str, Any] | None = None,
     ) -> str:
         mass_1 = np.linspace(10.0, 50.0, 8) if mass_1 is None else np.asarray(mass_1)
         n = mass_1.size

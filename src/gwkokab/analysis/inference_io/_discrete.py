@@ -15,7 +15,7 @@ The ``gwk_discrete_data_loader_cfg_template`` console script dumps a starter
 configuration.
 """
 
-from typing import Annotated, Optional
+from typing import Annotated
 
 import gwio
 from gwio.gwtc import GWTC_DATASETS
@@ -68,7 +68,7 @@ class DiscretePEConfig(gwio.GWTCConfig):
     two conveniences for the files GWKokab writes and reads.
     """
 
-    pattern: Optional[str] = Field(
+    pattern: str | None = Field(
         default=None, validation_alias=AliasChoices("pattern", "regex")
     )
     """A glob standing in for ``files``.

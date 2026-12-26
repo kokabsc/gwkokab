@@ -11,7 +11,8 @@ components on the unit hyper-cube: its log-density at *any* interior point is
 sum in the likelihood to a closed-form expression.
 """
 
-from typing import Any, Callable, Dict, List, Optional, Sequence, Tuple
+from collections.abc import Callable, Sequence
+from typing import Any
 
 import jax.numpy as jnp
 import pytest
@@ -24,7 +25,7 @@ from gwkokab.models.utils import JointDistribution, ScaledMixture
 def _unit_square_mixture(
     log_scales: Sequence[float] | Array,
     dim: int = 2,
-    validate_args: Optional[bool] = None,
+    validate_args: bool | None = None,
 ) -> ScaledMixture:
     """Mixture of ``len(log_scales)`` uniform components on :math:`[0, 1]^{dim}`."""
     log_scales = jnp.atleast_1d(jnp.asarray(log_scales, dtype=float))
@@ -46,11 +47,11 @@ class _RecordingEstimator:
     def __init__(self, mean: float, variance: float) -> None:
         self.mean = jnp.asarray(mean, dtype=float)
         self.variance = jnp.asarray(variance, dtype=float)
-        self.calls: List[Tuple[Distribution, Dict[str, Any]]] = []
+        self.calls: list[tuple[Distribution, dict[str, Any]]] = []
 
     def __call__(
         self, model_instance: Distribution, **kwargs: Any
-    ) -> Tuple[Array, Array]:
+    ) -> tuple[Array, Array]:
         self.calls.append((model_instance, kwargs))
         return self.mean, self.variance
 
@@ -66,7 +67,7 @@ class _RecordingModelFactory:
     def __init__(self, log_scale_name: str = "log_scale", dim: int = 2) -> None:
         self.log_scale_name = log_scale_name
         self.dim = dim
-        self.calls: List[Dict[str, Any]] = []
+        self.calls: list[dict[str, Any]] = []
 
     def __call__(self, **kwargs: Any) -> ScaledMixture:
         self.calls.append(dict(kwargs))
@@ -77,7 +78,7 @@ class _RecordingModelFactory:
         )
 
     @property
-    def last_call(self) -> Dict[str, Any]:
+    def last_call(self) -> dict[str, Any]:
         assert self.calls, "dist_fn was never called"
         return self.calls[-1]
 
@@ -140,7 +141,7 @@ def model_factory() -> Callable[..., _RecordingModelFactory]:
 
 
 @pytest.fixture
-def discrete_data() -> Callable[..., Dict[str, Any]]:
+def discrete_data() -> Callable[..., dict[str, Any]]:
     """Factory for the ``data`` payload the discrete likelihood consumes.
 
     The default payload is a single bucket of ``n_events`` events, each with
@@ -155,7 +156,7 @@ def discrete_data() -> Callable[..., Dict[str, Any]]:
         dim: int = 2,
         value: float = 0.5,
         T_obs: float = 1.0,
-    ) -> Dict[str, Any]:
+    ) -> dict[str, Any]:
         masks = jnp.ones((n_events, n_samples), dtype=bool)
         return {
             "data_group": (jnp.full((n_events, n_samples, dim), value),),
@@ -169,7 +170,7 @@ def discrete_data() -> Callable[..., Dict[str, Any]]:
 
 
 @pytest.fixture
-def analytical_data() -> Callable[..., Dict[str, Any]]:
+def analytical_data() -> Callable[..., dict[str, Any]]:
     """Factory for the ``data`` payload the analytical-GWalk likelihood consumes."""
 
     def _make(
@@ -178,7 +179,7 @@ def analytical_data() -> Callable[..., Dict[str, Any]]:
         dim: int = 2,
         value: float = 0.5,
         T_obs: float = 1.0,
-    ) -> Dict[str, Any]:
+    ) -> dict[str, Any]:
         return {
             "samples_stack": jnp.full((n_events, n_samples, dim), value),
             "ln_offsets": jnp.zeros((n_events, n_samples)),

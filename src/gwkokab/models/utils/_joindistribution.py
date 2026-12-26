@@ -4,7 +4,7 @@
 """Product of independent marginal distributions."""
 
 from collections.abc import Sequence
-from typing import Literal, Optional, Tuple
+from typing import Literal
 
 from jax import lax, numpy as jnp, random as jrd
 from jaxtyping import Array, PRNGKeyArray
@@ -42,9 +42,9 @@ class JointDistribution(Distribution):
     def __init__(
         self,
         *marginal_distributions: Distribution,
-        flatten_method: Optional[Literal["deep", "shallow"]] = None,
-        support: Optional[constraints.Constraint] = None,
-        validate_args: Optional[bool] = None,
+        flatten_method: Literal["deep", "shallow"] | None = None,
+        support: constraints.Constraint | None = None,
+        validate_args: bool | None = None,
     ) -> None:
         """Construct a joint distribution from one or more marginal distributions.
 
@@ -57,14 +57,14 @@ class JointDistribution(Distribution):
         marginal_distributions : Distribution
             One or more `Distribution` objects (or nested :class:`JointDistribution` objects) that form
             the components of the joint distribution.
-        flatten_method : Optional[Literal[&quot;deep&quot;, &quot;shallow&quot;]], optional
+        flatten_method : Literal[&quot;deep&quot;, &quot;shallow&quot;] | None, optional
             If "shallow", one level of nested :class:`JointDistribution` objects will be flattened.
             If "deep", all levels of nested :class:`JointDistribution` objects will be recursively flattened.
             If None (default), the nesting is preserved as-is.
-        support : Optional[constraints.Constraint], optional
+        support : constraints.Constraint | None, optional
             The constraint object representing the support of the joint distribution.
             If not provided, it is computed from the support of the marginals.
-        validate_args : Optional[bool], optional
+        validate_args : bool | None, optional
             Whether to validate distribution parameters and inputs. Default is None.
 
         Raises
@@ -118,7 +118,7 @@ class JointDistribution(Distribution):
             marginal_distributions, flatten_method
         )
         self.marginal_distributions: Sequence[Distribution] = tuple(marginal_flatten)
-        self.shaped_values: Sequence[int | Tuple[int, int]] = tuple()
+        self.shaped_values: Sequence[int | tuple[int, int]] = tuple()
         batch_shape = lax.broadcast_shapes(
             *tuple(d.batch_shape for d in marginal_flatten)
         )
@@ -227,7 +227,7 @@ class JointDistribution(Distribution):
 
 def _flatten_marginal_distributions(
     marginal_distributions: Sequence[Distribution | JointDistribution],
-    flatten_method: Optional[Literal["deep", "shallow"]] = None,
+    flatten_method: Literal["deep", "shallow"] | None = None,
 ) -> Sequence[Distribution | JointDistribution]:
     """Flatten marginal distributions based on the specified method.
 
@@ -238,7 +238,7 @@ def _flatten_marginal_distributions(
     ----------
     marginal_distributions : Sequence[Distribution  |  JointDistribution]
         Sequence of Distribution or JointDistribution instances.
-    flatten_method : Optional[Literal[&quot;deep&quot;, &quot;shallow&quot;]], optional
+    flatten_method : Literal[&quot;deep&quot;, &quot;shallow&quot;] | None, optional
         If "shallow", flattens one level of nesting.\n
         If "deep", recursively flattens all levels.\n
         If None, returns the input as-is., by default None

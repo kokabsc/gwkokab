@@ -7,7 +7,7 @@ import json
 import math
 import sys
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any
 
 import matplotlib.pyplot as plt
 from rich import box
@@ -20,7 +20,7 @@ from rich.text import Text
 console = Console()
 
 
-def load_config(path: str) -> Dict[str, Any]:
+def load_config(path: str) -> dict[str, Any]:
     """Load and validate the JSON configuration."""
     path_obj = Path(path)
     if not path_obj.exists():
@@ -32,7 +32,7 @@ def load_config(path: str) -> Dict[str, Any]:
     return cfg
 
 
-def infer_n_dims(bundle_config: dict, cli_n_dims: Optional[int]) -> int:
+def infer_n_dims(bundle_config: dict, cli_n_dims: int | None) -> int:
     """Infer n_dims from CLI argument or config (mass_matrix length)."""
     if cli_n_dims is not None:
         return cli_n_dims
@@ -54,7 +54,7 @@ def generate_heuristics(
     n_dims: int,
     n_chains: int,
     kept_total_per_loop: int,
-) -> Dict[str, Any]:
+) -> dict[str, Any]:
     """Generate heuristic suggestions for FlowMC parameters."""
     if n_dims == 0:
         return {}
@@ -103,7 +103,7 @@ def generate_heuristics(
 
 
 def plot_history(
-    loops: List[int], candidates: List[int], n_train: List[int], save_path: str
+    loops: list[int], candidates: list[int], n_train: list[int], save_path: str
 ):
     """Generate a matplotlib plot of the training history."""
     plt.style.use("bmh")
@@ -151,7 +151,7 @@ def print_section(title: str):
     console.rule(f"[bold cyan]{title}")
 
 
-def display_config_table(data: List[tuple]):
+def display_config_table(data: list[tuple]):
     # Updated: Value column is right justified
     table = Table(show_header=False, box=box.SIMPLE, padding=(0, 2))
     table.add_column("Parameter", style="cyan")
@@ -162,7 +162,7 @@ def display_config_table(data: List[tuple]):
     console.print(table)
 
 
-def display_diagnostics_panel(info_dict: Dict[str, str], memory_notes: List[str]):
+def display_diagnostics_panel(info_dict: dict[str, str], memory_notes: list[str]):
     """Display the detailed sample breakdown and memory notes in a clean panel."""
     # Updated: expand=False prevents massive gaps; justify="right" for numbers
     grid = Table.grid(expand=False, padding=(0, 2))
@@ -195,7 +195,7 @@ def display_diagnostics_panel(info_dict: Dict[str, str], memory_notes: List[str]
     )
 
 
-def display_loop_table(rows: List[tuple], max_loops: int):
+def display_loop_table(rows: list[tuple], max_loops: int):
     # Updated: Numeric columns are strictly right justified
     table = Table(title="Training Loop Simulation", box=box.MINIMAL_HEAVY_HEAD)
     table.add_column("Loop", justify="right", style="cyan")
