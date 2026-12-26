@@ -12,7 +12,7 @@ The models divide into two groups. The plain ones (:class:`PowerlawPrimaryMassRa
 :class:`Wysocki2019MassModel`, :class:`GaussianPrimaryMassRatio`) have closed-form
 normalisation and support :meth:`sample`. The *smoothed* ones multiply the primary
 mass and mass ratio densities by a Planck taper window
-(:func:`~gwkokab.utils.kernel.log_planck_taper_window`) that rolls the density off
+(:func:`~gwkokab.utils.numerics.kernel.log_planck_taper_window`) that rolls the density off
 over a width :math:`\delta` above the minimum mass instead of cutting it dead. That
 window has no closed-form integral, so those models normalise numerically on a fixed
 grid at construction time -- the primary mass normalisation once, and the
@@ -34,7 +34,8 @@ from jaxtyping import Array, ArrayLike
 from numpyro.distributions import constraints, Distribution
 from numpyro.distributions.util import promote_shapes, validate_sample
 
-from ...utils.kernel import log_planck_taper_window
+from gwkokab.utils.numerics.kernel import log_planck_taper_window
+
 from ..constraints import mass_ratio_mass_sandwich, mass_sandwich
 from ..utils import (
     doubly_truncated_power_law_icdf,
@@ -551,7 +552,7 @@ class SmoothedGaussianPrimaryMassRatio(Distribution):
     .. math::
         p(q\mid m_1,\beta) \propto q^{\beta}S\left(\frac{m_1q - m_{\text{min}}}{\delta}\right),\qquad \frac{m_{\text{min}}}{m_1}\leq q\leq 1
 
-    Logarithm of smoothing kernel is :func:`~gwkokab.utils.kernel.log_planck_taper_window`.
+    Logarithm of smoothing kernel is :func:`~gwkokab.utils.numerics.kernel.log_planck_taper_window`.
 
     .. attention::
 

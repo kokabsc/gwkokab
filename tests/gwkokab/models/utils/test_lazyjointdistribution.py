@@ -17,7 +17,7 @@ from numpyro.distributions import (
 
 from gwkokab.models.utils import LazyJointDistribution
 from gwkokab.models.utils._lazyjointdistribution import _LazyConstraint
-from gwkokab.utils.exceptions import LoggedUserWarning, LoggedValueError
+from gwkokab.utils.logging.exceptions import LoggedUserWarning, LoggedValueError
 
 
 def _normal_given_loc():

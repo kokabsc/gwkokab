@@ -42,7 +42,7 @@ parameters the population model works in:
 
 ```python
 import jax.random as jrd
-from gwkokab.analysis.core.inference_io import PoissonMeanEstimationLoader
+from gwkokab.analysis.inference_io import PoissonMeanEstimationLoader
 
 loader = PoissonMeanEstimationLoader.read_from_json(
     "pmean_cfg.json",
@@ -120,7 +120,7 @@ from each component and pushing them through the network.
 
 `filename`
 : **Required.** An HDF5 file holding a trained MLP, in the format written by
-  [`gwkokab.utils.train.train_regressor`](../examples/training_mlp.md). It carries a
+  [`gwkokab.utils.neural.train.train_regressor`](../examples/training_mlp.md). It carries a
   `names` dataset listing the parameters the network expects; those must all be present in
   the `parameters` tuple passed to `read_from_json`, otherwise:
 
@@ -315,7 +315,7 @@ def custom_poisson_mean_estimator(key, parameters, filename, **kwargs):
 ```
 
 The estimator can equally be a class: subclass
-`gwkokab.poisson_mean.PoissonMeanEstimator`, implement `__call__`, and return
+`gwkokab.inference.poisson_mean.PoissonMeanEstimator`, implement `__call__`, and return
 `MyEstimator(...).get_estimators()`, which builds the same three-tuple.
 
 The first element is a log-selection function or `None`; the second is the estimator; the

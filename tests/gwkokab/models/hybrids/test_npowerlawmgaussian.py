@@ -4,7 +4,7 @@
 """Unit tests for :mod:`gwkokab.models.hybrids._npowerlawmgaussian`.
 
 The hyper-parameter names this family consumes are enumerated by
-:class:`~gwkokab.analysis.n_pls_m_gs.common.NPowerlawMGaussianCore`, so the tests below
+:class:`~gwkokab.analysis.families.n_pls_m_gs.common.NPowerlawMGaussianCore`, so the tests below
 drive the model through that list. That keeps the fixtures honest and turns any drift
 between the model factory and its analysis front-end into a failure.
 """
@@ -16,7 +16,7 @@ import pytest
 from jax import numpy as jnp, random as jrd
 from numpy.testing import assert_allclose
 
-from gwkokab.analysis.n_pls_m_gs.common import NPowerlawMGaussianCore
+from gwkokab.analysis.families.n_pls_m_gs.common import NPowerlawMGaussianCore
 from gwkokab.models import NPowerlawMGaussian
 from gwkokab.models.utils import JointDistribution, ScaledMixture
 

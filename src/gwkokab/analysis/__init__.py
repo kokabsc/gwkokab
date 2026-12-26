@@ -11,10 +11,11 @@ available models is accessible at :doc:`/autoapi/gwkokab/models/index`.
 """
 
 from . import (
-    core as core,
-    ecc_matters as ecc_matters,
-    multisource as multisource,
-    n_pls_m_gs as n_pls_m_gs,
-    subpopulation as subpopulation,
-    utils as utils,
+    base as base,
+    data as data,
+    families as families,
+    hyperparameters as hyperparameters,
+    inference_io as inference_io,
+    samplers as samplers,
+    synthetic as synthetic,
 )

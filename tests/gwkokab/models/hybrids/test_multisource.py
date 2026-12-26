@@ -4,7 +4,7 @@
 """Unit tests for :mod:`gwkokab.models.hybrids._multisource`.
 
 The hyper-parameter names this family consumes are enumerated by
-:class:`~gwkokab.analysis.multisource.common.MultiSourceModelCore`, so the tests below
+:class:`~gwkokab.analysis.families.multisource.common.MultiSourceModelCore`, so the tests below
 drive the model through that list. That keeps the fixtures honest and turns any drift
 between the model factory and its analysis front-end into a failure.
 """
@@ -15,7 +15,7 @@ import pytest
 from jax import numpy as jnp
 from numpy.testing import assert_allclose
 
-from gwkokab.analysis.multisource.common import MultiSourceModelCore
+from gwkokab.analysis.families.multisource.common import MultiSourceModelCore
 from gwkokab.models import MultiSourceModel
 from gwkokab.models.utils import ScaledMixture
 

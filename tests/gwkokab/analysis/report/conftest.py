@@ -14,7 +14,7 @@ from types import SimpleNamespace
 import numpy as np
 import pytest
 
-from gwkokab.analysis.core.utils import write_to_hdf5
+from gwkokab.utils.io.hdf5 import write_to_hdf5
 
 
 # ``glasbey``, which the report imports for its palettes, pulls in ``colorspacious``,

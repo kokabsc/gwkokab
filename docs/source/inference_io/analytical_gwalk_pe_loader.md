@@ -29,7 +29,7 @@ Exactly as for the [discrete loader](./discrete_pe_loader.md), one key is requir
 ```
 
 ```python
-from gwkokab.analysis.core.inference_io import AnalyticalGWalkPELoader
+from gwkokab.analysis.inference_io import AnalyticalGWalkPELoader
 
 loader = AnalyticalGWalkPELoader.from_json(
     "data_loader_cfg.json",
@@ -168,12 +168,12 @@ declares that change of variables, so the Gaussian can live in well-behaved coor
 while the population model keeps working in physical ones.
 
 The module must define a class named exactly `Transform`, subclassing
-[`SampleTransformer`](https://gwkokab.readthedocs.io/en/latest/autoapi/gwkokab/analysis/core/utils/index.html),
+[`SampleTransformer`](https://gwkokab.readthedocs.io/en/latest/autoapi/gwkokab/analysis/data/sample_transformer/index.html),
 and constructible with no arguments:
 
 ```python
 import numpy as np
-from gwkokab.analysis.core.utils import SampleTransformer
+from gwkokab.analysis.base.prng import SampleTransformer
 
 
 class Transform(SampleTransformer):
@@ -252,7 +252,7 @@ what a summary actually contains — in particular the `coords` order that every
 depends on:
 
 ```python
-from gwkokab.analysis.core.inference_io import AnalyticalGWalkPELoader
+from gwkokab.analysis.inference_io import AnalyticalGWalkPELoader
 
 d = AnalyticalGWalkPELoader.load_file(
     "../data/event_0.hdf5", waveform_name="GWKokabSyntheticAnalyticalGWalkPE"

@@ -30,8 +30,9 @@ from numpyro.distributions import (
     MixtureGeneral,
 )
 
-from ...parameters import Parameters as P
-from ...utils.kernel import log_planck_taper_window
+from gwkokab.physics.parameters import Parameters as P
+from gwkokab.utils.numerics.kernel import log_planck_taper_window
+
 from ..constraints import any_constraint
 from ..utils import JointDistribution, ScaledMixture
 from ._ncombination import (

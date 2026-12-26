@@ -25,7 +25,7 @@ from gwkokab.models.utils import (
     doubly_truncated_power_law_log_prob,
     DoublyTruncatedPowerLaw,
 )
-from gwkokab.utils.kernel import log_planck_taper_window
+from gwkokab.utils.numerics.kernel import log_planck_taper_window
 
 
 # Named parameter sets, so the individual tests below can refer to one model's

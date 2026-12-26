@@ -22,7 +22,7 @@ from jax.scipy.integrate import trapezoid
 from numpyro.distributions import constraints, Distribution
 from numpyro.distributions.util import promote_shapes, validate_sample
 
-from gwkokab.cosmology import default_cosmology
+from gwkokab.physics.cosmology import default_cosmology
 
 
 class _RedshiftModel(Distribution):

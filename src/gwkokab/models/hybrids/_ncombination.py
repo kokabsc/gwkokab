@@ -34,7 +34,8 @@ from numpyro.distributions import (
     Uniform,
 )
 
-from ...parameters import Parameters as P
+from gwkokab.physics.parameters import Parameters as P
+
 from ..mass import (
     BrokenPowerlaw,
     GaussianPrimaryMassRatio,

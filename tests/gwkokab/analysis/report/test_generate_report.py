@@ -15,12 +15,12 @@ import re
 import numpy as np
 import pytest
 
-from gwkokab.analysis.core.utils import write_to_hdf5
 from gwkokab.analysis.report.generate_report import (
     _labels,
     _read_run,
     generate_report,
 )
+from gwkokab.utils.io.hdf5 import write_to_hdf5
 
 
 COMMON_SECTIONS = [
