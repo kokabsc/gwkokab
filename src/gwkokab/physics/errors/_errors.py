@@ -24,7 +24,7 @@ from jax import random as jrd
 from jaxtyping import PRNGKeyArray
 from numpyro.distributions.truncated import TruncatedNormal
 
-from gwkokab.parameters import Parameters as P
+from gwkokab.physics.parameters import Parameters as P
 from gwkokab.utils.logging.exceptions import LoggedValueError
 
 
@@ -308,7 +308,7 @@ def mock_spin_error(
         JAX random key for sampling.
     estimates : dict[str | P, np.ndarray]
         Parameter estimates performed so far. Must already contain
-        :attr:`~gwkokab.parameters.Parameters.SYMMETRIC_MASS_RATIO`, so the mass error
+        :attr:`~gwkokab.physics.parameters.Parameters.SYMMETRIC_MASS_RATIO`, so the mass error
         model has to run before this one.
     rho : np.ndarray
         SNR of the event, used to scale the error.

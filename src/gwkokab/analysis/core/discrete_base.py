@@ -32,7 +32,7 @@ from gwkokab.analysis.core.inference_io import (
     DiscretePELoader,
     PoissonMeanEstimationLoader,
 )
-from gwkokab.parameters import gwio_names
+from gwkokab.physics.parameters import gwio_names
 from gwkokab.utils.logging.exceptions import LoggedUserWarning, LoggedValueError
 
 from ..utils.jenks import pad_and_stack

@@ -23,7 +23,6 @@ from numpyro.distributions.transforms import (
     OrderedTransform,
 )
 
-from gwkokab.cosmology import Cosmology, default_cosmology
 from gwkokab.models import constraints
 from gwkokab.models.transformations import (
     BlockTransform,
@@ -38,13 +37,14 @@ from gwkokab.models.transformations import (
     RedshiftToLuminosityDistance,
     SourceMassAndRedshiftToDetectedMassAndRedshift,
 )
-from gwkokab.utils.transformations import (
+from gwkokab.physics.coordinates import (
     chirp_mass,
     delta_m,
     mass_ratio,
     symmetric_mass_ratio,
     total_mass,
 )
+from gwkokab.physics.cosmology import Cosmology, default_cosmology
 
 
 COMPONENT_MASSES = jnp.asarray([[30.0, 20.0], [45.0, 12.0], [11.0, 10.5], [8.0, 8.0]])

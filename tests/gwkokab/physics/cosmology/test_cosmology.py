@@ -1,13 +1,13 @@
 # Copyright 2023 The GWKokab Authors
 # SPDX-License-Identifier: Apache-2.0
 
-"""Unit tests for :mod:`gwkokab.cosmology._cosmology`."""
+"""Unit tests for :mod:`gwkokab.physics.cosmology._cosmology`."""
 
 import chex
 from absl.testing import parameterized
 from jax import numpy as jnp
 
-from gwkokab.cosmology import (
+from gwkokab.physics.cosmology import (
     Cosmology,
     PLANCK_2015_Cosmology,
     PLANCK_2018_Cosmology,

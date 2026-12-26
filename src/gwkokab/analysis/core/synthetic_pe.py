@@ -8,7 +8,7 @@ The second step of the end-to-end workflow. Given the true events drawn by
 that an inference run consumes, in either of the two representations:
 
 - :class:`SyntheticDiscretePE` draws a cloud of posterior samples around each true
-  event, using the measurement error models in :mod:`gwkokab.errors`. Which model
+  event, using the measurement error models in :mod:`gwkokab.physics.errors`. Which model
   applies to which parameter is decided by :attr:`SyntheticDiscretePE.error_function_registry`,
   and the errors scale as :math:`1/\rho`, so louder events get tighter posteriors.
 - :class:`SyntheticAnalyticalGWalkPE` summarises such a cloud by its mean and
@@ -36,8 +36,12 @@ from scipy.stats import entropy
 
 from gwkokab.analysis.core.utils import PRNGKeyMixin
 from gwkokab.analysis.utils.regex import match_all
-from gwkokab.errors import banana_error, mock_spin_error, truncated_normal_error
-from gwkokab.parameters import default_relation_mesh, Parameters, Parameters as P
+from gwkokab.physics.errors import banana_error, mock_spin_error, truncated_normal_error
+from gwkokab.physics.parameters import (
+    default_relation_mesh,
+    Parameters,
+    Parameters as P,
+)
 from gwkokab.utils.io.hdf5 import from_structured, to_structured
 from gwkokab.utils.io.json_io import read_json
 from gwkokab.utils.logging.exceptions import (
@@ -101,7 +105,7 @@ class SyntheticDiscretePE(PRNGKeyMixin):
             Number of posterior samples to draw per event.
         derive_parameters : bool
             Derive every reachable parameter with
-            :func:`~gwkokab.parameters.default_relation_mesh` before saving. Defaults to
+            :func:`~gwkokab.physics.parameters.default_relation_mesh` before saving. Defaults to
             :data:`False`.
         coords : Optional[list[str]]
             Restrict the output to these coordinates. Defaults to :data:`None`, which keeps

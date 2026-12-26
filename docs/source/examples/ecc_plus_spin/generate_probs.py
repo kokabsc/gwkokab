@@ -17,7 +17,7 @@ import tqdm
 
 from gwkokab.analysis.n_pls_m_gs.common import NPowerlawMGaussianCore
 from gwkokab.analysis.utils.marginals import generate_marginal_probs
-from gwkokab.parameters import Parameters as P
+from gwkokab.physics.parameters import Parameters as P
 
 
 if __name__ == "__main__":

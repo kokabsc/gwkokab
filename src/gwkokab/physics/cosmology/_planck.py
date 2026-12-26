@@ -3,7 +3,7 @@
 
 r"""Concrete Planck cosmologies and the package-wide default.
 
-Each factory returns a fresh flat :class:`~gwkokab.cosmology.Cosmology` (radiation
+Each factory returns a fresh flat :class:`~gwkokab.physics.cosmology.Cosmology` (radiation
 density neglected, :math:`\Omega_\Lambda = 1 - \Omega_m`). The default returned by
 :func:`default_cosmology` is selected at import time by the
 ``GWKOKAB_DEFAULT_COSMOLOGY`` environment variable, which must name a key of

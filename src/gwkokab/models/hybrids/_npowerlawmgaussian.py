@@ -20,7 +20,8 @@ from jax import numpy as jnp, tree as jtr
 from jaxtyping import Array
 from numpyro.distributions import Distribution
 
-from ...parameters import Parameters as P
+from gwkokab.physics.parameters import Parameters as P
+
 from ..constraints import any_constraint
 from ..utils import (
     ExtendedSupportTransformedDistribution,

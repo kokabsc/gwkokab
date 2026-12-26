@@ -18,7 +18,7 @@ from numpyro.distributions import Uniform
 
 from gwkokab.inference import DiscretePoissonLikelihood
 from gwkokab.models.utils import JointDistribution, ScaledMixture
-from gwkokab.parameters import Parameters as P
+from gwkokab.physics.parameters import Parameters as P
 from gwkokab.poisson_mean import (
     NeuralPoissonMean,
     NeuralVTPoissonMean,

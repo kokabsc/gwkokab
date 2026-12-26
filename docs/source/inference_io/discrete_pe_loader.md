@@ -145,7 +145,7 @@ a confusing missing-column error naming parameters you thought you had provided.
 The parameter names are those of
 [`gwio.Parameters`](https://gwio.readthedocs.io/en/latest/api/parameters.html), which
 agree with
-[`gwkokab.parameters.Parameters`](https://gwkokab.readthedocs.io/en/latest/autoapi/gwkokab/parameters/index.html)
+[`gwkokab.physics.parameters.Parameters`](https://gwkokab.readthedocs.io/en/latest/autoapi/gwkokab/parameters/index.html)
 except for the chirp mass: GWKokab's `chirp_mass` (source frame) is `chirp_mass_source`
 there, and GWKokab's `chirp_mass_detector` is `chirp_mass`, as in the GWTC releases. The
 loader translates the parameters of the analysis for you; in this file, use the `gwio`

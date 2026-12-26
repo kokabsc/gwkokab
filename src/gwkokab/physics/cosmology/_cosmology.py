@@ -16,7 +16,7 @@ import jax.numpy as jnp
 import quadax
 from jaxtyping import ArrayLike
 
-from gwkokab.constants import SPEED_OF_LIGHT
+from gwkokab.physics.constants import SPEED_OF_LIGHT
 
 
 # TODO: A better alternative for Cosmology class that can work with JAX

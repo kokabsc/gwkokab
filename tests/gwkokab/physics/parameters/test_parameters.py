@@ -8,14 +8,14 @@ import math
 import numpy as np
 import pytest
 
-from gwkokab.parameters import (
+from gwkokab.physics.coordinates import (
+    m1_m2_chi1_chi2_costilt1_costilt2_to_chieff,
+    m1_m2_chi1_chi2_costilt1_costilt2_to_chiminus,
+)
+from gwkokab.physics.parameters import (
     default_relation_mesh,
     Parameters as P,
     RelationMesh,
-)
-from gwkokab.utils.transformations import (
-    m1_m2_chi1_chi2_costilt1_costilt2_to_chieff,
-    m1_m2_chi1_chi2_costilt1_costilt2_to_chiminus,
 )
 
 

@@ -25,8 +25,8 @@ from gwkokab.analysis.utils.marginals import (
     remove_comoving_volume_factor,
     save_results_to_hdf5,
 )
-from gwkokab.cosmology import default_cosmology
 from gwkokab.models.utils import JointDistribution
+from gwkokab.physics.cosmology import default_cosmology
 from gwkokab.utils.io.hdf5 import read_attrs_from_hdf5
 
 

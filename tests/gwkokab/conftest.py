@@ -8,7 +8,7 @@ import h5py
 import numpy as np
 import pytest
 
-from gwkokab.constants import SECONDS_PER_YEAR
+from gwkokab.physics.constants import SECONDS_PER_YEAR
 
 
 def _write_linear_model(

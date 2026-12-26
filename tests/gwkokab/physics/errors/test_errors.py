@@ -13,7 +13,7 @@ import numpy as np
 import pytest
 from jax import random as jrd
 
-from gwkokab.errors import (
+from gwkokab.physics.errors import (
     banana_error,
     chi_eff_from_psi_and_eta_neglect_chi_a,
     dpsi_from_dXeff_neglect_Xa,
@@ -21,7 +21,7 @@ from gwkokab.errors import (
     psi_from_chi_eff_and_eta_neglect_chi_a,
     truncated_normal_error,
 )
-from gwkokab.parameters import Parameters as P
+from gwkokab.physics.parameters import Parameters as P
 from gwkokab.utils.logging.exceptions import LoggedValueError
 
 

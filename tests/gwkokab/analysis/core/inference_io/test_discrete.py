@@ -23,8 +23,8 @@ from gwkokab.analysis.core.inference_io._discrete import (
     DEFAULT_DATASETS,
     SYNTHETIC_DATASET,
 )
-from gwkokab.cosmology import default_cosmology
-from gwkokab.parameters import gwio_names, Parameters as P
+from gwkokab.physics.cosmology import default_cosmology
+from gwkokab.physics.parameters import gwio_names, Parameters as P
 from gwkokab.utils.io.hdf5 import to_structured
 from gwkokab.utils.io.json_io import write_json
 from gwkokab.utils.logging.exceptions import LoggedValueError

@@ -6,12 +6,12 @@
 Every function here is a closed-form algebraic map between source parameters -- masses,
 mass ratios, spin components, coordinate systems -- written in terms of :mod:`jax.numpy`
 so it is differentiable and traceable. There is no state and no cosmology:
-redshift/distance conversions live in :mod:`gwkokab.cosmology`.
+redshift/distance conversions live in :mod:`gwkokab.physics.cosmology`.
 
-These are the edges of the relation graph in :mod:`gwkokab.parameters`; the
-:class:`~gwkokab.parameters.RelationMesh` composes them to derive whichever parameters
-are reachable from those a dataset already carries, which is what backs the ``--derive-
-parameters`` flag of the synthetic-data CLIs.
+These are the edges of the relation graph in :mod:`gwkokab.physics.parameters`; the
+:class:`~gwkokab.physics.parameters.RelationMesh` composes them to derive whichever
+parameters are reachable from those a dataset already carries, which is what backs the
+``--derive- parameters`` flag of the synthetic-data CLIs.
 """
 
 from jax import numpy as jnp

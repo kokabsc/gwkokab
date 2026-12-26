@@ -5,7 +5,7 @@ import numpy as np
 import pytest
 from jax import numpy as jnp
 
-from gwkokab.utils.transformations import (
+from gwkokab.physics.coordinates import (
     cart_to_polar,
     cart_to_spherical,
     chi_costilt_to_chiz,

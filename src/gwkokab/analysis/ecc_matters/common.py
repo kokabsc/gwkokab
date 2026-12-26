@@ -22,7 +22,7 @@ from numpyro.distributions import TruncatedNormal
 
 from gwkokab.models import Wysocki2019MassModel
 from gwkokab.models.utils import JointDistribution, ScaledMixture
-from gwkokab.parameters import Parameters as P
+from gwkokab.physics.parameters import Parameters as P
 
 
 def EccentricityMattersModel(

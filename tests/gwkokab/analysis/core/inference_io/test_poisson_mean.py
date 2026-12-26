@@ -16,7 +16,7 @@ from gwkokab.analysis.core.inference_io._poisson_mean import (
     NeuralVolumeProbabilityOfDetectionPoissonMeanLoader,
     NeuralVolumeTimeSensitivityPoissonMeanLoader,
 )
-from gwkokab.parameters import Parameters as P
+from gwkokab.physics.parameters import Parameters as P
 from gwkokab.utils.logging.exceptions import LoggedImportError, LoggedValueError
 
 

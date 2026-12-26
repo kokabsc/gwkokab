@@ -36,8 +36,7 @@ from numpyro.distributions.transforms import (
     Transform,
 )
 
-from ..cosmology import Cosmology
-from ..utils.transformations import (
+from gwkokab.physics.coordinates import (
     chirp_mass,
     delta_m,
     delta_m_to_symmetric_mass_ratio,
@@ -48,6 +47,8 @@ from ..utils.transformations import (
     symmetric_mass_ratio,
     total_mass,
 )
+from gwkokab.physics.cosmology import Cosmology
+
 from .constraints import (
     all_constraint,
     decreasing_vector,

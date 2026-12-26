@@ -9,12 +9,12 @@ import pytest
 from jax import numpy as jnp, random as jrd
 from numpy.testing import assert_allclose
 
-from gwkokab.cosmology import default_cosmology
 from gwkokab.models.redshift import (
     MadauDickinsonRedshiftModel,
     PowerlawRedshiftModel,
 )
 from gwkokab.models.redshift._models import _RedshiftModel
+from gwkokab.physics.cosmology import default_cosmology
 
 
 POWERLAW_PARAMS = [
