@@ -274,7 +274,8 @@ catalogue size varies from seed to seed.
 
 The environment variables are optional. `JAX_PLATFORMS=cpu` keeps this cheap step off
 the GPU, the two `XLA_PYTHON_CLIENT_*` variables stop JAX from pre-allocating the whole
-device memory, and `GWKOKAB_LOG_FILE` redirects the (rather verbose) log to a file.
+device memory, and `GWKOKAB_LOG_FILE` names the log file,
+which is written to `./logs` alongside what is printed on the terminal.
 
 The result is a single HDF5 file:
 

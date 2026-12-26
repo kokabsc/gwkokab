@@ -8,14 +8,12 @@ density neglected, :math:`\Omega_\Lambda = 1 - \Omega_m`). The default returned 
 :func:`default_cosmology` is selected at import time by the
 ``GWKOKAB_DEFAULT_COSMOLOGY`` environment variable, which must name a key of
 :data:`COSMOLOGY_REGISTRY`; an unrecognised name raises
-:class:`~gwkokab.utils.logging.exceptions.LoggedValueError` on import.
+:class:`ValueError` on import.
 """
 
 import os
 from types import MappingProxyType
 from typing import Final
-
-from gwkokab.utils.logging.exceptions import LoggedValueError
 
 from ._cosmology import Cosmology
 
@@ -77,7 +75,7 @@ COSMOLOGY_REGISTRY: Final = MappingProxyType({
 if (
     name := os.environ.get("GWKOKAB_DEFAULT_COSMOLOGY", "Planck15")
 ) not in COSMOLOGY_REGISTRY:
-    raise LoggedValueError(
+    raise ValueError(
         f"Invalid or unavailable cosmology: GWKOKAB_DEFAULT_COSMOLOGY={name}. "
         f"Available options: {list(COSMOLOGY_REGISTRY.keys())}"
     )

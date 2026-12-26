@@ -17,7 +17,6 @@ from gwkokab.inference import (
     NumpyroDiscretePoissonLikelihood,
 )
 from gwkokab.inference.samplers.factory import get_likelihood_fn
-from gwkokab.utils.logging.exceptions import LoggedValueError
 
 
 @pytest.mark.parametrize(
@@ -63,12 +62,12 @@ def test_unknown_analysis_type_falls_back_to_discrete(sampler_name):
 )
 def test_unknown_sampler_raises(sampler_name):
     """Sampler names are matched exactly; a near-miss must fail loudly."""
-    with pytest.raises(LoggedValueError, match="Unsupported sampler_name"):
+    with pytest.raises(ValueError, match="Unsupported sampler_name"):
         get_likelihood_fn(sampler_name, "discrete")
 
 
 def test_unknown_sampler_error_names_both_arguments():
-    with pytest.raises(LoggedValueError) as excinfo:
+    with pytest.raises(ValueError) as excinfo:
         get_likelihood_fn("mcmc", "analytical_gwalk")
     message = str(excinfo.value)
     assert "mcmc" in message

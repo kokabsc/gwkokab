@@ -24,7 +24,6 @@ from gwkokab.physics.cosmology import default_cosmology
 from gwkokab.physics.parameters import gwio_names, Parameters as P
 from gwkokab.utils.io.hdf5 import to_structured
 from gwkokab.utils.io.json_io import write_json
-from gwkokab.utils.logging.exceptions import LoggedValueError
 
 
 DEFAULT_DATASET = SYNTHETIC_DATASET
@@ -324,5 +323,5 @@ class TestReadData:
         event_file()
         analysis = _Analysis(_loader(config(), (P.PRECESSING_SPIN,)))
 
-        with pytest.raises(LoggedValueError, match="has no column for 'chi_p'"):
+        with pytest.raises(ValueError, match="has no column for 'chi_p'"):
             analysis.read_data()

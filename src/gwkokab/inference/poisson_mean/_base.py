@@ -26,7 +26,6 @@ from jax import numpy as jnp
 from jaxtyping import Array, PRNGKeyArray
 
 from gwkokab.models.utils import ScaledMixture
-from gwkokab.utils.logging.exceptions import LoggedTypeError, LoggedValueError
 from gwkokab.utils.neural.train import load_model
 
 
@@ -160,10 +159,10 @@ class NeuralPoissonMean(PoissonMeanEstimator):
 
     Raises
     ------
-    LoggedValueError
+    ValueError
         If ``parameters`` is empty, ``batch_size`` is not positive, or the network
         expects a parameter that ``parameters`` does not supply.
-    LoggedTypeError
+    TypeError
         If ``parameters`` is not a sequence of strings, or ``batch_size`` is not an
         integer.
     """
@@ -184,26 +183,24 @@ class NeuralPoissonMean(PoissonMeanEstimator):
         time_scale: int | float | Array = 1.0,
     ) -> None:
         if not parameters:
-            raise LoggedValueError("parameters sequence cannot be empty")
+            raise ValueError("parameters sequence cannot be empty")
         if not isinstance(parameters, Sequence):
-            raise LoggedTypeError(
-                f"parameters must be a Sequence, got {type(parameters)}"
-            )
+            raise TypeError(f"parameters must be a Sequence, got {type(parameters)}")
         if not all(isinstance(p, str) for p in parameters):
-            raise LoggedTypeError("all parameters must be strings")
+            raise TypeError("all parameters must be strings")
         if batch_size is not None:
             if not isinstance(batch_size, int):
-                raise LoggedTypeError(
+                raise TypeError(
                     f"batch_size must be an integer, got {type(batch_size)}"
                 )
             if batch_size < 1:
-                raise LoggedValueError(
+                raise ValueError(
                     f"batch_size must be a positive integer, got {batch_size}"
                 )
 
         names, network = load_model(filename)
         if any(name not in parameters for name in names):
-            raise LoggedValueError(
+            raise ValueError(
                 f"Model in {filename} expects parameters {names}, but received "
                 f"{parameters}. Missing: {set(names) - set(parameters)}"
             )

@@ -11,7 +11,6 @@ from gwkokab.inference.poisson_mean import NeuralPdetPoissonMean
 from gwkokab.models import PowerlawRedshiftModel
 from gwkokab.models.utils import JointDistribution, ScaledMixture
 from gwkokab.physics.parameters import Parameters as P
-from gwkokab.utils.logging.exceptions import LoggedTypeError, LoggedValueError
 
 
 NAMES = [P.PRIMARY_MASS_SOURCE.value, P.REDSHIFT.value]
@@ -60,40 +59,40 @@ def _independent_mixture():
 
 def test_invalid_parameters_empty(linear_model_file):
     filename = linear_model_file(NAMES, [1.0, 1.0])
-    with pytest.raises(LoggedValueError, match="cannot be empty"):
+    with pytest.raises(ValueError, match="cannot be empty"):
         NeuralPdetPoissonMean(jrd.key(0), [], filename)
 
 
 @pytest.mark.parametrize("parameters", [{"a", "b"}, 3, iter(PARAMETERS)])
 def test_invalid_parameters_not_a_sequence(linear_model_file, parameters):
     filename = linear_model_file(NAMES, [1.0, 1.0])
-    with pytest.raises(LoggedTypeError, match="must be a Sequence"):
+    with pytest.raises(TypeError, match="must be a Sequence"):
         NeuralPdetPoissonMean(jrd.key(0), parameters, filename)
 
 
 def test_invalid_parameters_not_strings(linear_model_file):
     filename = linear_model_file(NAMES, [1.0, 1.0])
-    with pytest.raises(LoggedTypeError, match="must be strings"):
+    with pytest.raises(TypeError, match="must be strings"):
         NeuralPdetPoissonMean(jrd.key(0), [P.REDSHIFT.value, 1], filename)
 
 
 @pytest.mark.parametrize("batch_size", [1.5, "8"])
 def test_invalid_batch_size_type(linear_model_file, batch_size):
     filename = linear_model_file(NAMES, [1.0, 1.0])
-    with pytest.raises(LoggedTypeError, match="must be an integer"):
+    with pytest.raises(TypeError, match="must be an integer"):
         NeuralPdetPoissonMean(jrd.key(0), PARAMETERS, filename, batch_size=batch_size)
 
 
 @pytest.mark.parametrize("batch_size", [0, -3])
 def test_invalid_batch_size_value(linear_model_file, batch_size):
     filename = linear_model_file(NAMES, [1.0, 1.0])
-    with pytest.raises(LoggedValueError, match="positive integer"):
+    with pytest.raises(ValueError, match="positive integer"):
         NeuralPdetPoissonMean(jrd.key(0), PARAMETERS, filename, batch_size=batch_size)
 
 
 def test_missing_parameter_for_model(linear_model_file):
     filename = linear_model_file(NAMES, [1.0, 1.0])
-    with pytest.raises(LoggedValueError, match="Missing"):
+    with pytest.raises(ValueError, match="Missing"):
         NeuralPdetPoissonMean(
             jrd.key(0), [P.PRIMARY_MASS_SOURCE.value, P.ECCENTRICITY.value], filename
         )

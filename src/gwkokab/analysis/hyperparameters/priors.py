@@ -31,11 +31,6 @@ from numpyro.distributions import constraints, Delta, Distribution
 from numpyro.distributions.util import validate_sample
 
 from gwkokab.analysis.hyperparameters.regex import match_all
-from gwkokab.utils.logging.exceptions import (
-    LoggedAttributeError,
-    LoggedKeyError,
-    LoggedValueError,
-)
 
 
 class _DirichletElement(Distribution):
@@ -174,16 +169,16 @@ def DirichletElement(
         Missing concentration parameters for `DirichletElement` of order {order}
     """
     if isinstance(order, int) is False or order < 0:
-        raise LoggedValueError("`order` must be a non-negative integer.")
+        raise ValueError("`order` must be a non-negative integer.")
     if isinstance(n_dimensions, int) is False or n_dimensions < 2:
-        raise LoggedValueError(
+        raise ValueError(
             "`n_dimensions` must be an integer greater than 1. "
             "If your problem is 1D, use a Uniform prior instead.",
         )
     try:
         concentrations = [kwargs["concentration" + str(i)] for i in range(order)]
     except KeyError as e:
-        raise LoggedKeyError(
+        raise KeyError(
             f"Missing concentration parameters for `DirichletElement` of order {order}"
         ) from e
 
@@ -221,7 +216,7 @@ def _available_prior(name: str) -> Distribution:
     """
     gwkokab_priors = {"DirichletElement": DirichletElement}
     if name not in dist.__all__ + list(gwkokab_priors.keys()):
-        raise LoggedAttributeError(
+        raise AttributeError(
             f"Prior {name} not found. Available priors are: "
             + ", ".join(dist.__all__ + list(gwkokab_priors.keys())),
         )
@@ -275,7 +270,7 @@ def get_processed_priors(params: list[str], priors: dict) -> dict:
     matched_prior_params = match_all(params, priors)
     for param in params:
         if param not in matched_prior_params:
-            raise LoggedValueError(f"Missing prior for {param}")
+            raise ValueError(f"Missing prior for {param}")
 
     for key, value in matched_prior_params.items():
         # if the value is not a dict, means its a constant/duplicate value
@@ -284,9 +279,7 @@ def get_processed_priors(params: list[str], priors: dict) -> dict:
         value_cpy = value.copy()
         dist_type = value_cpy.pop("dist", None)
         if not isinstance(dist_type, str) or dist_type == "":
-            raise LoggedValueError(
-                f"Prior for '{key}' must specify a 'dist' string field."
-            )
+            raise ValueError(f"Prior for '{key}' must specify a 'dist' string field.")
         prior = _available_prior(dist_type)
 
         # if there are no lazy variables, instantiate the prior

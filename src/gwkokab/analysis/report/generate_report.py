@@ -28,7 +28,6 @@ from gwkokab.analysis.base.literals import (
     SAMPLES_GROUP_NAME,
 )
 from gwkokab.utils.io.hdf5 import read_attrs_from_hdf5, read_from_hdf5
-from gwkokab.utils.logging.exceptions import LoggedFileNotFoundError, LoggedValueError
 
 from ._page import Section, Table, write_report
 
@@ -177,7 +176,7 @@ def _labels(variables_index: dict[str, int]) -> list[str]:
 
     Raises
     ------
-    LoggedValueError
+    ValueError
         If some dimension below the highest index has no parameter mapped to it.
     """
     labels: list[str | None] = [None] * (max(variables_index.values()) + 1)
@@ -186,8 +185,8 @@ def _labels(variables_index: dict[str, int]) -> list[str]:
             labels[index] = name
     missing = [i for i, label in enumerate(labels) if label is None]
     if missing:
-        raise LoggedValueError(
-            "'variables_index' names no parameter for dimensions {}.", missing
+        raise ValueError(
+            f"'variables_index' names no parameter for dimensions {missing}."
         )
     return labels  # type: ignore[return-value]
 
@@ -503,9 +502,9 @@ def generate_report(argv: Sequence[str] | None = None) -> None:
 
     Raises
     ------
-    LoggedFileNotFoundError
+    FileNotFoundError
         If the input file does not exist.
-    LoggedValueError
+    ValueError
         If the input file holds nothing the report can draw.
     """
     parser = argparse.ArgumentParser(
@@ -527,16 +526,14 @@ def generate_report(argv: Sequence[str] | None = None) -> None:
 
     input_path = Path(args.input_data).resolve()
     if not input_path.is_file():
-        raise LoggedFileNotFoundError(
-            "Inference data file '{}' does not exist.", input_path
-        )
+        raise FileNotFoundError(f"Inference data file '{input_path}' does not exist.")
 
     run = _read_run(input_path)
     sections = _sections(run)
     if not sections:
-        raise LoggedValueError(
-            "'{}' holds no samples and no chains, so there is nothing to report.",
-            input_path,
+        raise ValueError(
+            f"'{input_path}' holds no samples and no chains, so there is nothing to "
+            "report."
         )
 
     output_path = Path(args.output_html).resolve()

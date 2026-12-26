@@ -103,7 +103,7 @@ A missing `scale` dataset is not an error — the loader substitutes ones and wa
 non-positive entry *is* an error, since `scale` divides:
 
 ```text
-LoggedValueError: File '../data/event_3.hdf5' contains non-positive scale values, which are invalid.
+ValueError: File '../data/event_3.hdf5' contains non-positive scale values, which are invalid.
 ```
 
 ## Fields
@@ -112,7 +112,7 @@ LoggedValueError: File '../data/event_3.hdf5' contains non-positive scale values
 
 **Required.** A glob pattern, with exactly the semantics described for the
 [discrete loader](./discrete_pe_loader.md#pattern): matches are sorted, that order is the
-event order, and matching nothing raises `LoggedFileNotFoundError`. Event names — the keys
+event order, and matching nothing raises `FileNotFoundError`. Event names — the keys
 of `alternate_waveforms` — are file stems.
 
 ### `default_waveform`
@@ -131,7 +131,7 @@ candidates, and it is a group name rather than a path.
 If the group is missing, the loader lists what the file does contain:
 
 ```text
-LoggedKeyError: Waveform 'IMRPhenomXPHM' not found in file '../data/GW150914.h5'.
+KeyError: Waveform 'IMRPhenomXPHM' not found in file '../data/GW150914.h5'.
 Available waveforms: SEOBNRv4PHM, NRSur7dq4
 ```
 
@@ -220,7 +220,7 @@ knowing about because the analysis will otherwise look like it is working:
 - the module loads but has no `Transform` attribute;
 - the module is empty.
 
-A path that cannot be loaded at all raises `LoggedImportError`.
+A path that cannot be loaded at all raises `ImportError`.
 
 ## A complete configuration
 
@@ -286,10 +286,10 @@ a prior boundary should stay with the discrete loader.
 | --- | --- |
 | `ValidationError: regex Field required` | The `regex` key is absent. |
 | `ValidationError: ... no file matches the pattern ...` | The glob matched nothing. |
-| `LoggedValueError: File '...' holds non-finite values ...` | A `nan` or infinity in the summary; set `"nonfinite": "drop"` to leave the event out. |
-| `LoggedKeyError: Waveform '...' not found in file '...'` | Wrong `default_waveform`; the message lists the groups present. |
-| `LoggedValueError: File '...' contains non-positive scale values` | A zero or negative entry in the `scale` dataset. |
-| `LoggedImportError: Could not load spec for module at ...` | `transform_module_path` does not point at a loadable Python file. |
+| `ValueError: File '...' holds non-finite values ...` | A `nan` or infinity in the summary; set `"nonfinite": "drop"` to leave the event out. |
+| `KeyError: Waveform '...' not found in file '...'` | Wrong `default_waveform`; the message lists the groups present. |
+| `ValueError: File '...' contains non-positive scale values` | A zero or negative entry in the `scale` dataset. |
+| `ImportError: Could not load spec for module at ...` | `transform_module_path` does not point at a loadable Python file. |
 | `UserWarning: The custom module must have a 'Transform' method.` | The module loaded but defines no `Transform` class; the identity transform is used. |
 | `UserWarning: File '...' is missing required columns: {...}` | A requested parameter is not in `coords`. Not fatal, but almost certainly a mistake. |
 

@@ -28,7 +28,6 @@ from loguru import logger
 
 from gwkokab.models.utils import ScaledMixture
 from gwkokab.physics.parameters import gwio_names
-from gwkokab.utils.logging.exceptions import LoggedValueError
 
 from ._base import PoissonMeanEstimator
 
@@ -74,7 +73,7 @@ class InjectionPoissonMean(PoissonMeanEstimator):
 
     Raises
     ------
-    LoggedValueError
+    ValueError
         If ``injection_cfg`` names ``file``, if :mod:`gwio` refuses
         the file or the configuration -- no injection found, a missing column, no
         density defined over ``parameters`` -- or if the draw density is not over
@@ -95,7 +94,7 @@ class InjectionPoissonMean(PoissonMeanEstimator):
         del key  # Unused.
 
         if "file" in injection_cfg:
-            raise LoggedValueError(
+            raise ValueError(
                 "'file' cannot be set in the injection configuration: the injection "
                 "file is 'filename'."
             )
@@ -107,19 +106,18 @@ class InjectionPoissonMean(PoissonMeanEstimator):
                 file=filename, parameters=names, **config
             ).load()
         except gwio.GWIOError as error:
-            raise LoggedValueError(str(error)) from error
+            raise ValueError(str(error)) from error
 
         if injections.log_draw_prior is None:
-            raise LoggedValueError(
+            raise ValueError(
                 "The injections were loaded without their draw density, which the "
                 "Poisson mean divides by; do not set 'draw_prior' to null."
             )
         beyond = [p for p in injections.draw_prior_parameters if p not in names]
         if beyond:
-            raise LoggedValueError(
-                "The draw density is over {}, which are not parameters of the "
-                "analysis; leave 'draw_prior.coordinates' as 'parameters'.",
-                beyond,
+            raise ValueError(
+                f"The draw density is over {beyond}, which are not parameters of the "
+                "analysis; leave 'draw_prior.coordinates' as 'parameters'."
             )
         uncovered = [p for p in names if p not in injections.draw_prior_parameters]
         if uncovered:

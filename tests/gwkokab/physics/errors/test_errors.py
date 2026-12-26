@@ -22,7 +22,6 @@ from gwkokab.physics.errors import (
     truncated_normal_error,
 )
 from gwkokab.physics.parameters import Parameters as P
-from gwkokab.utils.logging.exceptions import LoggedValueError
 
 
 SIZE = 512
@@ -328,7 +327,7 @@ class TestMockSpinError:
         """The effective spin is recovered with the *observed* symmetric mass ratio, so
         that column must already have been estimated.
         """
-        with pytest.raises(LoggedValueError, match="Symmetric Mass Ratio"):
+        with pytest.raises(ValueError, match="Symmetric Mass Ratio"):
             mock_spin_error(
                 np.float64(0.1),
                 np.float64(0.2),

@@ -23,9 +23,9 @@ from gwkokab.analysis.synthetic.synthetic_events import (
     injection_generator_parser,
     SyntheticEventsBase,
 )
+from gwkokab.log import run_log
 from gwkokab.models import NPowerlawMGaussian
 from gwkokab.models.utils import ScaledMixture
-from gwkokab.utils.logging.logger import log_info
 
 
 def main() -> None:
@@ -39,8 +39,6 @@ def main() -> None:
     parser = injection_generator_parser()
     parser = model_arg_parser(parser)
     args = parser.parse_args()
-
-    log_info(start=True)
 
     class NPowerlawMGaussianInjectionGenerator(
         NPowerlawMGaussianCore, SyntheticEventsBase
@@ -135,40 +133,47 @@ def main() -> None:
                 n_buffer_events=n_buffer_events,
             )
 
-    NPowerlawMGaussianInjectionGenerator.init_rng_seed(seed=args.seed)
+    with run_log(
+        "synthetic_events_n_pls_m_gs",
+        seed=args.seed,
+        model_params=args.model_params,
+        pmean_cfg=args.pmean_cfg,
+        output=args.output_filename,
+    ):
+        NPowerlawMGaussianInjectionGenerator.init_rng_seed(seed=args.seed)
 
-    generator = NPowerlawMGaussianInjectionGenerator(
-        N_pl=args.n_pl,
-        N_g=args.n_g,
-        use_beta_spin_magnitude=args.add_beta_spin_magnitude,
-        use_spin_magnitude_mixture=args.add_spin_magnitude_mixture,
-        use_truncated_normal_spin_x=args.add_truncated_normal_spin_x,
-        use_truncated_normal_spin_y=args.add_truncated_normal_spin_y,
-        use_truncated_normal_spin_z=args.add_truncated_normal_spin_z,
-        use_chi_eff_mixture=args.add_chi_eff_mixture,
-        use_skew_normal_chi_eff=args.add_skew_normal_chi_eff,
-        use_truncated_normal_chi_p=args.add_truncated_normal_chi_p,
-        use_tilt=args.add_tilt,
-        use_eccentricity_mixture=args.add_eccentricity_mixture,
-        use_eccentricity_powerlaw=args.add_eccentricity_powerlaw,
-        use_powerlaw_redshift=args.add_powerlaw_redshift,
-        use_madau_dickinson_redshift=args.add_madau_dickinson_redshift,
-        use_cos_iota=args.add_cos_iota,
-        use_phi_12=args.add_phi_12,
-        use_polarization_angle=args.add_polarization_angle,
-        use_right_ascension=args.add_right_ascension,
-        use_sin_declination=args.add_sin_declination,
-        use_detection_time=args.add_detection_time,
-        use_phi_1=args.add_phi_1,
-        use_phi_2=args.add_phi_2,
-        use_phi_orb=args.add_phi_orb,
-        use_mean_anomaly=args.add_mean_anomaly,
-        filename=args.output_filename,
-        model_fn=NPowerlawMGaussian,
-        model_params_filename=args.model_params,
-        poisson_mean_filename=args.pmean_cfg,
-        derive_parameters=args.derive_parameters,
-        n_buffer_events=args.n_buffer_events,
-    )
+        generator = NPowerlawMGaussianInjectionGenerator(
+            N_pl=args.n_pl,
+            N_g=args.n_g,
+            use_beta_spin_magnitude=args.add_beta_spin_magnitude,
+            use_spin_magnitude_mixture=args.add_spin_magnitude_mixture,
+            use_truncated_normal_spin_x=args.add_truncated_normal_spin_x,
+            use_truncated_normal_spin_y=args.add_truncated_normal_spin_y,
+            use_truncated_normal_spin_z=args.add_truncated_normal_spin_z,
+            use_chi_eff_mixture=args.add_chi_eff_mixture,
+            use_skew_normal_chi_eff=args.add_skew_normal_chi_eff,
+            use_truncated_normal_chi_p=args.add_truncated_normal_chi_p,
+            use_tilt=args.add_tilt,
+            use_eccentricity_mixture=args.add_eccentricity_mixture,
+            use_eccentricity_powerlaw=args.add_eccentricity_powerlaw,
+            use_powerlaw_redshift=args.add_powerlaw_redshift,
+            use_madau_dickinson_redshift=args.add_madau_dickinson_redshift,
+            use_cos_iota=args.add_cos_iota,
+            use_phi_12=args.add_phi_12,
+            use_polarization_angle=args.add_polarization_angle,
+            use_right_ascension=args.add_right_ascension,
+            use_sin_declination=args.add_sin_declination,
+            use_detection_time=args.add_detection_time,
+            use_phi_1=args.add_phi_1,
+            use_phi_2=args.add_phi_2,
+            use_phi_orb=args.add_phi_orb,
+            use_mean_anomaly=args.add_mean_anomaly,
+            filename=args.output_filename,
+            model_fn=NPowerlawMGaussian,
+            model_params_filename=args.model_params,
+            poisson_mean_filename=args.pmean_cfg,
+            derive_parameters=args.derive_parameters,
+            n_buffer_events=args.n_buffer_events,
+        )
 
-    generator.from_inverse_transform_sampling()
+        generator.from_inverse_transform_sampling()

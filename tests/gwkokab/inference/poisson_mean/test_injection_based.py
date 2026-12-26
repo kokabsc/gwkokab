@@ -11,7 +11,6 @@ from pydantic import ValidationError
 from gwkokab.inference.poisson_mean import InjectionPoissonMean
 from gwkokab.models.utils import JointDistribution, ScaledMixture
 from gwkokab.physics.parameters import Parameters as P
-from gwkokab.utils.logging.exceptions import LoggedValueError
 
 
 PARAMETERS = [
@@ -69,7 +68,7 @@ def test_a_lone_mass_has_no_draw_density(injections_file):
     """The draw density is joint in the two masses, so one of them alone would need the
     other integrated out, which :mod:`gwio` refuses rather than guesses.
     """
-    with pytest.raises(LoggedValueError, match="only defined over one of the pairs"):
+    with pytest.raises(ValueError, match="only defined over one of the pairs"):
         InjectionPoissonMean(
             jrd.key(0),
             [P.REDSHIFT.value, P.PRIMARY_MASS_SOURCE.value],
@@ -212,19 +211,19 @@ def test_derived_parameters_carry_their_jacobian(injections_file):
 
 def test_no_injection_passes_the_threshold(injections_file):
     filename = injections_file(ifar=np.full(8, 0.01))
-    with pytest.raises(LoggedValueError, match="none of the 8 injections"):
+    with pytest.raises(ValueError, match="none of the 8 injections"):
         InjectionPoissonMean(jrd.key(0), PARAMETERS, filename)
 
 
 def test_the_file_is_not_an_injection_setting(injections_file):
-    with pytest.raises(LoggedValueError, match="cannot be set"):
+    with pytest.raises(ValueError, match="cannot be set"):
         InjectionPoissonMean(
             jrd.key(0), PARAMETERS, injections_file(), file="elsewhere.hdf5"
         )
 
 
 def test_a_missing_draw_density_is_rejected(injections_file):
-    with pytest.raises(LoggedValueError, match="without their draw density"):
+    with pytest.raises(ValueError, match="without their draw density"):
         InjectionPoissonMean(jrd.key(0), PARAMETERS, injections_file(), draw_prior=None)
 
 
@@ -232,7 +231,7 @@ def test_a_native_draw_density_is_rejected(injections_file):
     """A density over the Cartesian spins cannot be divided into a population that is
     not written over them.
     """
-    with pytest.raises(LoggedValueError, match="not parameters of the analysis"):
+    with pytest.raises(ValueError, match="not parameters of the analysis"):
         InjectionPoissonMean(
             jrd.key(0),
             PARAMETERS,

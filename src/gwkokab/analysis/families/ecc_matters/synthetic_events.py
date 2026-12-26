@@ -21,7 +21,7 @@ from gwkokab.analysis.synthetic.synthetic_events import (
     injection_generator_parser,
     SyntheticEventsBase,
 )
-from gwkokab.utils.logging.logger import log_info
+from gwkokab.log import run_log
 
 
 def main() -> None:
@@ -35,8 +35,6 @@ def main() -> None:
     parser = injection_generator_parser()
     args = parser.parse_args()
 
-    log_info(start=True)
-
     class EccentricityMattersInjectionGenerator(
         EccentricityMattersCore, SyntheticEventsBase
     ):
@@ -49,15 +47,22 @@ def main() -> None:
 
         pass
 
-    EccentricityMattersInjectionGenerator.init_rng_seed(seed=args.seed)
+    with run_log(
+        "synthetic_events_ecc_matter",
+        seed=args.seed,
+        model_params=args.model_params,
+        pmean_cfg=args.pmean_cfg,
+        output=args.output_filename,
+    ):
+        EccentricityMattersInjectionGenerator.init_rng_seed(seed=args.seed)
 
-    generator = EccentricityMattersInjectionGenerator(
-        filename=args.output_filename,
-        model_fn=EccentricityMattersModel,
-        model_params_filename=args.model_params,
-        poisson_mean_filename=args.pmean_cfg,
-        derive_parameters=args.derive_parameters,
-        n_buffer_events=args.n_buffer_events,
-    )
+        generator = EccentricityMattersInjectionGenerator(
+            filename=args.output_filename,
+            model_fn=EccentricityMattersModel,
+            model_params_filename=args.model_params,
+            poisson_mean_filename=args.pmean_cfg,
+            derive_parameters=args.derive_parameters,
+            n_buffer_events=args.n_buffer_events,
+        )
 
-    generator.from_inverse_transform_sampling()
+        generator.from_inverse_transform_sampling()

@@ -36,7 +36,6 @@ from gwkokab.models.utils import ScaledMixture
 from gwkokab.physics.parameters import default_relation_mesh, Parameters as P
 from gwkokab.utils.io.hdf5 import to_structured
 from gwkokab.utils.io.json_io import read_json
-from gwkokab.utils.logging.exceptions import LoggedUserWarning, LoggedValueError
 
 
 class SyntheticEventsBase(PRNGKeyMixin, ABC):
@@ -166,7 +165,6 @@ class SyntheticEventsBase(PRNGKeyMixin, ABC):
         if count_nonzero < size:
             logger.warning(
                 f"Only {count_nonzero} samples have non-zero selection probability. Consider increasing the buffer size.",
-                LoggedUserWarning,
             )
 
         # Resample based on weights
@@ -182,7 +180,6 @@ class SyntheticEventsBase(PRNGKeyMixin, ABC):
         if np.unique(resample_idx).size < size:
             logger.warning(
                 "Resampling resulted in duplicate indices. Consider increasing the buffer size.",
-                LoggedUserWarning,
             )
 
         return (
@@ -203,7 +200,7 @@ class SyntheticEventsBase(PRNGKeyMixin, ABC):
 
         Raises
         ------
-        LoggedValueError
+        ValueError
             If the drawn size exceeds ``n_buffer_events``, in which case the buffer must be
             enlarged, or if the expected rate is non-positive, which points at a
             misconfigured model or selection function.
@@ -219,14 +216,14 @@ class SyntheticEventsBase(PRNGKeyMixin, ABC):
         size = int(jrd.poisson(self.rng_key, exp_rate))
 
         if size >= self.n_buffer_events:
-            raise LoggedValueError(
+            raise ValueError(
                 f"Number of events to generate are greater than number of buffer events. Number of events to generate: {size}, and number of buffer events: {self.n_buffer_events}. Consider increasing the number of buffer events."
             )
 
         logger.info(f"Expected rate: {exp_rate:.2f} | Realized size: {size}")
 
         if size <= 0:
-            raise LoggedValueError(
+            raise ValueError(
                 f"Population size is {size}. Check your VT or model configs."
             )
 

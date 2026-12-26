@@ -24,7 +24,7 @@ from gwkokab.analysis.inference_io import SamplerConfig
 from gwkokab.analysis.samplers.flowMC_base import flowMC_arg_parser, FlowMCBase
 from gwkokab.analysis.samplers.numpyro_base import NumpyroBase
 from gwkokab.inference.samplers.factory import get_likelihood_fn
-from gwkokab.utils.logging.logger import log_info
+from gwkokab.log import run_log
 
 
 class EccentricityMattersFDiscreteAnalysis(
@@ -66,36 +66,42 @@ def main() -> None:
 
     enable_validation()
 
-    log_info(start=True)
-
-    sampler_cfg = SamplerConfig.read_from_json(args.sampler_cfg)
-
-    likelihood_fn = get_likelihood_fn(
-        sampler_name=sampler_cfg.sampler_name,
-        analysis_type="discrete",
-    )
-
-    AnalysisClass = (
-        EccentricityMattersFDiscreteAnalysis
-        if sampler_cfg.sampler_name == "flowMC"
-        else EccentricityMattersNDiscreteAnalysis
-    )
-
-    AnalysisClass.init_rng_seed(seed=args.seed)
-
-    AnalysisClass(
-        likelihood_fn=likelihood_fn,
-        model=EccentricityMattersModel,
+    with run_log(
+        "discrete_ecc_matters",
+        seed=args.seed,
         data_loader_cfg=args.data_loader_cfg,
-        prior_filename=args.prior_cfg,
-        poisson_mean_filename=args.pmean_cfg,
-        sampler_cfg=sampler_cfg,
-        variance_cut_threshold=args.variance_cut_threshold,
-        analysis_name="ecc_matters",
-        n_buckets=args.n_buckets,
-        threshold=args.threshold,
-        debug_nans=args.debug_nans,
-        profile_memory=args.profile_memory,
-        check_leaks=args.check_leaks,
-        where_fns=None,
-    ).run()
+        prior_cfg=args.prior_cfg,
+        pmean_cfg=args.pmean_cfg,
+        sampler_cfg=args.sampler_cfg,
+    ):
+        sampler_cfg = SamplerConfig.read_from_json(args.sampler_cfg)
+
+        likelihood_fn = get_likelihood_fn(
+            sampler_name=sampler_cfg.sampler_name,
+            analysis_type="discrete",
+        )
+
+        AnalysisClass = (
+            EccentricityMattersFDiscreteAnalysis
+            if sampler_cfg.sampler_name == "flowMC"
+            else EccentricityMattersNDiscreteAnalysis
+        )
+
+        AnalysisClass.init_rng_seed(seed=args.seed)
+
+        AnalysisClass(
+            likelihood_fn=likelihood_fn,
+            model=EccentricityMattersModel,
+            data_loader_cfg=args.data_loader_cfg,
+            prior_filename=args.prior_cfg,
+            poisson_mean_filename=args.pmean_cfg,
+            sampler_cfg=sampler_cfg,
+            variance_cut_threshold=args.variance_cut_threshold,
+            analysis_name="ecc_matters",
+            n_buckets=args.n_buckets,
+            threshold=args.threshold,
+            debug_nans=args.debug_nans,
+            profile_memory=args.profile_memory,
+            check_leaks=args.check_leaks,
+            where_fns=None,
+        ).run()

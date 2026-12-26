@@ -15,7 +15,6 @@ import pytest
 from jax import numpy as jnp
 
 from gwkokab.analysis.data.jenks import pad_and_stack
-from gwkokab.utils.logging.exceptions import LoggedValueError
 
 
 def _unpadded_rows(stacked, mask):
@@ -150,24 +149,24 @@ def test_empty_sequences_return_empty_buckets():
 
 @pytest.mark.parametrize("threshold", [-0.1, 100.1])
 def test_threshold_out_of_range_is_rejected(threshold, ragged):
-    with pytest.raises(LoggedValueError, match="Threshold must be between 0 and 100"):
+    with pytest.raises(ValueError, match="Threshold must be between 0 and 100"):
         pad_and_stack(ragged, threshold=threshold)
 
 
 def test_no_sequences_is_rejected():
-    with pytest.raises(LoggedValueError, match="cannot be empty"):
+    with pytest.raises(ValueError, match="cannot be empty"):
         pad_and_stack()
 
 
 def test_mismatched_lengths_are_rejected(ragged):
-    with pytest.raises(LoggedValueError, match="same length"):
+    with pytest.raises(ValueError, match="same length"):
         pad_and_stack(ragged, ragged[:-1])
 
 
 @pytest.mark.parametrize("n_buckets", [0, -1])
 def test_non_positive_bucket_count_is_rejected(n_buckets, ragged):
     """Too *many* buckets is clamped, but fewer than one has no sensible reading."""
-    with pytest.raises(LoggedValueError, match="must be between 1 and"):
+    with pytest.raises(ValueError, match="must be between 1 and"):
         pad_and_stack(ragged, n_buckets=n_buckets)
 
 

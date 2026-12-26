@@ -125,7 +125,7 @@ from each component and pushing them through the network.
   the `parameters` tuple passed to `read_from_json`, otherwise:
 
   ```text
-  LoggedValueError: Model in ... expects parameters [...], but received [...]. Missing: {...}
+  ValueError: Model in ... expects parameters [...], but received [...]. Missing: {...}
   ```
 
   The order need not match — the estimator permutes columns for you.
@@ -326,21 +326,21 @@ traceable.
 A module that loads but has no such function is rejected before sampling starts:
 
 ```text
-LoggedValueError: The custom module must have a 'custom_poisson_mean_estimator' function.
+ValueError: The custom module must have a 'custom_poisson_mean_estimator' function.
 ```
 
 ## Common errors
 
 | Message | Cause |
 | --- | --- |
-| `LoggedValueError: '...' has 'estimator_type' 'x'; it is one of [...]` | Missing or unrecognised `estimator_type`. |
+| `ValueError: '...' has 'estimator_type' 'x'; it is one of [...]` | Missing or unrecognised `estimator_type`. |
 | `ValidationError: ... Field required` | A required key is missing — `filename` for all four, `python_module_path` and `kwargs` for `custom`. |
 | `ValidationError: ... Extra inputs are not permitted` | A key that belongs to a different `estimator_type`, e.g. `time_scale` on `injection`, an extra argument that should have gone inside `kwargs`, or `far_cut`/`snr_cut`, which are now `injections.detection`. |
-| `LoggedValueError: none of the ... injections in ... is found by ...` | No injection clears the `detection` thresholds. |
-| `LoggedValueError: ... a density is only defined over one of the pairs ...` | The masses of the analysis are not a pair the injection draw density can be carried onto. |
-| `LoggedValueError: Model in ... expects parameters [...] Missing: {...}` | The network was trained on parameters the population model does not provide. |
-| `LoggedImportError: Could not load spec for module at ...` | `python_module_path` is wrong. |
-| `LoggedValueError: The custom module must have a 'custom_poisson_mean_estimator' function.` | The module has no entry point of that name. |
+| `ValueError: none of the ... injections in ... is found by ...` | No injection clears the `detection` thresholds. |
+| `ValueError: ... a density is only defined over one of the pairs ...` | The masses of the analysis are not a pair the injection draw density can be carried onto. |
+| `ValueError: Model in ... expects parameters [...] Missing: {...}` | The network was trained on parameters the population model does not provide. |
+| `ImportError: Could not load spec for module at ...` | `python_module_path` is wrong. |
+| `ValueError: The custom module must have a 'custom_poisson_mean_estimator' function.` | The module has no entry point of that name. |
 
 ## See also
 

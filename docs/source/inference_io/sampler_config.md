@@ -586,7 +586,7 @@ it accepts a path, an open `h5py.File`, or a `h5py.Group`. An HDF5 file whose
 `sampler_cfg/@sampler_name` is neither value raises
 
 ```text
-LoggedValueError: Unsupported or missing sampler_name '...' in HDF5 file.
+ValueError: Unsupported or missing sampler_name '...' in HDF5 file.
 ```
 
 Both concrete classes have their own `read_from_hdf5`, which additionally *checks* that
@@ -595,12 +595,12 @@ the file came from the sampler you expected:
 ```python
 from gwkokab.analysis.inference_io import FlowMCGlobalConfig, NumpyroGlobalConfig
 
-NumpyroGlobalConfig.read_from_hdf5("numpyro_run.hdf5")   # LoggedValueError on a flowMC file
-FlowMCGlobalConfig.read_from_hdf5("flowMC_run.hdf5")     # LoggedValueError on a NumPyro file
+NumpyroGlobalConfig.read_from_hdf5("numpyro_run.hdf5")   # ValueError on a flowMC file
+FlowMCGlobalConfig.read_from_hdf5("flowMC_run.hdf5")     # ValueError on a NumPyro file
 ```
 
 ```text
-LoggedValueError: Expected sampler_name 'numpyro', but got 'flowMC'
+ValueError: Expected sampler_name 'numpyro', but got 'flowMC'
 ```
 
 The NumPyro configuration is stored across two attribute groups, `sampler_cfg/kernel` and
@@ -614,7 +614,7 @@ cfg = SamplerConfig.read_from_json("sampler_cfg.json")
 cfg.write_to_hdf5("inference_data.hdf5", n_dims=8)
 ```
 
-Omitting `n_dims` there raises `LoggedValueError: n_dims must be specified when writing
+Omitting `n_dims` there raises `ValueError: n_dims must be specified when writing
 FlowMC configuration to HDF5.` Reading drops `n_dims` again, so the round trip returns an
 object equal to the original.
 

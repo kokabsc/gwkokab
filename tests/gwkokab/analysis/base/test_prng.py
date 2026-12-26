@@ -12,7 +12,6 @@ from gwkokab.analysis.data.sample_transformer import (
     IdentitySampleTransformer,
     SampleTransformer,
 )
-from gwkokab.utils.logging.exceptions import LoggedValueError
 
 
 @pytest.fixture
@@ -70,11 +69,11 @@ class TestPRNGKeyMixin:
 
     @pytest.mark.parametrize("seed", [1.0, "3", None])
     def test_non_integer_seed_is_rejected(self, keyed, seed):
-        with pytest.raises(LoggedValueError, match="Expected an integer seed"):
+        with pytest.raises(ValueError, match="Expected an integer seed"):
             keyed.init_rng_seed(seed)
 
     def test_negative_seed_is_rejected(self, keyed):
-        with pytest.raises(LoggedValueError, match="non-negative"):
+        with pytest.raises(ValueError, match="non-negative"):
             keyed.init_rng_seed(-1)
 
 

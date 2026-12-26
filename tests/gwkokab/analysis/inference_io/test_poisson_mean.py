@@ -17,7 +17,6 @@ from gwkokab.analysis.inference_io._poisson_mean import (
     NeuralVolumeTimeSensitivityPoissonMeanLoader,
 )
 from gwkokab.physics.parameters import Parameters as P
-from gwkokab.utils.logging.exceptions import LoggedImportError, LoggedValueError
 
 
 PARAMETERS = (P.REDSHIFT.value, P.PRIMARY_MASS_SOURCE.value)
@@ -58,13 +57,13 @@ def test_unknown_estimator_type(tmp_path):
     config = _write_config(
         tmp_path, {"estimator_type": "telepathy", "filename": "unused.hdf5"}
     )
-    with pytest.raises(LoggedValueError, match="'estimator_type' 'telepathy'"):
+    with pytest.raises(ValueError, match="'estimator_type' 'telepathy'"):
         PoissonMeanEstimationLoader.read_from_json(config, jrd.key(0), PARAMETERS)
 
 
 def test_missing_estimator_type(tmp_path):
     config = _write_config(tmp_path, {"filename": "unused.hdf5"})
-    with pytest.raises(LoggedValueError, match="'estimator_type' None"):
+    with pytest.raises(ValueError, match="'estimator_type' None"):
         PoissonMeanEstimationLoader.read_from_json(config, jrd.key(0), PARAMETERS)
 
 
@@ -77,7 +76,7 @@ def test_the_parameters_are_stated_once(tmp_path):
             "parameters": ["redshift"],
         },
     )
-    with pytest.raises(LoggedValueError, match="stated in one place"):
+    with pytest.raises(ValueError, match="stated in one place"):
         PoissonMeanEstimationLoader.read_from_json(config, jrd.key(0), PARAMETERS)
 
 
@@ -234,7 +233,7 @@ def test_custom_loader_without_the_expected_function(tmp_path):
         },
     )
     loader = PoissonMeanEstimationLoader.read_from_json(config, jrd.key(0), PARAMETERS)
-    with pytest.raises(LoggedValueError, match="custom_poisson_mean_estimator"):
+    with pytest.raises(ValueError, match="custom_poisson_mean_estimator"):
         loader.get_estimators()
 
 
@@ -251,5 +250,5 @@ def test_custom_loader_with_an_unimportable_path(tmp_path):
         },
     )
     loader = PoissonMeanEstimationLoader.read_from_json(config, jrd.key(0), PARAMETERS)
-    with pytest.raises(LoggedImportError, match="Could not load spec"):
+    with pytest.raises(ImportError, match="Could not load spec"):
         loader.get_estimators()

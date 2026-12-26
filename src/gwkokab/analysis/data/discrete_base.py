@@ -29,7 +29,6 @@ from numpyro.distributions import Distribution
 
 from gwkokab.analysis.inference_io import DiscretePELoader, PoissonMeanEstimationLoader
 from gwkokab.physics.parameters import gwio_names
-from gwkokab.utils.logging.exceptions import LoggedUserWarning, LoggedValueError
 
 from ..base.analysis_base import AnalysisBase
 from .jenks import pad_and_stack
@@ -100,14 +99,14 @@ class DiscreteBase(AnalysisBase):
 
         Raises
         ------
-        LoggedValueError
+        ValueError
             If ``analysis_name`` contains anything but letters and underscores, or the
             data loader configuration cannot be read or states ``parameters`` itself.
         ValidationError
             If the data loader configuration is not a valid one.
         """
         if not (all(letter.isalpha() or letter == "_" for letter in analysis_name)):
-            raise LoggedValueError(
+            raise ValueError(
                 "Analysis name must contain only letters and underscores.",
             )
 
@@ -118,7 +117,7 @@ class DiscreteBase(AnalysisBase):
                 data_loader_cfg, parameters=gwio_names(self.parameters)
             )
         except gwio.GWIOError as error:
-            raise LoggedValueError(str(error)) from error
+            raise ValueError(str(error)) from error
         self.threshold = threshold
         self.where_fns = where_fns
 
@@ -156,20 +155,20 @@ class DiscreteBase(AnalysisBase):
 
         Raises
         ------
-        LoggedValueError
+        ValueError
             If :mod:`gwio` refuses the data or the configuration: a missing column, a
             non-finite sample, a prior that is not defined over the parameters.
 
         Warns
         -----
-        LoggedUserWarning
+        UserWarning
             If the requested ``n_buckets`` differs from what the partitioning produced, in
             which case the latter wins.
         """
         try:
             catalog = self.data_loader.load()
         except gwio.GWIOError as error:
-            raise LoggedValueError(str(error)) from error
+            raise ValueError(str(error)) from error
 
         data, log_ref_priors = [], []
         for event in catalog:
@@ -202,7 +201,7 @@ class DiscreteBase(AnalysisBase):
             warnings.warn(
                 f"Specified n_buckets ({self.n_buckets}) differs from partitioning results. "
                 f"Overriding to {overridden_buckets} buckets for computational alignment.",
-                LoggedUserWarning,
+                UserWarning,
             )
             self.n_buckets = overridden_buckets
 

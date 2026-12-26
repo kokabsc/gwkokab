@@ -35,7 +35,6 @@ from gwkokab.inference.poisson_mean import (
     NeuralPdetPoissonMean,
     NeuralVTPoissonMean,
 )
-from gwkokab.utils.logging.exceptions import LoggedImportError, LoggedValueError
 
 
 #: What a Poisson mean loader loads: the log sensitivity function (or :data:`None`),
@@ -230,7 +229,7 @@ class PoissonMeanEstimationLoader(gwio.Loader[ConfigT, Estimators]):
 
         Raises
         ------
-        LoggedValueError
+        ValueError
             If the file cannot be read as a JSON object, has a missing or unrecognised
             ``estimator_type``, or states ``parameters`` itself.
         ValidationError
@@ -240,7 +239,7 @@ class PoissonMeanEstimationLoader(gwio.Loader[ConfigT, Estimators]):
             estimator_type = gwio.read_json(config_path).get("estimator_type")
             loader_class = cls._estimator_loaders.get(estimator_type)
             if loader_class is None:
-                raise LoggedValueError(
+                raise ValueError(
                     f"'{config_path}' has 'estimator_type' {estimator_type!r}; it is "
                     f"one of {sorted(cls._estimator_loaders)}."
                 )
@@ -248,7 +247,7 @@ class PoissonMeanEstimationLoader(gwio.Loader[ConfigT, Estimators]):
                 config_path, key=key, parameters=tuple(str(p) for p in parameters)
             )
         except gwio.GWIOError as error:
-            raise LoggedValueError(str(error)) from error
+            raise ValueError(str(error)) from error
 
     def get_estimators(self) -> Estimators:
         """Build the Poisson mean estimator the configuration describes.
@@ -387,9 +386,9 @@ class CustomPoissonMeanEstimationLoader(
 
         Raises
         ------
-        LoggedImportError
+        ImportError
             If the file at ``python_module_path`` cannot be loaded as a module.
-        LoggedValueError
+        ValueError
             If the module has no ``custom_poisson_mean_estimator`` attribute.
         """
         import importlib.util
@@ -399,7 +398,7 @@ class CustomPoissonMeanEstimationLoader(
             "custom_module", config.python_module_path
         )
         if spec is None or spec.loader is None:
-            raise LoggedImportError(
+            raise ImportError(
                 f"Could not load spec for module at {config.python_module_path}"
             )
 
@@ -407,7 +406,7 @@ class CustomPoissonMeanEstimationLoader(
         spec.loader.exec_module(custom_module)  # type: ignore
 
         if not hasattr(custom_module, "custom_poisson_mean_estimator"):
-            raise LoggedValueError(
+            raise ValueError(
                 "The custom module must have a 'custom_poisson_mean_estimator' function."
             )
         return custom_module.custom_poisson_mean_estimator(

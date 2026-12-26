@@ -39,7 +39,6 @@ from gwkokab.analysis.base.literals import (
 from gwkokab.analysis.inference_io import NumpyroGlobalConfig, NumpyroMCMCConfig
 from gwkokab.models.utils import JointDistribution
 from gwkokab.utils.io.hdf5 import read_from_hdf5, write_to_hdf5
-from gwkokab.utils.logging.exceptions import LoggedUserWarning
 
 
 def _save_inference_data(samples: Any, start_chain_idx: int) -> None:
@@ -116,7 +115,7 @@ def _run_mcmc(
         warnings.warn(
             f"Multiple devices detected ({n_devices}), but chain_method is set to "
             f"'{chain_method}'. Overriding to 'parallel'.",
-            LoggedUserWarning,
+            UserWarning,
         )
         chain_method = "parallel"
     else:

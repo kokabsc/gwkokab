@@ -18,8 +18,6 @@ from typing import Any
 
 import numpy as np
 
-from gwkokab.utils.logging.exceptions import LoggedValueError
-
 from ..coordinates import (
     chi_costilt_to_chiz,
     chi_p_from_components,
@@ -96,7 +94,7 @@ class RelationMesh:
 
         Raises
         ------
-        LoggedValueError
+        ValueError
             If ``func`` cannot accept ``len(inputs)`` positional arguments. Rules are
             applied positionally by :meth:`resolve`, so registering a keyword-only
             function would otherwise fail only once that rule happened to fire.
@@ -111,13 +109,10 @@ class RelationMesh:
             try:
                 signature.bind(*inputs)
             except TypeError as e:
-                raise LoggedValueError(
-                    "Rule for output {} cannot be called with {} positional argument(s): "
-                    "{}. Rules are applied positionally; wrap a keyword-only function "
-                    "before registering it.",
-                    output,
-                    len(inputs),
-                    e,
+                raise ValueError(
+                    f"Rule for output {output} cannot be called with {len(inputs)} "
+                    f"positional argument(s): {e}. Rules are applied positionally; wrap "
+                    "a keyword-only function before registering it."
                 ) from e
 
         self.rules.append((inputs, output, func))

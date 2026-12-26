@@ -12,8 +12,6 @@ from jax import random as jrd
 from jaxtyping import PRNGKeyArray
 from loguru import logger
 
-from gwkokab.utils.logging.exceptions import LoggedValueError
-
 
 class PRNGKeyMixin:
     """Mixin class that provides a random number generator key and seed management for
@@ -69,13 +67,13 @@ class PRNGKeyMixin:
 
         Raises
         ------
-        LoggedValueError
+        ValueError
             If ``seed`` is not an integer, or is negative.
         """
         if not isinstance(seed, int):
-            raise LoggedValueError(f"Expected an integer seed, got {type(seed)}.")
+            raise ValueError(f"Expected an integer seed, got {type(seed)}.")
         if seed < 0:
-            raise LoggedValueError(f"Seed must be a non-negative integer, got {seed}.")
+            raise ValueError(f"Seed must be a non-negative integer, got {seed}.")
         logger.info(f"Initializing the random number generator key with seed {seed}.")
         key = jrd.key(seed)
         cls._rng_key = key
