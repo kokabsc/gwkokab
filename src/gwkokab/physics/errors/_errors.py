@@ -8,7 +8,7 @@ The synthetic-data CLIs draw a true population with
 samples using the functions here. Every error model shares the same call signature --
 the true value(s), the number of samples to draw, a PRNG key, the ``estimates``
 dictionary of parameters blurred so far, and the event SNR ``rho`` -- so that
-:attr:`~gwkokab.analysis.core.synthetic_pe.SyntheticDiscretePE.error_function_registry` can wire them to
+:attr:`~gwkokab.analysis.synthetic.synthetic_pe.SyntheticDiscretePE.error_function_registry` can wire them to
 parameters by name. Errors scale as :math:`1/\rho`, so louder events get tighter
 posteriors.
 

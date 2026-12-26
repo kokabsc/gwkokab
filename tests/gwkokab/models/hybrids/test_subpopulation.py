@@ -4,7 +4,7 @@
 """Unit tests for :mod:`gwkokab.models.hybrids._subpopulation`.
 
 The hyper-parameter names this family consumes are enumerated by
-:class:`~gwkokab.analysis.subpopulation.common.SubPopulationModelCore`, so the tests
+:class:`~gwkokab.analysis.families.subpopulation.common.SubPopulationModelCore`, so the tests
 below drive the model through that list. That keeps the fixtures honest and turns any
 drift between the model factory and its analysis front-end into a failure.
 """
@@ -15,7 +15,7 @@ import pytest
 from jax import numpy as jnp
 from numpy.testing import assert_allclose
 
-from gwkokab.analysis.subpopulation.common import SubPopulationModelCore
+from gwkokab.analysis.families.subpopulation.common import SubPopulationModelCore
 from gwkokab.models import SubPopulationModel
 from gwkokab.models.utils import ScaledMixture
 

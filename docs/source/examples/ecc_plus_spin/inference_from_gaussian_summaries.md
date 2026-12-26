@@ -241,7 +241,7 @@ reads the `samples` dataset of two of them and draws a corner plot against the i
 truth:
 
 ```python
-from gwkokab.analysis.core.utils import read_from_hdf5
+from gwkokab.analysis.base.prng import read_from_hdf5
 
 DISCRETE = read_from_hdf5("discrete_flowMC/inference_data.hdf5", "samples")
 ANALYTICAL_GWALK = read_from_hdf5(
@@ -301,8 +301,8 @@ First, evaluate the model on a grid for a subset of posterior samples with
 [`generate_probs.py`](https://github.com/kokabsc/gwkokab/blob/main/docs/source/examples/ecc_plus_spin/generate_probs.py):
 
 ```python
-from gwkokab.analysis.n_pls_m_gs.common import NPowerlawMGaussianCore
-from gwkokab.analysis.utils.marginals import generate_marginal_probs
+from gwkokab.analysis.families.n_pls_m_gs.common import NPowerlawMGaussianCore
+from gwkokab.analysis.report.marginals import generate_marginal_probs
 from gwkokab.physics.parameters import Parameters as P
 
 generate_marginal_probs(
@@ -345,7 +345,7 @@ Second, plot those marginals with their credible bands using
 [`marginal_plots.py`](https://github.com/kokabsc/gwkokab/blob/main/docs/source/examples/ecc_plus_spin/marginal_plots.py):
 
 ```python
-from gwkokab.analysis.utils.marginals import plot_marginal_with_intervals, PlotStyle
+from gwkokab.analysis.report.marginals import plot_marginal_with_intervals, PlotStyle
 
 plot_marginal_with_intervals(
     ax=ax_m1,

@@ -4,7 +4,7 @@ Every GWKokab analysis is assembled from a handful of JSON files. Nothing about 
 analysis is hard-coded: which event files to read, how to undo the parameter-estimation
 prior, how the expected number of detections is computed, and how the sampler is driven
 are all described by JSON and parsed by
-[`gwkokab.analysis.core.inference_io`](https://gwkokab.readthedocs.io/en/latest/autoapi/gwkokab/analysis/core/inference_io/index.html).
+[`gwkokab.analysis.inference_io`](https://gwkokab.readthedocs.io/en/latest/autoapi/gwkokab/analysis/core/inference_io/index.html).
 
 This section documents each of those interfaces from the point of view of the file on
 disk: what keys it accepts, what they mean, what the defaults are, and what happens when
@@ -101,7 +101,7 @@ at a JSON file directly, which is the fastest way to check that a configuration 
 you meant before committing to a multi-hour run:
 
 ```python
-from gwkokab.analysis.core.inference_io import DiscretePELoader
+from gwkokab.analysis.inference_io import DiscretePELoader
 
 loader = DiscretePELoader.from_json(
     "data_loader_cfg.json",

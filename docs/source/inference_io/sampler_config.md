@@ -9,7 +9,7 @@ object.
 It is not a model of its own — you never instantiate it — but a pair of static methods:
 
 ```python
-from gwkokab.analysis.core.inference_io import SamplerConfig
+from gwkokab.analysis.inference_io import SamplerConfig
 
 cfg = SamplerConfig.read_from_json("sampler_cfg.json")
 print(type(cfg).__name__)   # NumpyroGlobalConfig  or  FlowMCGlobalConfig
@@ -97,7 +97,7 @@ whose documentation is the authority on what each parameter does; the notes belo
 about what they mean for a population-inference run.
 
 ```python
-from gwkokab.analysis.core.inference_io import SamplerConfig
+from gwkokab.analysis.inference_io import SamplerConfig
 
 cfg = SamplerConfig.read_from_json("sampler_cfg.json")
 print(cfg.mcmc.num_samples, cfg.kernel.dense_mass)
@@ -336,7 +336,7 @@ configuration it is flat — no `kernel` or `mcmc` sub-blocks — and every key 
 ```
 
 ```python
-from gwkokab.analysis.core.inference_io import SamplerConfig
+from gwkokab.analysis.inference_io import SamplerConfig
 
 cfg = SamplerConfig.read_from_json("sampler_cfg.json")
 print(type(cfg).__name__, cfg.n_chains)
@@ -575,7 +575,7 @@ under the `sampler_cfg` group, so a result file is self-describing. `SamplerConf
 that back with the same dispatch on `sampler_name`:
 
 ```python
-from gwkokab.analysis.core.inference_io import SamplerConfig
+from gwkokab.analysis.inference_io import SamplerConfig
 
 cfg = SamplerConfig.read_from_hdf5("inference_data.hdf5")
 print(cfg.model_dump())
@@ -593,7 +593,7 @@ Both concrete classes have their own `read_from_hdf5`, which additionally *check
 the file came from the sampler you expected:
 
 ```python
-from gwkokab.analysis.core.inference_io import FlowMCGlobalConfig, NumpyroGlobalConfig
+from gwkokab.analysis.inference_io import FlowMCGlobalConfig, NumpyroGlobalConfig
 
 NumpyroGlobalConfig.read_from_hdf5("numpyro_run.hdf5")   # LoggedValueError on a flowMC file
 FlowMCGlobalConfig.read_from_hdf5("flowMC_run.hdf5")     # LoggedValueError on a NumPyro file

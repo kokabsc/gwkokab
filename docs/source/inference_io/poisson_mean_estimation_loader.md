@@ -42,7 +42,7 @@ parameters the population model works in:
 
 ```python
 import jax.random as jrd
-from gwkokab.analysis.core.inference_io import PoissonMeanEstimationLoader
+from gwkokab.analysis.inference_io import PoissonMeanEstimationLoader
 
 loader = PoissonMeanEstimationLoader.read_from_json(
     "pmean_cfg.json",

@@ -22,7 +22,7 @@ import h5py
 import numpy as np
 from loguru import logger
 
-from gwkokab.analysis.utils.literals import (
+from gwkokab.analysis.base.literals import (
     CHAIN_GROUP_FORMAT,
     INFERENCE_OUTPUT_FILENAME,
     SAMPLES_GROUP_NAME,

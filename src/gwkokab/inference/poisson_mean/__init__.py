@@ -18,7 +18,7 @@ variance of that estimate. They differ only in how the sensitivity enters:
   campaign, read by :mod:`gwio`.
 
 Estimators are selected from ``pmean_cfg.json`` through
-:mod:`gwkokab.analysis.core.inference_io`, which also supports a ``custom`` loader for
+:mod:`gwkokab.analysis.inference_io`, which also supports a ``custom`` loader for
 an estimator supplied by file path. A new estimator is a subclass of
 :class:`PoissonMeanEstimator`, or of :class:`NeuralPoissonMean` when it is another
 reading of a network's output.

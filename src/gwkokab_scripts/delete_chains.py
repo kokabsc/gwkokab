@@ -29,7 +29,7 @@ def _delete_chains(
 ) -> None:
     import numpy as np
 
-    from gwkokab.analysis.utils.literals import SAMPLES_GROUP_NAME
+    from gwkokab.analysis.base.literals import SAMPLES_GROUP_NAME
 
     samples = f[SAMPLES_GROUP_NAME][()]
     del f[SAMPLES_GROUP_NAME]

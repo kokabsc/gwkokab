@@ -36,7 +36,7 @@ event, read its samples from the default dataset, keep all of them, and assume a
 reference prior.
 
 ```python
-from gwkokab.analysis.core.inference_io import DiscretePELoader
+from gwkokab.analysis.inference_io import DiscretePELoader
 
 loader = DiscretePELoader.from_json(
     "data_loader_cfg.json",

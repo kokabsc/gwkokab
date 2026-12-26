@@ -6,7 +6,7 @@ import numpy as np
 from matplotlib import pyplot as plt
 from numpyro.distributions import TruncatedNormal
 
-from gwkokab.analysis.utils.marginals import plot_marginal_with_intervals, PlotStyle
+from gwkokab.analysis.report.marginals import plot_marginal_with_intervals, PlotStyle
 from gwkokab.models import PowerlawPrimaryMassRatio
 from gwkokab.models.transformations import (
     PrimaryMassAndMassRatioToComponentMassesTransform,

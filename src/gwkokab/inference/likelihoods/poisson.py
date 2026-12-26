@@ -201,7 +201,7 @@ class DiscretePoissonLikelihood(PoissonLikelihood):
         \frac{\rho(\lambda_{n,i}\mid\Lambda)}{\pi_{n,i}}
 
     Events are processed in buckets of similar sample count -- see
-    :mod:`gwkokab.analysis.utils.jenks` -- so each bucket is one padded, rectangular
+    :mod:`gwkokab.analysis.data.jenks` -- so each bucket is one padded, rectangular
     array. Padding is masked out twice over: the padded coordinates are replaced by a
     point known to be in the support before the model is evaluated, so no NaN is
     produced, and their contributions are then masked to :math:`-\infty` so they add

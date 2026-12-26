@@ -8,7 +8,7 @@ specified :class:`~numpyro.distributions.Distribution`. Here a marginal may inst
 a :class:`jax.tree_util.Partial` that is only turned into a distribution once the
 values it depends on are known -- which is what makes a prior's own hyper-parameters
 samplable. See the *lazy prior* case in
-:func:`gwkokab.analysis.utils.priors.get_processed_priors`.
+:func:`gwkokab.analysis.hyperparameters.priors.get_processed_priors`.
 """
 
 import warnings
@@ -157,7 +157,7 @@ class LazyJointDistribution(Distribution):
     The analysis layer builds one of these whenever ``prior_cfg.json`` contains a *lazy
     prior* -- a prior whose own hyper-parameters are sampled rather than fixed. The
     topological sort and cycle check happen in
-    :func:`~gwkokab.analysis.core.analysis_base._classify_model_parameters`.
+    :func:`~gwkokab.analysis.base.analysis_base._classify_model_parameters`.
 
     The marginals are held in ``marginal_distributions`` in event order, with
     ``shaped_values`` recording where each one sits on the event axis -- an ``int`` index
