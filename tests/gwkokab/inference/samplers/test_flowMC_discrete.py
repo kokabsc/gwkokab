@@ -6,7 +6,7 @@
 flowMC hands the log-posterior a flat parameter vector plus a data dict, and expects a
 finite scalar or ``-inf`` back — never a NaN, which would poison every walker. The
 tests below pin down the three jobs the wrapper does on top of
-:class:`~gwkokab.inference.poissonlikelihood_utils.DiscretePoissonLikelihood`:
+:class:`~gwkokab.inference.likelihoods.poisson.DiscretePoissonLikelihood`:
 mapping the vector onto model keyword arguments, adding the prior, and sanitising the
 result.
 """

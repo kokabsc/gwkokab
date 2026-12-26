@@ -6,8 +6,8 @@
 Every loader here is a :class:`gwio.Loader` whose ``load`` builds a Poisson mean
 estimator, and every configuration a :class:`gwio.LoaderConfig`. The file's
 ``estimator_type`` picks one of four loaders, each of which validates the knobs its
-estimator accepts and then calls into :mod:`gwkokab.poisson_mean`. The ``custom`` loader
-is the escape hatch: it imports a Python file by path and calls its
+estimator accepts and then calls into :mod:`gwkokab.inference.poisson_mean`. The
+``custom`` loader is the escape hatch: it imports a Python file by path and calls its
 ``custom_poisson_mean_estimator(key, parameters, filename, **kwargs)``, so an estimator
 can be supplied without modifying the package.
 
@@ -34,7 +34,7 @@ import gwio
 from jaxtyping import Array, PRNGKeyArray
 from pydantic import Field, field_validator, PositiveFloat, PositiveInt
 
-from gwkokab.poisson_mean import (
+from gwkokab.inference.poisson_mean import (
     InjectionPoissonMean,
     NeuralPdetPoissonMean,
     NeuralVTPoissonMean,
@@ -263,7 +263,7 @@ class PoissonMeanEstimationLoader(gwio.Loader[ConfigT, Estimators]):
         -------
         Estimators
             The log sensitivity function (or :data:`None`), the estimator, and the extra
-            arguments to splat into it. See :mod:`gwkokab.poisson_mean`.
+            arguments to splat into it. See :mod:`gwkokab.inference.poisson_mean`.
         """
         return self.load()
 
@@ -274,7 +274,7 @@ class NeuralVolumeTimeSensitivityPoissonMeanLoader(
     """Loader for ``estimator_type: "neural_vt"`` -- a neural sensitive volume-time
     regressor.
 
-    Validates the knobs of :class:`~gwkokab.poisson_mean.NeuralVTPoissonMean` and builds
+    Validates the knobs of :class:`~gwkokab.inference.poisson_mean.NeuralVTPoissonMean` and builds
     it.
     """
 
@@ -282,12 +282,13 @@ class NeuralVolumeTimeSensitivityPoissonMeanLoader(
     estimator_type = "neural_vt"
 
     def load(self) -> Estimators:
-        """Build the estimator, a :class:`~gwkokab.poisson_mean.NeuralVTPoissonMean`.
+        """Build the estimator, a
+        :class:`~gwkokab.inference.poisson_mean.NeuralVTPoissonMean`.
 
         Returns
         -------
         Estimators
-            The triple described in :mod:`gwkokab.poisson_mean`.
+            The triple described in :mod:`gwkokab.inference.poisson_mean`.
         """
         config = self.config
         return NeuralVTPoissonMean(
@@ -306,7 +307,7 @@ class NeuralVolumeProbabilityOfDetectionPoissonMeanLoader(
     """Loader for ``estimator_type: "neural_pdet"`` -- a neural detection-probability
     regressor.
 
-    Validates the knobs of :class:`~gwkokab.poisson_mean.NeuralPdetPoissonMean` and
+    Validates the knobs of :class:`~gwkokab.inference.poisson_mean.NeuralPdetPoissonMean` and
     builds it.
     """
 
@@ -314,12 +315,13 @@ class NeuralVolumeProbabilityOfDetectionPoissonMeanLoader(
     estimator_type = "neural_pdet"
 
     def load(self) -> Estimators:
-        """Build the estimator, a :class:`~gwkokab.poisson_mean.NeuralPdetPoissonMean`.
+        """Build the estimator, a
+        :class:`~gwkokab.inference.poisson_mean.NeuralPdetPoissonMean`.
 
         Returns
         -------
         Estimators
-            The triple described in :mod:`gwkokab.poisson_mean`.
+            The triple described in :mod:`gwkokab.inference.poisson_mean`.
         """
         config = self.config
         return NeuralPdetPoissonMean(
@@ -335,7 +337,7 @@ class NeuralVolumeProbabilityOfDetectionPoissonMeanLoader(
 class GWTCInjectionLoader(PoissonMeanEstimationLoader[InjectionPoissonMeanConfig]):
     """Loader for ``estimator_type: "injection"`` -- reweighted sensitivity injections.
 
-    Validates the knobs of :class:`~gwkokab.poisson_mean.InjectionPoissonMean` and
+    Validates the knobs of :class:`~gwkokab.inference.poisson_mean.InjectionPoissonMean` and
     builds it; the injection file itself is read by :class:`gwio.LVKInjectionLoader`.
     """
 
@@ -343,12 +345,13 @@ class GWTCInjectionLoader(PoissonMeanEstimationLoader[InjectionPoissonMeanConfig
     estimator_type = "injection"
 
     def load(self) -> Estimators:
-        """Build the estimator, a :class:`~gwkokab.poisson_mean.InjectionPoissonMean`.
+        """Build the estimator, a
+        :class:`~gwkokab.inference.poisson_mean.InjectionPoissonMean`.
 
         Returns
         -------
         Estimators
-            The triple described in :mod:`gwkokab.poisson_mean`.
+            The triple described in :mod:`gwkokab.inference.poisson_mean`.
 
         Raises
         ------
@@ -383,7 +386,7 @@ class CustomPoissonMeanEstimationLoader(
         Returns
         -------
         Estimators
-            The triple described in :mod:`gwkokab.poisson_mean`, as the custom function
+            The triple described in :mod:`gwkokab.inference.poisson_mean`, as the custom function
             returns it.
 
         Raises

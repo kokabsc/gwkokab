@@ -3,7 +3,7 @@
 
 r"""Poisson mean from a neural detection-probability regressor.
 
-Like :mod:`~gwkokab.poisson_mean._neural_vt`, but the network predicts the detection
+Like :mod:`~gwkokab.inference.poisson_mean._neural_vt`, but the network predicts the detection
 probability :math:`p_{\text{det}}` rather than the sensitive volume-time, so the
 redshift-dependent volume factor is not already folded in. When a component carries
 a :class:`~gwkokab.models.redshift.PowerlawRedshiftModel`, its normalisation --
@@ -17,8 +17,9 @@ which is the comoving volume-time integral -- is multiplied back in explicitly:
 from jax import numpy as jnp
 from jaxtyping import Array
 
-from ..models import PowerlawRedshiftModel
-from ..models.utils import JointDistribution, ScaledMixture
+from gwkokab.models import PowerlawRedshiftModel
+from gwkokab.models.utils import JointDistribution, ScaledMixture
+
 from ._base import NeuralPoissonMean
 
 
@@ -30,7 +31,7 @@ class NeuralPdetPoissonMean(NeuralPoissonMean):
 
     The network predicts :math:`p_{\text{det}}` itself, so this class takes its
     logarithm and restores the comoving volume-time factor per component. See
-    :class:`~gwkokab.poisson_mean._base.NeuralPoissonMean` for the constructor
+    :class:`~gwkokab.inference.poisson_mean._base.NeuralPoissonMean` for the constructor
     arguments and the estimate itself.
     """
 

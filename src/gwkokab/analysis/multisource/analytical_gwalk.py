@@ -24,7 +24,7 @@ from gwkokab.analysis.core.flowMC_base import FlowMCBase
 from gwkokab.analysis.core.inference_io import SamplerConfig
 from gwkokab.analysis.core.numpyro_base import NumpyroBase
 from gwkokab.analysis.multisource.common import model_arg_parser, MultiSourceModelCore
-from gwkokab.inference.factory import get_likelihood_fn
+from gwkokab.inference.samplers.factory import get_likelihood_fn
 from gwkokab.models import MultiSourceModel
 from gwkokab.utils.logging.logger import log_info
 

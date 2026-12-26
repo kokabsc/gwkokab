@@ -4,8 +4,8 @@
 """FlowMC log-posterior over per-event posterior samples.
 
 The (flowMC, discrete) cell of the likelihood matrix:
-:class:`~gwkokab.inference.base.FlowMCPoissonLikelihood` supplies the sampler side and
-:class:`~gwkokab.inference.poissonlikelihood_utils.DiscretePoissonLikelihood` the data
+:class:`~gwkokab.inference.samplers.base.FlowMCPoissonLikelihood` supplies the sampler side and
+:class:`~gwkokab.inference.likelihoods.poisson.DiscretePoissonLikelihood` the data
 side. This module only fixes that pairing and the constructor signature the analysis
 drivers call.
 """
@@ -16,8 +16,8 @@ from typing import Dict, List, Optional, Tuple
 from jaxtyping import Array
 from numpyro.distributions import Distribution
 
-from gwkokab.inference.base import FlowMCPoissonLikelihood
-from gwkokab.inference.poissonlikelihood_utils import DiscretePoissonLikelihood
+from gwkokab.inference.likelihoods.poisson import DiscretePoissonLikelihood
+from gwkokab.inference.samplers.base import FlowMCPoissonLikelihood
 from gwkokab.models.utils import JointDistribution
 
 
@@ -46,7 +46,7 @@ class FlowMCDiscretePoissonLikelihood(FlowMCPoissonLikelihood):
         the ordering recorded as ``variables_index`` in the output HDF5.
     poisson_mean_estimator : Callable
         Estimator of :math:`\mu(\Lambda)`, returning ``(mean, variance)``. See
-        :mod:`gwkokab.poisson_mean`.
+        :mod:`gwkokab.inference.poisson_mean`.
     where_fns : Optional[List[Callable[..., Array]]]
         Extra validity predicates on the hyper-parameters, beyond the prior support.
         Points failing any of them get :math:`-\infty`. :data:`None` skips the check
@@ -55,7 +55,7 @@ class FlowMCDiscretePoissonLikelihood(FlowMCPoissonLikelihood):
         Hyper-parameters frozen by the prior configuration rather than sampled.
     variance_cut_threshold : Optional[float]
         Threshold above which the Monte Carlo variance of the estimate is penalised by
-        :func:`~gwkokab.inference.poissonlikelihood_utils.variance_tapering_fn`.
+        :func:`~gwkokab.inference.likelihoods.poisson.variance_tapering_fn`.
         :data:`None` disables the penalty.
     """
 

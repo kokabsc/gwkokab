@@ -1,7 +1,7 @@
 # Copyright 2023 The GWKokab Authors
 # SPDX-License-Identifier: Apache-2.0
 
-"""Tests for :func:`gwkokab.inference.factory.get_likelihood_fn`.
+"""Tests for :func:`gwkokab.inference.samplers.factory.get_likelihood_fn`.
 
 The factory is the single place where the (sampler backend x data representation) matrix
 is resolved, and it is called with strings read straight out of user JSON, so both the
@@ -16,7 +16,7 @@ from gwkokab.inference import (
     NumpyroAnalyticalGWalkPoissonLikelihood,
     NumpyroDiscretePoissonLikelihood,
 )
-from gwkokab.inference.factory import get_likelihood_fn
+from gwkokab.inference.samplers.factory import get_likelihood_fn
 from gwkokab.utils.logging.exceptions import LoggedValueError
 
 

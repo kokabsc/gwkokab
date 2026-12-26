@@ -26,10 +26,10 @@ from jax import nn as jnn, numpy as jnp
 from jaxtyping import Array, PRNGKeyArray
 from loguru import logger
 
+from gwkokab.models.utils import ScaledMixture
 from gwkokab.physics.parameters import gwio_names
 from gwkokab.utils.logging.exceptions import LoggedValueError
 
-from ..models.utils import ScaledMixture
 from ._base import PoissonMeanEstimator
 
 

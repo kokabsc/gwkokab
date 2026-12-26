@@ -7,7 +7,7 @@ A sampler does not want a likelihood of a population *model*; it wants something
 can evaluate at a point in hyper-parameter space. The classes here bridge the two, one
 per sampler backend, and are agnostic about the data representation -- that lives
 entirely in the
-:class:`~gwkokab.inference.poissonlikelihood_utils.PoissonLikelihood` they hold:
+:class:`~gwkokab.inference.likelihoods.poisson.PoissonLikelihood` they hold:
 
 - :class:`FlowMCPoissonLikelihood` is a ``log_posterior(x, data)`` callable over a
   flat parameter vector, as flowMC expects.
@@ -28,7 +28,7 @@ from jax import numpy as jnp
 from jaxtyping import Array
 from numpyro.distributions import Distribution
 
-from gwkokab.inference.poissonlikelihood_utils import PoissonLikelihood
+from gwkokab.inference.likelihoods.poisson import PoissonLikelihood
 from gwkokab.models.utils import JointDistribution, LazyJointDistribution
 
 
@@ -61,7 +61,7 @@ class SamplerLikelihood(eqx.Module):
 
     Parameters
     ----------
-    likelihood : ~gwkokab.inference.poissonlikelihood_utils.PoissonLikelihood
+    likelihood : ~gwkokab.inference.likelihoods.poisson.PoissonLikelihood
         The log-likelihood of a population model given the event data.
     dist_fn : Callable[..., Distribution]
         Builds the population model from the sampled variables and the constants.
@@ -127,7 +127,7 @@ class FlowMCPoissonLikelihood(SamplerLikelihood):
 
     Parameters
     ----------
-    likelihood : ~gwkokab.inference.poissonlikelihood_utils.PoissonLikelihood
+    likelihood : ~gwkokab.inference.likelihoods.poisson.PoissonLikelihood
         The log-likelihood of a population model given the event data.
     dist_fn : Callable[..., Distribution]
         Builds the population model from the sampled variables and the constants.
@@ -204,7 +204,7 @@ class FlowMCPoissonLikelihood(SamplerLikelihood):
             The flat parameter vector.
         data : Dict[str, Any]
             The event data: ``pmean_kwargs`` plus whatever the likelihood's
-            :meth:`~gwkokab.inference.poissonlikelihood_utils.PoissonLikelihood.events_log_likelihood`
+            :meth:`~gwkokab.inference.likelihoods.poisson.PoissonLikelihood.events_log_likelihood`
             takes.
 
         Returns
@@ -277,7 +277,7 @@ class NumpyroPoissonLikelihood(SamplerLikelihood):
 
     Parameters
     ----------
-    likelihood : ~gwkokab.inference.poissonlikelihood_utils.PoissonLikelihood
+    likelihood : ~gwkokab.inference.likelihoods.poisson.PoissonLikelihood
         The log-likelihood of a population model given the event data.
     dist_fn : Callable[..., Distribution]
         Builds the population model from the sampled variables and the constants.
@@ -411,7 +411,7 @@ class NumpyroPoissonLikelihood(SamplerLikelihood):
         ----------
         **data : Any
             The event data: ``pmean_kwargs`` plus whatever the likelihood's
-            :meth:`~gwkokab.inference.poissonlikelihood_utils.PoissonLikelihood.events_log_likelihood`
+            :meth:`~gwkokab.inference.likelihoods.poisson.PoissonLikelihood.events_log_likelihood`
             takes.
 
         Returns

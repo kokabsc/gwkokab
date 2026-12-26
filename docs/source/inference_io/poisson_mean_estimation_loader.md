@@ -315,7 +315,7 @@ def custom_poisson_mean_estimator(key, parameters, filename, **kwargs):
 ```
 
 The estimator can equally be a class: subclass
-`gwkokab.poisson_mean.PoissonMeanEstimator`, implement `__call__`, and return
+`gwkokab.inference.poisson_mean.PoissonMeanEstimator`, implement `__call__`, and return
 `MyEstimator(...).get_estimators()`, which builds the same three-tuple.
 
 The first element is a log-selection function or `None`; the second is the estimator; the

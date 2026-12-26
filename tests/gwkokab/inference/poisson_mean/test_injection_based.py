@@ -8,9 +8,9 @@ from jax import numpy as jnp, random as jrd
 from numpyro.distributions import Uniform
 from pydantic import ValidationError
 
+from gwkokab.inference.poisson_mean import InjectionPoissonMean
 from gwkokab.models.utils import JointDistribution, ScaledMixture
 from gwkokab.physics.parameters import Parameters as P
-from gwkokab.poisson_mean import InjectionPoissonMean
 from gwkokab.utils.logging.exceptions import LoggedValueError
 
 

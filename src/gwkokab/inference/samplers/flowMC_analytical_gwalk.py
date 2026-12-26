@@ -4,7 +4,7 @@
 """FlowMC log-posterior over per-event Gaussian summaries.
 
 The counterpart of
-:mod:`~gwkokab.inference.flowMC_discrete_poisson_likelihood` for the analytical
+:mod:`~gwkokab.inference.samplers.flowMC_discrete` for the analytical
 GWalk data representation, where each event is a mean and covariance rather than a
 cloud of posterior samples.
 """
@@ -15,8 +15,8 @@ from typing import Any, Dict, Optional, Tuple
 from jaxtyping import Array
 from numpyro.distributions import Distribution
 
-from gwkokab.inference.base import FlowMCPoissonLikelihood
-from gwkokab.inference.poissonlikelihood_utils import AnalyticalGWalkPoissonLikelihood
+from gwkokab.inference.likelihoods.poisson import AnalyticalGWalkPoissonLikelihood
+from gwkokab.inference.samplers.base import FlowMCPoissonLikelihood
 from gwkokab.models.utils import JointDistribution
 
 
@@ -48,10 +48,10 @@ class FlowMCAnalyticalGWalkPoissonLikelihood(FlowMCPoissonLikelihood):
         the ordering recorded as ``variables_index`` in the output HDF5.
     poisson_mean_estimator : Callable
         Estimator of :math:`\mu(\Lambda)`, returning ``(mean, variance)``. See
-        :mod:`gwkokab.poisson_mean`.
+        :mod:`gwkokab.inference.poisson_mean`.
     variance_cut_threshold : Optional[float]
         Threshold above which the Monte Carlo variance of the estimate is penalised by
-        :func:`~gwkokab.inference.poissonlikelihood_utils.variance_tapering_fn`.
+        :func:`~gwkokab.inference.likelihoods.poisson.variance_tapering_fn`.
         :data:`None` disables the penalty.
     """
 

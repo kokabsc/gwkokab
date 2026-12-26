@@ -71,7 +71,7 @@ class DiscreteBase(AnalysisBase):
         ----------
         likelihood_fn : Callable[..., Callable[..., Array]]
             Likelihood factory, as returned by
-            :func:`~gwkokab.inference.factory.get_likelihood_fn`.
+            :func:`~gwkokab.inference.samplers.factory.get_likelihood_fn`.
         model : Union[Distribution, Callable[..., Distribution]]
             The population model, or a factory that builds it from hyper-parameters.
         where_fns : Optional[List[Callable[..., Array]]]

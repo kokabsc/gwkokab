@@ -17,13 +17,13 @@ from jax import numpy as jnp, random as jrd
 from numpyro.distributions import Uniform
 
 from gwkokab.inference import DiscretePoissonLikelihood
-from gwkokab.models.utils import JointDistribution, ScaledMixture
-from gwkokab.physics.parameters import Parameters as P
-from gwkokab.poisson_mean import (
+from gwkokab.inference.poisson_mean import (
     NeuralPoissonMean,
     NeuralVTPoissonMean,
     PoissonMeanEstimator,
 )
+from gwkokab.models.utils import JointDistribution, ScaledMixture
+from gwkokab.physics.parameters import Parameters as P
 
 
 PARAMETERS = [P.PRIMARY_MASS_SOURCE.value, P.SECONDARY_MASS_SOURCE.value]

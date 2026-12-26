@@ -7,17 +7,17 @@ backend and analysis type.
 
 from typing import Literal, Type
 
-from gwkokab.inference.base import SamplerLikelihood
-from gwkokab.inference.flowMC_analytical_gwalk_poisson_likelihood import (
+from gwkokab.inference.samplers.base import SamplerLikelihood
+from gwkokab.inference.samplers.flowMC_analytical_gwalk import (
     FlowMCAnalyticalGWalkPoissonLikelihood as FlowMCAnalyticalGWalkPoissonLikelihood,
 )
-from gwkokab.inference.flowMC_discrete_poisson_likelihood import (
+from gwkokab.inference.samplers.flowMC_discrete import (
     FlowMCDiscretePoissonLikelihood as FlowMCDiscretePoissonLikelihood,
 )
-from gwkokab.inference.numpyro_analytical_gwalk_poisson_likelihood import (
+from gwkokab.inference.samplers.numpyro_analytical_gwalk import (
     NumpyroAnalyticalGWalkPoissonLikelihood as NumpyroAnalyticalGWalkPoissonLikelihood,
 )
-from gwkokab.inference.numpyro_discrete_poisson_likelihood import (
+from gwkokab.inference.samplers.numpyro_discrete import (
     NumpyroDiscretePoissonLikelihood as NumpyroDiscretePoissonLikelihood,
 )
 from gwkokab.utils.logging.exceptions import LoggedValueError
@@ -42,7 +42,7 @@ def get_likelihood_fn(
 
     Returns
     -------
-    Type[~gwkokab.inference.base.SamplerLikelihood]
+    Type[~gwkokab.inference.samplers.base.SamplerLikelihood]
         The matching likelihood class; instantiating it gives the callable the sampler
         runs.
 

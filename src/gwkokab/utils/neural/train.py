@@ -8,7 +8,7 @@ The ``neural_vt`` and ``neural_pdet`` Poisson-mean estimators consume an
 trip: reading a training set out of HDF5 (:func:`read_data`), building
 (:func:`make_model`) and fitting (:func:`train_regressor`) the network, and
 serialising it in the layout that :func:`load_model` -- and hence
-:mod:`gwkokab.poisson_mean` -- expects.
+:mod:`gwkokab.inference.poisson_mean` -- expects.
 """
 
 from collections.abc import Sequence

@@ -7,11 +7,11 @@ The top-level namespace re-exports the building blocks needed to assemble a
 hierarchical population analysis:
 
 - :mod:`~gwkokab.inference` -- inhomogeneous-Poisson log-likelihoods for the
-  supported sampler backends and data representations.
+  supported sampler backends and data representations, and the selection-function
+  (Poisson mean) estimators.
 - :mod:`~gwkokab.models` -- NumPyro population models, constraints and transforms.
 - :mod:`~gwkokab.physics` -- constants, cosmology, coordinate formulas, parameter
   names and measurement-error models.
-- :mod:`~gwkokab.poisson_mean` -- selection-function (Poisson mean) estimators.
 - :mod:`~gwkokab.utils` -- file I/O, math helpers, and logging-aware exceptions.
 
 The command-line drivers live in :mod:`gwkokab.analysis`; every user-facing entry
@@ -22,7 +22,6 @@ from . import (
     inference as inference,
     models as models,
     physics as physics,
-    poisson_mean as poisson_mean,
     utils as utils,
 )
 from .version import __version__ as __version__

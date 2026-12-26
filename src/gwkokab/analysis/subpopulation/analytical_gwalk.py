@@ -27,7 +27,7 @@ from gwkokab.analysis.subpopulation.common import (
     model_arg_parser,
     SubPopulationModelCore,
 )
-from gwkokab.inference.factory import get_likelihood_fn
+from gwkokab.inference.samplers.factory import get_likelihood_fn
 from gwkokab.models import SubPopulationModel
 from gwkokab.utils.logging.logger import log_info
 

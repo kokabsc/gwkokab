@@ -19,7 +19,7 @@ from jax import numpy as jnp
 from numpyro.distributions import LogNormal, Uniform
 from scipy.special import logsumexp
 
-from gwkokab.inference.poissonlikelihood_utils import (
+from gwkokab.inference.likelihoods.poisson import (
     AnalyticalGWalkPoissonLikelihood,
     DiscretePoissonLikelihood,
     variance_tapering_fn,

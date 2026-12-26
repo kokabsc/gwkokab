@@ -1,29 +1,30 @@
 # Copyright 2023 The GWKokab Authors
 # SPDX-License-Identifier: Apache-2.0
 
-#
-"""Provides essential classes and functions for the inference module."""
+"""Turning a population model and event data into something a sampler can run.
 
-from . import factory as factory
-from .base import (
-    FlowMCPoissonLikelihood as FlowMCPoissonLikelihood,
-    NumpyroPoissonLikelihood as NumpyroPoissonLikelihood,
-    SamplerLikelihood as SamplerLikelihood,
+- :mod:`~gwkokab.inference.likelihoods` -- the inhomogeneous-Poisson log-likelihoods.
+- :mod:`~gwkokab.inference.poisson_mean` -- selection-function (Poisson mean) estimators.
+- :mod:`~gwkokab.inference.samplers` -- the adapters to flowMC and NumPyro.
+"""
+
+from . import (
+    likelihoods as likelihoods,
+    poisson_mean as poisson_mean,
+    samplers as samplers,
 )
-from .flowMC_analytical_gwalk_poisson_likelihood import (
-    FlowMCAnalyticalGWalkPoissonLikelihood as FlowMCAnalyticalGWalkPoissonLikelihood,
-)
-from .flowMC_discrete_poisson_likelihood import (
-    FlowMCDiscretePoissonLikelihood as FlowMCDiscretePoissonLikelihood,
-)
-from .numpyro_analytical_gwalk_poisson_likelihood import (
-    NumpyroAnalyticalGWalkPoissonLikelihood as NumpyroAnalyticalGWalkPoissonLikelihood,
-)
-from .numpyro_discrete_poisson_likelihood import (
-    NumpyroDiscretePoissonLikelihood as NumpyroDiscretePoissonLikelihood,
-)
-from .poissonlikelihood_utils import (
+from .likelihoods import (
     AnalyticalGWalkPoissonLikelihood as AnalyticalGWalkPoissonLikelihood,
     DiscretePoissonLikelihood as DiscretePoissonLikelihood,
     PoissonLikelihood as PoissonLikelihood,
+)
+from .samplers import (
+    factory as factory,
+    FlowMCAnalyticalGWalkPoissonLikelihood as FlowMCAnalyticalGWalkPoissonLikelihood,
+    FlowMCDiscretePoissonLikelihood as FlowMCDiscretePoissonLikelihood,
+    FlowMCPoissonLikelihood as FlowMCPoissonLikelihood,
+    NumpyroAnalyticalGWalkPoissonLikelihood as NumpyroAnalyticalGWalkPoissonLikelihood,
+    NumpyroDiscretePoissonLikelihood as NumpyroDiscretePoissonLikelihood,
+    NumpyroPoissonLikelihood as NumpyroPoissonLikelihood,
+    SamplerLikelihood as SamplerLikelihood,
 )

@@ -7,10 +7,10 @@ import pytest
 from jax import numpy as jnp, random as jrd
 from numpyro.distributions import Independent, Uniform
 
+from gwkokab.inference.poisson_mean import NeuralPdetPoissonMean
 from gwkokab.models import PowerlawRedshiftModel
 from gwkokab.models.utils import JointDistribution, ScaledMixture
 from gwkokab.physics.parameters import Parameters as P
-from gwkokab.poisson_mean import NeuralPdetPoissonMean
 from gwkokab.utils.logging.exceptions import LoggedTypeError, LoggedValueError
 
 

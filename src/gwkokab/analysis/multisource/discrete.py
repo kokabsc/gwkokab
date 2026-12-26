@@ -25,7 +25,7 @@ from gwkokab.analysis.multisource.common import (
     MultiSourceModelCore,
     where_fns_list,
 )
-from gwkokab.inference.factory import get_likelihood_fn
+from gwkokab.inference.samplers.factory import get_likelihood_fn
 from gwkokab.models import MultiSourceModel
 from gwkokab.utils.logging.logger import log_info
 

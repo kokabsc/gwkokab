@@ -106,10 +106,10 @@ class PoissonLikelihood(eqx.Module):
     ----------
     poisson_mean_estimator : Callable
         Estimator of :math:`\mu(\Lambda)`, returning ``(mean, variance)``. See
-        :mod:`gwkokab.poisson_mean`.
+        :mod:`gwkokab.inference.poisson_mean`.
     variance_cut_threshold : Optional[float]
         Threshold above which the Monte Carlo variance of the estimate is penalised by
-        :func:`~gwkokab.inference.poissonlikelihood_utils.variance_tapering_fn`.
+        :func:`~gwkokab.inference.likelihoods.poisson.variance_tapering_fn`.
         :data:`None` disables the penalty.
     """
 
@@ -211,10 +211,10 @@ class DiscretePoissonLikelihood(PoissonLikelihood):
     ----------
     poisson_mean_estimator : Callable
         Estimator of :math:`\mu(\Lambda)`, returning ``(mean, variance)``. See
-        :mod:`gwkokab.poisson_mean`.
+        :mod:`gwkokab.inference.poisson_mean`.
     variance_cut_threshold : Optional[float]
         Threshold above which the Monte Carlo variance of the estimate is penalised by
-        :func:`~gwkokab.inference.poissonlikelihood_utils.variance_tapering_fn`.
+        :func:`~gwkokab.inference.likelihoods.poisson.variance_tapering_fn`.
         :data:`None` disables the penalty.
     """
 
@@ -302,10 +302,10 @@ class AnalyticalGWalkPoissonLikelihood(PoissonLikelihood):
     ----------
     poisson_mean_estimator : Callable
         Estimator of :math:`\mu(\Lambda)`, returning ``(mean, variance)``. See
-        :mod:`gwkokab.poisson_mean`.
+        :mod:`gwkokab.inference.poisson_mean`.
     variance_cut_threshold : Optional[float]
         Threshold above which the Monte Carlo variance of the estimate is penalised by
-        :func:`~gwkokab.inference.poissonlikelihood_utils.variance_tapering_fn`.
+        :func:`~gwkokab.inference.likelihoods.poisson.variance_tapering_fn`.
         :data:`None` disables the penalty.
     """
 

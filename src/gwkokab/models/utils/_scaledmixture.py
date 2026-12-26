@@ -6,8 +6,8 @@
 :class:`ScaledMixture` is the central abstraction of the model layer: because the
 component scales are unnormalised log rates, the mixture integrates to the total merger
 rate rather than to one. That is what lets the Poisson-mean estimators in
-:mod:`gwkokab.poisson_mean` read the expected number of detections straight off the
-model, and hence what lets rates and population shapes be inferred jointly.
+:mod:`gwkokab.inference.poisson_mean` read the expected number of detections straight
+off the model, and hence what lets rates and population shapes be inferred jointly.
 """
 
 from typing import List, Optional

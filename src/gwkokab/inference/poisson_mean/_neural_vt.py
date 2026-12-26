@@ -28,7 +28,7 @@ class NeuralVTPoissonMean(NeuralPoissonMean):
 
     The network predicts :math:`\log VT` directly, so its output is the log
     sensitivity as it stands. See
-    :class:`~gwkokab.poisson_mean._base.NeuralPoissonMean` for the constructor
+    :class:`~gwkokab.inference.poisson_mean._base.NeuralPoissonMean` for the constructor
     arguments and the estimate itself.
     """
 
