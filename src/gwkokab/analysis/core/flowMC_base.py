@@ -50,13 +50,13 @@ from loguru import logger
 
 from gwkokab.analysis.core.analysis_base import analysis_base_arg_parser, AnalysisBase
 from gwkokab.analysis.core.inference_io import FlowMCGlobalConfig
-from gwkokab.analysis.core.utils import write_to_hdf5
 from gwkokab.analysis.utils.literals import (
     CHAIN_GROUP_FORMAT,
     INFERENCE_OUTPUT_FILENAME,
     SAMPLES_GROUP_NAME,
 )
 from gwkokab.models.utils import JointDistribution
+from gwkokab.utils.io.hdf5 import write_to_hdf5
 
 
 # WARNING: do not change anything in this class

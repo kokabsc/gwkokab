@@ -26,9 +26,10 @@ from jax import nn as jnn, numpy as jnp
 from jaxtyping import Array, PRNGKeyArray
 from loguru import logger
 
+from gwkokab.utils.logging.exceptions import LoggedValueError
+
 from ..models.utils import ScaledMixture
 from ..parameters import gwio_names
-from ..utils.exceptions import LoggedValueError
 from ._base import PoissonMeanEstimator
 
 

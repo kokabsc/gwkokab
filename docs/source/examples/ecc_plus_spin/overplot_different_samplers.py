@@ -6,7 +6,7 @@ import glasbey
 import numpy as np
 from matplotlib import pyplot as plt
 
-from gwkokab.analysis.core.utils import read_from_hdf5
+from gwkokab.utils.io.hdf5 import read_from_hdf5
 
 
 use_tex = shutil.which("pdflatex") is not None

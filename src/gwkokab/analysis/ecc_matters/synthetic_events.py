@@ -21,7 +21,7 @@ from gwkokab.analysis.ecc_matters.common import (
     EccentricityMattersCore,
     EccentricityMattersModel,
 )
-from gwkokab.analysis.utils.logger import log_info
+from gwkokab.utils.logging.logger import log_info
 
 
 def main() -> None:

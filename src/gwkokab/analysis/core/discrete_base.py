@@ -33,7 +33,7 @@ from gwkokab.analysis.core.inference_io import (
     PoissonMeanEstimationLoader,
 )
 from gwkokab.parameters import gwio_names
-from gwkokab.utils.exceptions import LoggedUserWarning, LoggedValueError
+from gwkokab.utils.logging.exceptions import LoggedUserWarning, LoggedValueError
 
 from ..utils.jenks import pad_and_stack
 from .analysis_base import AnalysisBase

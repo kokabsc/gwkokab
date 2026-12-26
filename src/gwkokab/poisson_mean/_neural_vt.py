@@ -12,7 +12,7 @@ from the population model itself:
 
 with the average taken over ``num_samples`` draws from each mixture component. The
 :math:`VT` surface is supplied by a network trained with
-:func:`gwkokab.utils.train.train_regressor`.
+:func:`gwkokab.utils.neural.train.train_regressor`.
 """
 
 from jaxtyping import Array

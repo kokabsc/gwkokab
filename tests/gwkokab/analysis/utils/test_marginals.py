@@ -17,7 +17,6 @@ import pytest
 from jax import numpy as jnp
 from numpyro import distributions as dist
 
-from gwkokab.analysis.core.utils import read_attrs_from_hdf5
 from gwkokab.analysis.utils.marginals import (
     calculate_dist_layouts,
     calculate_marginals_over_axes,
@@ -28,6 +27,7 @@ from gwkokab.analysis.utils.marginals import (
 )
 from gwkokab.cosmology import default_cosmology
 from gwkokab.models.utils import JointDistribution
+from gwkokab.utils.io.hdf5 import read_attrs_from_hdf5
 
 
 # No plotting test may try to open a window, on a developer machine or in CI.

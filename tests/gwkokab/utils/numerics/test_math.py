@@ -12,7 +12,7 @@ from jax import numpy as jnp
 from jaxtyping import Array
 from numpy.testing import assert_allclose
 
-from gwkokab.utils.math import (
+from gwkokab.utils.numerics.math import (
     beta_dist_concentrations_to_mean_variance,
     beta_dist_mean_variance_to_concentrations,
     cumtrapz,

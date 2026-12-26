@@ -11,7 +11,7 @@ from gwkokab.models import PowerlawRedshiftModel
 from gwkokab.models.utils import JointDistribution, ScaledMixture
 from gwkokab.parameters import Parameters as P
 from gwkokab.poisson_mean import NeuralPdetPoissonMean
-from gwkokab.utils.exceptions import LoggedTypeError, LoggedValueError
+from gwkokab.utils.logging.exceptions import LoggedTypeError, LoggedValueError
 
 
 NAMES = [P.PRIMARY_MASS_SOURCE.value, P.REDSHIFT.value]

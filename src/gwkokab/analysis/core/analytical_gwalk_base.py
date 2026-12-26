@@ -33,7 +33,7 @@ from gwkokab.analysis.core.inference_io import (
     PoissonMeanEstimationLoader,
 )
 from gwkokab.analysis.core.utils import SampleTransformer
-from gwkokab.utils.exceptions import LoggedValueError
+from gwkokab.utils.logging.exceptions import LoggedValueError
 
 from .analysis_base import analysis_base_arg_parser as guru_parser, AnalysisBase
 

@@ -14,7 +14,7 @@ from gwkokab.constants import SECONDS_PER_YEAR
 def _write_linear_model(
     path: str, names: Sequence[str], coefficients: Sequence[float], bias: float
 ) -> None:
-    r"""Write an HDF5 file readable by :func:`gwkokab.utils.train.load_model` whose MLP
+    r"""Write an HDF5 file readable by :func:`gwkokab.utils.neural.train.load_model` whose MLP
     is exactly the affine map :math:`x \mapsto c \cdot x + b`.
 
     The MLP built by ``load_model`` has a ReLU between its two layers, so the identity is

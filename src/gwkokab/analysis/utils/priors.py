@@ -33,7 +33,7 @@ from numpyro.distributions import constraints, Delta, Distribution
 from numpyro.distributions.util import validate_sample
 
 from gwkokab.analysis.utils.regex import match_all
-from gwkokab.utils.exceptions import (
+from gwkokab.utils.logging.exceptions import (
     LoggedAttributeError,
     LoggedKeyError,
     LoggedValueError,

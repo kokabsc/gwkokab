@@ -22,7 +22,8 @@ from typing import Any, Callable, Dict, Iterable, Set, Tuple
 
 import numpy as np
 
-from .utils.exceptions import LoggedValueError
+from gwkokab.utils.logging.exceptions import LoggedValueError
+
 from .utils.transformations import (
     chi_costilt_to_chiz,
     chi_p_from_components,

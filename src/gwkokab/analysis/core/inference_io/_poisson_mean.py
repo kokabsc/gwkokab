@@ -39,7 +39,7 @@ from gwkokab.poisson_mean import (
     NeuralPdetPoissonMean,
     NeuralVTPoissonMean,
 )
-from gwkokab.utils.exceptions import LoggedImportError, LoggedValueError
+from gwkokab.utils.logging.exceptions import LoggedImportError, LoggedValueError
 
 
 #: What a Poisson mean loader loads: the log sensitivity function (or :data:`None`),

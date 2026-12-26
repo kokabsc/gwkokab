@@ -13,8 +13,8 @@ import warnings
 import pytest
 from loguru import logger
 
-from gwkokab.utils import exceptions
-from gwkokab.utils.exceptions import (
+from gwkokab.utils.logging import exceptions
+from gwkokab.utils.logging.exceptions import (
     LoggedAssertionError,
     LoggedAttributeError,
     LoggedDeprecationWarning,

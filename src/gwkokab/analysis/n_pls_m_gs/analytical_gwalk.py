@@ -24,9 +24,9 @@ from gwkokab.analysis.core.flowMC_base import FlowMCBase
 from gwkokab.analysis.core.inference_io import SamplerConfig
 from gwkokab.analysis.core.numpyro_base import NumpyroBase
 from gwkokab.analysis.n_pls_m_gs.common import model_arg_parser, NPowerlawMGaussianCore
-from gwkokab.analysis.utils.logger import log_info
 from gwkokab.inference.factory import get_likelihood_fn
 from gwkokab.models import NPowerlawMGaussian
+from gwkokab.utils.logging.logger import log_info
 
 
 class NPowerlawMGaussianAnalyticalGWalkAnalysis(

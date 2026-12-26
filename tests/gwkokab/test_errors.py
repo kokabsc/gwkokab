@@ -22,7 +22,7 @@ from gwkokab.errors import (
     truncated_normal_error,
 )
 from gwkokab.parameters import Parameters as P
-from gwkokab.utils.exceptions import LoggedValueError
+from gwkokab.utils.logging.exceptions import LoggedValueError
 
 
 SIZE = 512

@@ -25,10 +25,10 @@ import jax
 from jax import numpy as jnp
 from jaxtyping import Array, PRNGKeyArray
 
-from gwkokab.utils.exceptions import LoggedTypeError, LoggedValueError
+from gwkokab.utils.logging.exceptions import LoggedTypeError, LoggedValueError
+from gwkokab.utils.neural.train import load_model
 
 from ..models.utils import ScaledMixture
-from ..utils.train import load_model
 
 
 __all__ = ["NeuralPoissonMean", "PoissonMeanEstimator"]

@@ -19,7 +19,7 @@ from jax import numpy as jnp
 from jaxtyping import Array
 from loguru import logger
 
-from gwkokab.utils.exceptions import LoggedValueError
+from gwkokab.utils.logging.exceptions import LoggedValueError
 
 
 __all__ = ["pad_and_stack"]

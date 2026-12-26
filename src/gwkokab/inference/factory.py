@@ -20,7 +20,7 @@ from gwkokab.inference.numpyro_analytical_gwalk_poisson_likelihood import (
 from gwkokab.inference.numpyro_discrete_poisson_likelihood import (
     NumpyroDiscretePoissonLikelihood as NumpyroDiscretePoissonLikelihood,
 )
-from gwkokab.utils.exceptions import LoggedValueError
+from gwkokab.utils.logging.exceptions import LoggedValueError
 
 
 def get_likelihood_fn(

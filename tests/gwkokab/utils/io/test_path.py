@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from gwkokab.utils.path import normalize_path
+from gwkokab.utils.io.path import normalize_path
 
 
 @pytest.fixture

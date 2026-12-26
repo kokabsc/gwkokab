@@ -15,7 +15,7 @@ import pytest
 from jax import numpy as jnp
 
 from gwkokab.analysis.utils.jenks import pad_and_stack
-from gwkokab.utils.exceptions import LoggedValueError
+from gwkokab.utils.logging.exceptions import LoggedValueError
 
 
 def _unpadded_rows(stacked, mask):

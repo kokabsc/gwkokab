@@ -25,7 +25,7 @@ from jaxtyping import PRNGKeyArray
 from numpyro.distributions.truncated import TruncatedNormal
 
 from gwkokab.parameters import Parameters as P
-from gwkokab.utils.exceptions import LoggedValueError
+from gwkokab.utils.logging.exceptions import LoggedValueError
 
 
 __all__ = [

@@ -6,7 +6,7 @@ import chex
 from absl.testing import parameterized
 from jax import grad, numpy as jnp
 
-from gwkokab.utils import log_planck_taper_window
+from gwkokab.utils.numerics import log_planck_taper_window
 
 
 x = [

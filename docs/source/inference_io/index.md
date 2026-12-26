@@ -72,7 +72,7 @@ minimal configuration for most analyses is two or three lines long.
 
 **JSON is strict JSON.** Comments, trailing commas and single quotes are not accepted.
 Parsing is done by
-[`gwkokab.analysis.utils.common.read_json`](https://gwkokab.readthedocs.io/en/latest/autoapi/gwkokab/analysis/utils/common/index.html),
+[`gwkokab.utils.io.json_io.read_json`](https://gwkokab.readthedocs.io/en/latest/autoapi/gwkokab/analysis/utils/common/index.html),
 which converts both a missing file and a malformed one into the same `ValueError`:
 
 ```text

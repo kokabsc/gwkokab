@@ -21,7 +21,7 @@ import gwio
 from gwio.gwtc import GWTC_DATASETS
 from pydantic import AliasChoices, Field
 
-from gwkokab.analysis.utils.common import write_json
+from gwkokab.utils.io.json_io import write_json
 
 
 #: Where ``synthetic_discrete_pe`` writes an event's samples.

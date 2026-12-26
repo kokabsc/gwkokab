@@ -25,9 +25,9 @@ from gwkokab.analysis.n_pls_m_gs.common import (
     NPowerlawMGaussianCore,
     where_fns_list,
 )
-from gwkokab.analysis.utils.logger import log_info
 from gwkokab.inference.factory import get_likelihood_fn
 from gwkokab.models import NPowerlawMGaussian
+from gwkokab.utils.logging.logger import log_info
 
 
 class NPowerlawMGaussianDiscreteAnalysis(NPowerlawMGaussianCore, DiscreteBase):

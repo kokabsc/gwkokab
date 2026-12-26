@@ -120,7 +120,7 @@ from each component and pushing them through the network.
 
 `filename`
 : **Required.** An HDF5 file holding a trained MLP, in the format written by
-  [`gwkokab.utils.train.train_regressor`](../examples/training_mlp.md). It carries a
+  [`gwkokab.utils.neural.train.train_regressor`](../examples/training_mlp.md). It carries a
   `names` dataset listing the parameters the network expects; those must all be present in
   the `parameters` tuple passed to `read_from_json`, otherwise:
 

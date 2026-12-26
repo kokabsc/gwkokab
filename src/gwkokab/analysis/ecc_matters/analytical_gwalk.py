@@ -26,8 +26,8 @@ from gwkokab.analysis.ecc_matters.common import (
     EccentricityMattersCore,
     EccentricityMattersModel,
 )
-from gwkokab.analysis.utils.logger import log_info
 from gwkokab.inference.factory import get_likelihood_fn
+from gwkokab.utils.logging.logger import log_info
 
 
 class EccentricityMattersFAnalyticalGWalkAnalysis(

@@ -21,8 +21,9 @@ from jaxtyping import Array, ArrayLike
 from numpyro.distributions import constraints, Distribution
 from numpyro.distributions.util import promote_shapes, validate_sample
 
-from ...utils.kernel import log_planck_taper_window
-from ...utils.math import truncnorm_logpdf
+from gwkokab.utils.numerics.kernel import log_planck_taper_window
+from gwkokab.utils.numerics.math import truncnorm_logpdf
+
 from ..constraints import mass_ratio_mass_sandwich
 from ..utils import doubly_truncated_power_law_log_prob
 
@@ -226,7 +227,7 @@ class BrokenPowerlawTwoPeak(Distribution):
     :math:`\sigma`, :math:`\lambda_0` and :math:`\lambda_1` are the mixing fractions of
     the broken powerlaw and first Gaussian component respectively, :math:`\delta_{m_1}`
     is the smoothing scale for the primary mass, and :math:`S(x)` is the exponential of
-    :func:`~gwkokab.utils.kernel.log_planck_taper_window`.
+    :func:`~gwkokab.utils.numerics.kernel.log_planck_taper_window`.
 
     Parameters
     ----------

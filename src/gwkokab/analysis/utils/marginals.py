@@ -25,13 +25,9 @@ from jax import jit, numpy as jnp
 from jaxtyping import Array
 from matplotlib import pyplot as plt
 
-from gwkokab.analysis.core.utils import (
-    read_attrs_from_hdf5,
-    read_from_hdf5,
-    write_to_hdf5,
-)
 from gwkokab.cosmology import default_cosmology
 from gwkokab.parameters import Parameters as P
+from gwkokab.utils.io.hdf5 import read_attrs_from_hdf5, read_from_hdf5, write_to_hdf5
 
 
 @ft.partial(jit, static_argnums=(1, 3))

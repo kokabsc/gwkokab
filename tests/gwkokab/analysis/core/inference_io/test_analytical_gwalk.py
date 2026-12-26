@@ -14,8 +14,8 @@ from gwkokab.analysis.core.inference_io import (
     AnalyticalGWalkPELoader,
 )
 from gwkokab.analysis.core.utils import IdentitySampleTransformer
-from gwkokab.analysis.utils.common import write_json
-from gwkokab.utils.exceptions import LoggedValueError
+from gwkokab.utils.io.json_io import write_json
+from gwkokab.utils.logging.exceptions import LoggedValueError
 
 
 WAVEFORM = "GWKokabSyntheticAnalyticalGWalkPE"

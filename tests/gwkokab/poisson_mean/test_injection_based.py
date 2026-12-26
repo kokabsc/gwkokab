@@ -11,7 +11,7 @@ from pydantic import ValidationError
 from gwkokab.models.utils import JointDistribution, ScaledMixture
 from gwkokab.parameters import Parameters as P
 from gwkokab.poisson_mean import InjectionPoissonMean
-from gwkokab.utils.exceptions import LoggedValueError
+from gwkokab.utils.logging.exceptions import LoggedValueError
 
 
 PARAMETERS = [

@@ -17,8 +17,8 @@ from gwkokab.models.mass import (
 )
 from gwkokab.models.mass._bpls import _broken_powerlaw_log_prob
 from gwkokab.models.utils import DoublyTruncatedPowerLaw
-from gwkokab.utils.kernel import log_planck_taper_window
-from gwkokab.utils.math import truncnorm_logpdf
+from gwkokab.utils.numerics.kernel import log_planck_taper_window
+from gwkokab.utils.numerics.math import truncnorm_logpdf
 
 
 BROKEN_POWERLAW_PARAMS = [

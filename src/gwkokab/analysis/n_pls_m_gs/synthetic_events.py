@@ -20,9 +20,9 @@ from gwkokab.analysis.core.synthetic_events import (
     SyntheticEventsBase,
 )
 from gwkokab.analysis.n_pls_m_gs.common import model_arg_parser, NPowerlawMGaussianCore
-from gwkokab.analysis.utils.logger import log_info
 from gwkokab.models import NPowerlawMGaussian
 from gwkokab.models.utils import ScaledMixture
+from gwkokab.utils.logging.logger import log_info
 
 
 def main() -> None:

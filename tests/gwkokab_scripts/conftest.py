@@ -83,8 +83,8 @@ def samples_file(tmp_path) -> Callable[..., str]:
     """Factory writing the ``samples`` half of an ``inference_data.hdf5`` file.
 
     ``variables_index`` is a *group* carrying one attribute per hyper-parameter name,
-    the layout :func:`gwkokab.analysis.core.utils.write_to_hdf5` produces when it is
-    handed attributes but no data.
+    the layout :func:`gwkokab.utils.io.hdf5.write_to_hdf5` produces when it is handed
+    attributes but no data.
     """
     counter = {"n": 0}
 

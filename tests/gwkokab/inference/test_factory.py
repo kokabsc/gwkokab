@@ -17,7 +17,7 @@ from gwkokab.inference import (
     NumpyroDiscretePoissonLikelihood,
 )
 from gwkokab.inference.factory import get_likelihood_fn
-from gwkokab.utils.exceptions import LoggedValueError
+from gwkokab.utils.logging.exceptions import LoggedValueError
 
 
 @pytest.mark.parametrize(

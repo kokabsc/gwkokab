@@ -25,9 +25,9 @@ from gwkokab.analysis.subpopulation.common import (
     SubPopulationModelCore,
     where_fns_list,
 )
-from gwkokab.analysis.utils.logger import log_info
 from gwkokab.inference.factory import get_likelihood_fn
 from gwkokab.models import SubPopulationModel
+from gwkokab.utils.logging.logger import log_info
 
 
 class SubPopulationModelDiscreteAnalysis(SubPopulationModelCore, DiscreteBase):

@@ -22,7 +22,7 @@ from numpyro.distributions import constraints, Distribution
 from numpyro.distributions.util import validate_sample
 from numpyro.util import is_prng_key
 
-from gwkokab.utils.exceptions import LoggedUserWarning, LoggedValueError
+from gwkokab.utils.logging.exceptions import LoggedUserWarning, LoggedValueError
 
 
 class _LazyConstraint(constraints.Constraint):

@@ -21,7 +21,7 @@ messages when they are raised or issued. For example:
 
     import warnings
 
-    from gwkokab.utils.exceptions import LoggedMixinException, LoggedMixinWarning
+    from gwkokab.utils.logging.exceptions import LoggedMixinException, LoggedMixinWarning
 
 
     class LoggedValueError(LoggedMixinException, ValueError):
