@@ -36,6 +36,7 @@ from scipy.stats import entropy
 
 from gwkokab.analysis.base.prng import PRNGKeyMixin
 from gwkokab.analysis.hyperparameters.regex import match_all
+from gwkokab.log import run_log
 from gwkokab.physics.errors import banana_error, mock_spin_error, truncated_normal_error
 from gwkokab.physics.parameters import (
     default_relation_mesh,
@@ -44,12 +45,6 @@ from gwkokab.physics.parameters import (
 )
 from gwkokab.utils.io.hdf5 import from_structured, to_structured
 from gwkokab.utils.io.json_io import read_json
-from gwkokab.utils.logging.exceptions import (
-    LoggedKeyError,
-    LoggedUserWarning,
-    LoggedValueError,
-)
-from gwkokab.utils.logging.logger import log_info
 
 
 ErrorFunctionRegistryType: TypeAlias = dict[
@@ -116,13 +111,13 @@ class SyntheticDiscretePE(PRNGKeyMixin):
 
         Raises
         ------
-        LoggedValueError
+        ValueError
             If ``dataset`` is neither ``"events"`` nor ``"buffer_events"``.
         """
         self.filename = filename
         _valid_datasets = ("events", "buffer_events")
         if dataset not in _valid_datasets:
-            raise LoggedValueError(
+            raise ValueError(
                 "Invalid dataset. Only possible options are "
                 + ", ".join(_valid_datasets)
             )
@@ -334,7 +329,7 @@ class SyntheticDiscretePE(PRNGKeyMixin):
             try:
                 _dataset = f[self.dataset]
             except KeyError:
-                raise LoggedKeyError(
+                raise KeyError(
                     f"Events file does not contain '{self.dataset}' dataset."
                 )
             events = {p: _dataset[p][()] for p in parameters}
@@ -374,7 +369,7 @@ class SyntheticDiscretePE(PRNGKeyMixin):
             warnings.warn(
                 f"Default threshold for delta error is not provided under key '{default_err_key}'. "
                 "Each coordinate must have its own specific threshold defined as '<coord>_delta_threshold'.",
-                LoggedUserWarning,
+                UserWarning,
             )
 
         coords_err_vals = match_all(
@@ -391,7 +386,7 @@ class SyntheticDiscretePE(PRNGKeyMixin):
             specific_err_key = coord + "_delta_threshold"
             delta_threshold = delta_thresholds[coord]
             if delta_threshold is None:
-                raise LoggedValueError(
+                raise ValueError(
                     f"Threshold for delta error for coordinate '{coord}' is not provided. "
                     f"Either provide '{default_err_key}' or '{specific_err_key}'."
                 )
@@ -489,7 +484,7 @@ class SyntheticDiscretePE(PRNGKeyMixin):
             warnings.warn(
                 f"All posterior samples for event {index} contain NaNs. "
                 "No data will be saved for this event.",
-                LoggedUserWarning,
+                UserWarning,
             )
             return
 
@@ -518,7 +513,7 @@ class SyntheticDiscretePE(PRNGKeyMixin):
         if self.coords is not None:
             coords = [c for c in self.coords if c in available_coords]
             if not coords:
-                raise LoggedValueError(
+                raise ValueError(
                     f"None of the specified coordinates were found in the events. "
                     f"Available coordinates: {available_coords}.",
                 )
@@ -527,7 +522,7 @@ class SyntheticDiscretePE(PRNGKeyMixin):
                 warnings.warn(
                     f"The following specified coordinates were not found in the events and will be ignored: {missing}. "
                     f"Available coordinates: {available_coords}.",
-                    LoggedUserWarning,
+                    UserWarning,
                 )
         n_injections = len(next(iter(events.values())))
 
@@ -659,21 +654,27 @@ def synthetic_discrete_pe_main():
 
     args = parser.parse_args()
 
-    log_info(start=True)
-
-    SyntheticDiscretePE.init_rng_seed(seed=args.seed)
-
-    generator = SyntheticDiscretePE(
+    with run_log(
+        "synthetic_discrete_pe",
+        seed=args.seed,
         filename=args.filename,
-        dataset=args.dataset,
-        error_params_filename=args.error_params,
+        error_params=args.error_params,
         size=args.size,
-        derive_parameters=args.derive_parameters,
         coords=args.coords,
-        is_delta_error=args.delta_error,
-    )
+    ):
+        SyntheticDiscretePE.init_rng_seed(seed=args.seed)
 
-    generator.generate_parameter_estimates()
+        generator = SyntheticDiscretePE(
+            filename=args.filename,
+            dataset=args.dataset,
+            error_params_filename=args.error_params,
+            size=args.size,
+            derive_parameters=args.derive_parameters,
+            coords=args.coords,
+            is_delta_error=args.delta_error,
+        )
+
+        generator.generate_parameter_estimates()
 
 
 def histogram_pdf(
@@ -801,12 +802,12 @@ class SyntheticAnalyticalGWalkPE(PRNGKeyMixin):
 
         Raises
         ------
-        LoggedValueError
+        ValueError
             If a requested coordinate is not present in the posterior samples.
 
         Warns
         -----
-        LoggedUserWarning
+        UserWarning
             If the target group already exists, in which case it is overwritten.
         """
         with h5py.File(self.filename, "r") as ef:
@@ -822,11 +823,11 @@ class SyntheticAnalyticalGWalkPE(PRNGKeyMixin):
                 try:
                     idxs.append(coords.index(p))
                 except ValueError:
-                    raise LoggedValueError(
+                    raise ValueError(
                         f"Coordinate '{p}' not found in available parameters: {coords}.",
                     )
             if not idxs:
-                raise LoggedValueError(
+                raise ValueError(
                     f"No matching coordinates found for coords: {self.coords}. "
                     f"Available coordinates: {coords}.",
                 )
@@ -872,7 +873,7 @@ class SyntheticAnalyticalGWalkPE(PRNGKeyMixin):
                 warnings.warn(
                     f"Group '{self.waveform_name}' already exists in {self.filename}. "
                     "Overwriting existing data.",
-                    LoggedUserWarning,
+                    UserWarning,
                 )
                 del ef[self.waveform_name]
 
@@ -929,14 +930,19 @@ def synthetic_analytical_gwalk_pe_main():
 
     args = parser.parse_args()
 
-    log_info(start=True)
-
-    SyntheticAnalyticalGWalkPE.init_rng_seed(seed=args.seed)
-
-    pe = SyntheticAnalyticalGWalkPE(
+    with run_log(
+        "synthetic_analytical_gwalk_pe",
+        seed=args.seed,
         filename=args.filename,
         discrete_waveform=args.discrete_waveform,
         coords=args.coords,
-    )
+    ):
+        SyntheticAnalyticalGWalkPE.init_rng_seed(seed=args.seed)
 
-    pe.generate_parameter_estimates()
+        pe = SyntheticAnalyticalGWalkPE(
+            filename=args.filename,
+            discrete_waveform=args.discrete_waveform,
+            coords=args.coords,
+        )
+
+        pe.generate_parameter_estimates()

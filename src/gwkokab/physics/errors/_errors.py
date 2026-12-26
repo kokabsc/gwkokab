@@ -23,7 +23,6 @@ from jaxtyping import PRNGKeyArray
 from numpyro.distributions.truncated import TruncatedNormal
 
 from gwkokab.physics.parameters import Parameters as P
-from gwkokab.utils.logging.exceptions import LoggedValueError
 
 
 __all__ = [
@@ -320,7 +319,7 @@ def mock_spin_error(
 
     Raises
     ------
-    LoggedValueError
+    ValueError
         If ``estimates`` does not yet hold the symmetric mass ratio.
 
     Notes
@@ -329,7 +328,7 @@ def mock_spin_error(
     `GWMockCat <https://git.ligo.org/amanda.farah/GWMockCat>`_.
     """
     if (etaobs := estimates.get(P.SYMMETRIC_MASS_RATIO, None)) is None:
-        raise LoggedValueError(
+        raise ValueError(
             "Parameter estimation of Symmetric Mass Ratio is not available."
         )
     threshold_snr = 12.0

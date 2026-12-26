@@ -33,7 +33,6 @@ from pydantic import (
 
 from gwkokab.utils.io.hdf5 import read_attrs_from_hdf5, write_to_hdf5
 from gwkokab.utils.io.json_io import read_json
-from gwkokab.utils.logging.exceptions import LoggedValueError
 
 
 def _nd_array_before_validator(arr: str | list | np.ndarray) -> np.ndarray:
@@ -350,7 +349,7 @@ class NumpyroGlobalConfig(BaseModel):
         """
         sampler_name = read_attrs_from_hdf5(path, "sampler_cfg")["sampler_name"]
         if sampler_name != "numpyro":
-            raise LoggedValueError(
+            raise ValueError(
                 f"Expected sampler_name 'numpyro', but got '{sampler_name}'"
             )
 
@@ -527,7 +526,7 @@ class FlowMCGlobalConfig(BaseModel):
             specified when calling this method, otherwise a ValueError will be raised.
         """
         if n_dims is None:
-            raise LoggedValueError(
+            raise ValueError(
                 "n_dims must be specified when writing FlowMC configuration to HDF5."
             )
         write_to_hdf5(
@@ -579,7 +578,7 @@ class FlowMCGlobalConfig(BaseModel):
         """
         attrs = read_attrs_from_hdf5(path, "sampler_cfg")
         if attrs.get("sampler_name") != "flowMC":
-            raise LoggedValueError(
+            raise ValueError(
                 f"Expected sampler_name 'flowMC', but got '{attrs.get('sampler_name')}'"
             )
         attrs.pop("n_dims", None)
@@ -615,7 +614,7 @@ class SamplerConfig:
         elif sampler_name == "flowMC":
             return FlowMCGlobalConfig.read_from_hdf5(path)
         else:
-            raise LoggedValueError(
+            raise ValueError(
                 f"Unsupported or missing sampler_name '{sampler_name}' in HDF5 file."
             )
 

@@ -32,7 +32,6 @@ from gwkokab.analysis.inference_io import (
     AnalyticalGWalkPELoader,
     PoissonMeanEstimationLoader,
 )
-from gwkokab.utils.logging.exceptions import LoggedValueError
 
 from ..base.analysis_base import analysis_base_arg_parser as guru_parser, AnalysisBase
 
@@ -207,7 +206,7 @@ class AnalyticalGWalkBase(AnalysisBase):
                 data_loader_cfg, parameters=tuple(str(p) for p in self.parameters)
             )
         except gwio.GWIOError as error:
-            raise LoggedValueError(str(error)) from error
+            raise ValueError(str(error)) from error
         self.n_samples = n_samples
 
         logger.info(

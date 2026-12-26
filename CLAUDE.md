@@ -22,9 +22,9 @@ CI (`.github/workflows/ci.yml`) runs prek → tests (py3.11 & 3.14) → docs, wi
 
 ## Architecture
 
-Everything is in `src/gwkokab/`. Apart from `__init__.py`, `version.py` and `py.typed`, no file sits directly in the root or in an area: the path is `gwkokab/<area>/<module>/<file>.py` (one deeper for `analysis/families/<family>/`). Imports point one way, `utils` ← `physics` ← `models` ← `inference` ← `analysis`:
+Everything is in `src/gwkokab/`. Apart from `__init__.py`, `version.py`, `log.py` and `py.typed`, no file sits directly in the root or in an area: the path is `gwkokab/<area>/<module>/<file>.py` (one deeper for `analysis/families/<family>/`). Imports point one way, `utils` ← `physics` ← `models` ← `inference` ← `analysis` (`log.py` imports none of them, and any of them may import it):
 
-- `utils/` — `io` (HDF5, JSON, paths), `logging` (loguru setup, exceptions), `numerics`, `neural` (the regressors behind the neural estimators).
+- `utils/` — `io` (HDF5, JSON, paths), `numerics`, `neural` (the regressors behind the neural estimators).
 - `physics/` — `constants`, `coordinates` (pure formulas), `cosmology`, `errors` (measurement error), `parameters`.
 - `models/` — NumPyro/JAX population models, constraints and transforms.
 - `inference/` — `likelihoods`, `samplers` (the flowMC/NumPyro adapters), `poisson_mean` (selection-function estimators).
@@ -73,7 +73,7 @@ Four JSON files, all Pydantic models with `extra="forbid"` (a typo raises `Valid
 
 The `gwk_*_cfg_template` console scripts dump starter versions of these.
 
-Reading event data is delegated to [`gwio`](https://gwio.readthedocs.io/), and both data loaders are `gwio` loaders: `DiscretePELoader` subclasses `gwio.GWTCLoader` (its `DiscretePEConfig` subclasses `gwio.GWTCConfig`, defaulting `datasets` to the synthetic layout plus the GWTC ones and accepting `regex` for `pattern`), and `AnalyticalGWalkPELoader` subclasses `gwio.Loader` (config: `AnalyticalGWalkPEConfig(gwio.LoaderConfig)`). The family `main()`s pass the `--data-loader-cfg` *path*; `DiscreteBase`/`AnalyticalGWalkBase` build the loader in `__init__` with `Loader.from_json(path, parameters=...)`, since `parameters` belong to the analysis, and `DiscreteBase.read_data` turns the returned `gwio.Catalog` into padded buckets. `InjectionPoissonMean` reads through `gwio.LVKInjectionLoader`. `gwio` errors are re-raised as `LoggedValueError`. `physics/parameters/_names.py::gwio_names` translates the one spelling that differs — GWKokab's `chirp_mass` is source-frame, `gwio`'s is detector-frame.
+Reading event data is delegated to [`gwio`](https://gwio.readthedocs.io/), and both data loaders are `gwio` loaders: `DiscretePELoader` subclasses `gwio.GWTCLoader` (its `DiscretePEConfig` subclasses `gwio.GWTCConfig`, defaulting `datasets` to the synthetic layout plus the GWTC ones and accepting `regex` for `pattern`), and `AnalyticalGWalkPELoader` subclasses `gwio.Loader` (config: `AnalyticalGWalkPEConfig(gwio.LoaderConfig)`). The family `main()`s pass the `--data-loader-cfg` *path*; `DiscreteBase`/`AnalyticalGWalkBase` build the loader in `__init__` with `Loader.from_json(path, parameters=...)`, since `parameters` belong to the analysis, and `DiscreteBase.read_data` turns the returned `gwio.Catalog` into padded buckets. `InjectionPoissonMean` reads through `gwio.LVKInjectionLoader`. `gwio` errors are re-raised as `ValueError`. `physics/parameters/_names.py::gwio_names` translates the one spelling that differs — GWKokab's `chirp_mass` is source-frame, `gwio`'s is detector-frame.
 
 The `--pmean-cfg` loaders in `inference_io/_poisson_mean.py` are `gwio.Loader` subclasses too (configs subclass `gwio.LoaderConfig`): `PoissonMeanEstimationLoader` is the base, its `read_from_json(path, key, parameters)` returns the subclass registered for the file's `estimator_type` (the `key` is held by the loader, not the config), and `load()` / `get_estimators()` builds an `equinox.Module` estimator from `inference/poisson_mean/` and returns its `(log_sensitivity_fn, estimator, call_kwargs)` triple: `neural_vt` → `NeuralVTPoissonMean`, `neural_pdet` → `NeuralPdetPoissonMean`, `injection` → `InjectionPoissonMean` (with an `injections` dict of `gwio.LVKInjectionConfig` fields). All subclass `PoissonMeanEstimator` in `inference/poisson_mean/_base.py`; the two neural ones share `NeuralPoissonMean` and differ only in `log_sensitivity` / `component_log_norm`. `custom` loads `python_module_path` by file path and calls its `custom_poisson_mean_estimator(key, parameters, filename, **kwargs)`.
 
@@ -95,9 +95,9 @@ Hybrid models (`models/hybrids/`) are built compositionally: `_ncombination.py` 
 
 ### Logging and errors
 
-Uses `loguru`, configured in `utils/logging/logger.py`; CLIs call `log_info(start=True)` before anything else. Raise the auto-logging exceptions from `utils/logging/exceptions.py` (`LoggedValueError`, `LoggedKeyError`, `LoggedTypeError`, `LoggedUserWarning`, …) rather than bare built-ins — they log at error/warning level on construction, with loguru `{}`-style formatting args.
+Uses `loguru`, configured in `log.py` (adapted from GWFlex; keep its license header). The analysis and synthetic-data CLIs do their work inside `with run_log("<script name>", **settings):`, opened after `parse_args()` so `--help` leaves no log; `train_regressor` does the same. It writes to the terminal and to a file, records the environment once per process, and ends with the elapsed time or the traceback. Only records emitted from `gwkokab` modules are kept. `log.Progress` reports a long loop in about a hundred lines. Raise built-in exceptions and warn with `warnings.warn(message, UserWarning)`: Python shows both on the terminal as usual, and `run_log` copies every warning issued inside it, and the traceback of whatever escapes it, into the log file. Do not also log a message you are about to raise or warn with.
 
-Runtime env vars: `GWKOKAB_LOG_LEVEL` (default `TRACE`), `GWKOKAB_LOG_DIR` (`./logs`), `GWKOKAB_LOG_FILE`, `GWKOKAB_DEBUG` (adds source paths to log lines), `GWKOKAB_DEFAULT_COSMOLOGY` (default `Planck15`), `GWKOKAB_DEV_BUILD` (appends git hash to `__version__`).
+Runtime env vars: `GWKOKAB_LOG_LEVEL` (default `INFO`; the file keeps at least `DEBUG`), `GWKOKAB_LOG_DIR` (`./logs`), `GWKOKAB_LOG_FILE` (default `gwkokab_<script>_<timestamp>.log`), `GWKOKAB_DEBUG` (adds source paths to log lines), `GWKOKAB_DEFAULT_COSMOLOGY` (default `Planck15`), `GWKOKAB_DEV_BUILD` (appends git hash to `__version__`).
 
 ### End-to-end workflow
 

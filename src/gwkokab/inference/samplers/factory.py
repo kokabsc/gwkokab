@@ -20,7 +20,6 @@ from gwkokab.inference.samplers.numpyro_analytical_gwalk import (
 from gwkokab.inference.samplers.numpyro_discrete import (
     NumpyroDiscretePoissonLikelihood as NumpyroDiscretePoissonLikelihood,
 )
-from gwkokab.utils.logging.exceptions import LoggedValueError
 
 
 def get_likelihood_fn(
@@ -48,7 +47,7 @@ def get_likelihood_fn(
 
     Raises
     ------
-    LoggedValueError
+    ValueError
         If ``sampler_name`` is not recognised.
     """
     if sampler_name == "flowMC":
@@ -60,6 +59,6 @@ def get_likelihood_fn(
             return NumpyroAnalyticalGWalkPoissonLikelihood
         return NumpyroDiscretePoissonLikelihood
 
-    raise LoggedValueError(
+    raise ValueError(
         f"Unsupported sampler_name '{sampler_name}' or analysis_type '{analysis_type}'."
     )

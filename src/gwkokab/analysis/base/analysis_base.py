@@ -36,7 +36,6 @@ from gwkokab.analysis.hyperparameters.priors import get_processed_priors
 from gwkokab.models.utils import JointDistribution, LazyJointDistribution
 from gwkokab.utils.io.hdf5 import write_to_hdf5
 from gwkokab.utils.io.json_io import read_json
-from gwkokab.utils.logging.exceptions import LoggedValueError
 
 
 def _topological_sort(graph: dict[str, set[str]]) -> list[str]:
@@ -192,11 +191,11 @@ def _classify_model_parameters(
         elif isinstance(value, tuple):
             lazy_fn, lazy_args = value
             if not isinstance(lazy_fn, jax.tree_util.Partial):
-                raise LoggedValueError(
+                raise ValueError(
                     f"Lazy distribution '{name}' must be a `jax.tree_util.Partial`.",
                 )
             if not isinstance(lazy_args, dict):
-                raise LoggedValueError(
+                raise ValueError(
                     f"Lazy distribution '{name}' must have a dictionary of dependencies."
                 )
 
@@ -210,7 +209,7 @@ def _classify_model_parameters(
             constants[name] = lax.stop_gradient(value)
 
         else:
-            raise LoggedValueError(
+            raise ValueError(
                 f"Invalid parameter '{name}' with type {type(value)} and value {value}"
             )
 
@@ -228,7 +227,7 @@ def _classify_model_parameters(
         if _check_cycles(dependency_graph):
             import pprint
 
-            raise LoggedValueError(
+            raise ValueError(
                 "Cyclic dependencies detected among lazy variables. Dependency graph:\n"
                 + pprint.pformat(dependency_graph)
             )

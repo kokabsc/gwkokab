@@ -15,7 +15,6 @@ from gwkokab.analysis.inference_io import (
     AnalyticalGWalkPELoader,
 )
 from gwkokab.utils.io.json_io import write_json
-from gwkokab.utils.logging.exceptions import LoggedValueError
 
 
 WAVEFORM = "GWKokabSyntheticAnalyticalGWalkPE"
@@ -133,7 +132,7 @@ def test_the_transform_defaults_to_the_identity(event_file, config):
 def test_a_non_finite_summary_is_rejected(event_file, config):
     event_file(mu=(np.nan, 0.2))
 
-    with pytest.raises(LoggedValueError, match="non-finite values"):
+    with pytest.raises(ValueError, match="non-finite values"):
         _loader(config()).load()
 
 

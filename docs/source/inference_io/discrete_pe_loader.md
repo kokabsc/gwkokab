@@ -120,7 +120,7 @@ If none of the listed datasets is found the loader tells you what the file actua
 contains:
 
 ```text
-LoggedValueError: '../data/GW150914.h5' holds none of the dataset paths
+ValueError: '../data/GW150914.h5' holds none of the dataset paths
 ['PublicationSamples/posterior_samples']; its top level holds ['C01:IMRPhenomXPHM', 'history']
 ```
 
@@ -155,7 +155,7 @@ of that name.
 A parameter that is requested but absent from a file is fatal:
 
 ```text
-LoggedValueError: 'posterior_samples' of '../data/GW150914.h5' has no column for 'chi_p'
+ValueError: 'posterior_samples' of '../data/GW150914.h5' has no column for 'chi_p'
 (tried ['chi_p']); it has [...]. Map a parameter to its column in the configuration's `columns`
 ```
 
@@ -363,12 +363,12 @@ It returns a `gwio.EventPosterior`, with the same first-match-wins semantics for
 | `ValidationError: ... give files, or a pattern that matches some` | Neither `pattern` (or `regex`) nor `files` is given. |
 | `ValidationError: ... no file matches the pattern ...` | The glob matched nothing; check the pattern and the working directory. |
 | `ValidationError: ... Extra inputs are not permitted` | A misspelled key, or a field of the loader GWKokab had before `gwio`, such as `default_datasets` or `parameter_aliases`. |
-| `LoggedValueError: ... holds ['parameters'], which the caller supplies as well ...` | The file states `parameters`. |
-| `LoggedValueError: ... holds none of the dataset paths ...` | Wrong `datasets`; the message lists what the file does contain. |
-| `LoggedValueError: ... has no column for ...` | A requested parameter has no column; add a `columns` entry. |
-| `LoggedValueError: ... holds rows with non-finite values ...` | A sample is `nan` or infinite; set `"nonfinite": "drop"` to leave such rows out. |
-| `LoggedValueError: ... a density is only defined over one of the pairs ...` | A mass prior is set and the masses of the analysis are not a pair it is defined over. |
-| `LoggedValueError: ... needs the redshift ...` | A mass prior is set over source-frame masses and no distance is among the analysis parameters. |
+| `ValueError: ... holds ['parameters'], which the caller supplies as well ...` | The file states `parameters`. |
+| `ValueError: ... holds none of the dataset paths ...` | Wrong `datasets`; the message lists what the file does contain. |
+| `ValueError: ... has no column for ...` | A requested parameter has no column; add a `columns` entry. |
+| `ValueError: ... holds rows with non-finite values ...` | A sample is `nan` or infinite; set `"nonfinite": "drop"` to leave such rows out. |
+| `ValueError: ... a density is only defined over one of the pairs ...` | A mass prior is set and the masses of the analysis are not a pair it is defined over. |
+| `ValueError: ... needs the redshift ...` | A mass prior is set over source-frame masses and no distance is among the analysis parameters. |
 
 ## Migrating a configuration
 

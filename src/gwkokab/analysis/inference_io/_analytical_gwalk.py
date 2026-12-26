@@ -31,12 +31,6 @@ from gwkokab.analysis.data.sample_transformer import (
     SampleTransformer,
 )
 from gwkokab.utils.io.json_io import write_json
-from gwkokab.utils.logging.exceptions import (
-    LoggedImportError,
-    LoggedKeyError,
-    LoggedUserWarning,
-    LoggedValueError,
-)
 
 
 def _data_loader_cfg_template() -> None:
@@ -86,12 +80,12 @@ def _load_transform(path: str | None) -> SampleTransformer:
 
     Raises
     ------
-    LoggedImportError
+    ImportError
         If the file cannot be loaded as a module.
 
     Warns
     -----
-    LoggedUserWarning
+    UserWarning
         If the module has no ``Transform`` attribute, in which case the identity
         transform is used.
     """
@@ -102,7 +96,7 @@ def _load_transform(path: str | None) -> SampleTransformer:
 
     spec = importlib.util.spec_from_file_location("custom_module", path)
     if spec is None or spec.loader is None:
-        raise LoggedImportError(f"Could not load spec for module at {path}")
+        raise ImportError(f"Could not load spec for module at {path}")
 
     custom_module = importlib.util.module_from_spec(spec)  # type: ignore
     spec.loader.exec_module(custom_module)  # type: ignore
@@ -110,14 +104,14 @@ def _load_transform(path: str | None) -> SampleTransformer:
     if custom_module is None:
         warnings.warn(
             "No module provided. Using identity transform.",
-            LoggedUserWarning,
+            UserWarning,
         )
         return IdentitySampleTransformer()
 
     if not hasattr(custom_module, "Transform"):
         warnings.warn(
             "The custom module must have a 'Transform' method. Using identity transform.",
-            LoggedUserWarning,
+            UserWarning,
         )
         return IdentitySampleTransformer()
 
@@ -230,7 +224,7 @@ class AnalyticalGWalkPELoader(
         logger.info(f"Loading file '{filename}' with waveform '{waveform_name}'.")
         with h5py.File(filename, "r") as f:
             if waveform_name not in f:
-                raise LoggedKeyError(
+                raise KeyError(
                     f"Waveform '{waveform_name}' not found in file '{filename}'. "
                     "Available waveforms: " + ", ".join(f.keys())
                 )
@@ -244,7 +238,7 @@ class AnalyticalGWalkPELoader(
             except KeyError:
                 warnings.warn(
                     f"'scale' dataset not found in '{filename}'. Defaulting to ones.",
-                    LoggedUserWarning,
+                    UserWarning,
                 )
                 scale = np.ones_like(mu)
 
@@ -273,7 +267,7 @@ class AnalyticalGWalkPELoader(
 
         Raises
         ------
-        LoggedValueError
+        ValueError
             If a file has no coordinates, a non-positive scale, or, under
             ``nonfinite="raise"``, a non-finite value; or if no event is left.
         """
@@ -298,12 +292,12 @@ class AnalyticalGWalkPELoader(
             df = self.load_file(event_path, waveform_name=waveform_name)
 
             if df.coords is None:
-                raise LoggedValueError(
+                raise ValueError(
                     f"File '{event_path}' is missing 'coords' attribute. Cannot proceed."
                 )
             if not all(np.all(np.isfinite(x)) for x in (df.mu, df.cov, df.scale)):
                 if config.nonfinite == "raise":
-                    raise LoggedValueError(
+                    raise ValueError(
                         f"File '{event_path}' holds non-finite values in its mean, "
                         "covariance or scales; set nonfinite='drop' to leave the "
                         "event out."
@@ -311,11 +305,11 @@ class AnalyticalGWalkPELoader(
                 warnings.warn(
                     f"Dropped event '{event_name}': non-finite values in its mean, "
                     "covariance or scales.",
-                    LoggedUserWarning,
+                    UserWarning,
                 )
                 continue
             if np.any(df.scale <= 0):
-                raise LoggedValueError(
+                raise ValueError(
                     f"File '{event_path}' contains non-positive scale values, which are invalid."
                 )
 
@@ -325,7 +319,7 @@ class AnalyticalGWalkPELoader(
             data_list.append(df)
 
         if not data_list:
-            raise LoggedValueError("Every event holds a non-finite value.")
+            raise ValueError("Every event holds a non-finite value.")
 
         logger.success(f"Finished loading {len(data_list)} events.")
 
@@ -353,5 +347,5 @@ class AnalyticalGWalkPELoader(
             warnings.warn(
                 f"File '{event}' is missing required columns: {missing}. "
                 "Use transform to map existing columns to the required ones or check the file format.",
-                LoggedUserWarning,
+                UserWarning,
             )

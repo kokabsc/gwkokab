@@ -17,7 +17,6 @@ from numpyro.distributions import (
 
 from gwkokab.models.utils import LazyJointDistribution
 from gwkokab.models.utils._lazyjointdistribution import _LazyConstraint
-from gwkokab.utils.logging.exceptions import LoggedUserWarning, LoggedValueError
 
 
 def _normal_given_loc():
@@ -109,17 +108,17 @@ def test_a_chain_of_lazy_marginals():
 
 
 def test_rejects_no_marginals():
-    with pytest.raises(LoggedValueError, match="At least one marginal distribution"):
+    with pytest.raises(ValueError, match="At least one marginal distribution"):
         LazyJointDistribution(dependencies={}, partial_order=[])
 
 
 def test_rejects_an_empty_partial_order():
-    with pytest.raises(LoggedValueError, match="`partial_order` must be provided"):
+    with pytest.raises(ValueError, match="`partial_order` must be provided"):
         LazyJointDistribution(Normal(0.0, 1.0), dependencies={}, partial_order=[])
 
 
 def test_rejects_missing_dependencies():
-    with pytest.raises(LoggedValueError, match="`dependencies` must be provided"):
+    with pytest.raises(ValueError, match="`dependencies` must be provided"):
         LazyJointDistribution(
             Normal(0.0, 1.0),
             _normal_given_loc(),
@@ -129,7 +128,7 @@ def test_rejects_missing_dependencies():
 
 
 def test_rejects_a_partial_order_that_does_not_match_the_dependencies():
-    with pytest.raises(LoggedValueError, match="must have the same length"):
+    with pytest.raises(ValueError, match="must have the same length"):
         LazyJointDistribution(
             Normal(0.0, 1.0),
             _normal_given_loc(),
@@ -140,7 +139,7 @@ def test_rejects_a_partial_order_that_does_not_match_the_dependencies():
 
 
 def test_rejects_a_marginal_that_is_neither_a_distribution_nor_a_partial():
-    with pytest.raises(LoggedValueError, match="All marginals must be instances of"):
+    with pytest.raises(ValueError, match="All marginals must be instances of"):
         LazyJointDistribution(
             Normal(0.0, 1.0),
             "not a distribution",
@@ -150,7 +149,7 @@ def test_rejects_a_marginal_that_is_neither_a_distribution_nor_a_partial():
 
 
 def test_flatten_method_is_ignored_with_a_warning():
-    with pytest.warns(LoggedUserWarning, match="not used"):
+    with pytest.warns(UserWarning, match="not used"):
         LazyJointDistribution(
             Normal(0.0, 1.0),
             _normal_given_loc(),

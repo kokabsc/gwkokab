@@ -28,8 +28,8 @@ from gwkokab.analysis.inference_io import SamplerConfig
 from gwkokab.analysis.samplers.flowMC_base import FlowMCBase
 from gwkokab.analysis.samplers.numpyro_base import NumpyroBase
 from gwkokab.inference.samplers.factory import get_likelihood_fn
+from gwkokab.log import run_log
 from gwkokab.models import NPowerlawMGaussian
-from gwkokab.utils.logging.logger import log_info
 
 
 class NPowerlawMGaussianAnalyticalGWalkAnalysis(
@@ -172,57 +172,63 @@ def main() -> None:
 
     enable_validation()
 
-    log_info(start=True)
-
-    sampler_cfg = SamplerConfig.read_from_json(args.sampler_cfg)
-
-    likelihood_fn = get_likelihood_fn(
-        sampler_name=sampler_cfg.sampler_name,
-        analysis_type="analytical_gwalk",
-    )
-
-    AnalysisClass = (
-        NPowerlawMGaussianFAnalyticalGWalkAnalysis
-        if sampler_cfg.sampler_name == "flowMC"
-        else NPowerlawMGaussianNAnalyticalGWalkAnalysis
-    )
-
-    AnalysisClass.init_rng_seed(seed=args.seed)
-
-    AnalysisClass(
-        N_pl=args.n_pl,
-        N_g=args.n_g,
-        use_beta_spin_magnitude=args.add_beta_spin_magnitude,
-        use_spin_magnitude_mixture=args.add_spin_magnitude_mixture,
-        use_truncated_normal_spin_x=args.add_truncated_normal_spin_x,
-        use_truncated_normal_spin_y=args.add_truncated_normal_spin_y,
-        use_truncated_normal_spin_z=args.add_truncated_normal_spin_z,
-        use_chi_eff_mixture=args.add_chi_eff_mixture,
-        use_skew_normal_chi_eff=args.add_skew_normal_chi_eff,
-        use_truncated_normal_chi_p=args.add_truncated_normal_chi_p,
-        use_tilt=args.add_tilt,
-        use_eccentricity_mixture=args.add_eccentricity_mixture,
-        use_eccentricity_powerlaw=args.add_eccentricity_powerlaw,
-        use_powerlaw_redshift=args.add_powerlaw_redshift,
-        use_madau_dickinson_redshift=args.add_madau_dickinson_redshift,
-        use_cos_iota=args.add_cos_iota,
-        use_phi_12=args.add_phi_12,
-        use_polarization_angle=args.add_polarization_angle,
-        use_right_ascension=args.add_right_ascension,
-        use_sin_declination=args.add_sin_declination,
-        use_detection_time=args.add_detection_time,
-        use_phi_1=args.add_phi_1,
-        use_phi_2=args.add_phi_2,
-        use_phi_orb=args.add_phi_orb,
-        use_mean_anomaly=args.add_mean_anomaly,
-        likelihood_fn=likelihood_fn,
+    with run_log(
+        "analytical_gwalk_n_pls_m_gs",
+        seed=args.seed,
         data_loader_cfg=args.data_loader_cfg,
-        prior_filename=args.prior_cfg,
-        poisson_mean_filename=args.pmean_cfg,
-        sampler_cfg=sampler_cfg,
-        variance_cut_threshold=args.variance_cut_threshold,
-        n_samples=args.n_samples,
-        debug_nans=args.debug_nans,
-        profile_memory=args.profile_memory,
-        check_leaks=args.check_leaks,
-    ).run()
+        prior_cfg=args.prior_cfg,
+        pmean_cfg=args.pmean_cfg,
+        sampler_cfg=args.sampler_cfg,
+    ):
+        sampler_cfg = SamplerConfig.read_from_json(args.sampler_cfg)
+
+        likelihood_fn = get_likelihood_fn(
+            sampler_name=sampler_cfg.sampler_name,
+            analysis_type="analytical_gwalk",
+        )
+
+        AnalysisClass = (
+            NPowerlawMGaussianFAnalyticalGWalkAnalysis
+            if sampler_cfg.sampler_name == "flowMC"
+            else NPowerlawMGaussianNAnalyticalGWalkAnalysis
+        )
+
+        AnalysisClass.init_rng_seed(seed=args.seed)
+
+        AnalysisClass(
+            N_pl=args.n_pl,
+            N_g=args.n_g,
+            use_beta_spin_magnitude=args.add_beta_spin_magnitude,
+            use_spin_magnitude_mixture=args.add_spin_magnitude_mixture,
+            use_truncated_normal_spin_x=args.add_truncated_normal_spin_x,
+            use_truncated_normal_spin_y=args.add_truncated_normal_spin_y,
+            use_truncated_normal_spin_z=args.add_truncated_normal_spin_z,
+            use_chi_eff_mixture=args.add_chi_eff_mixture,
+            use_skew_normal_chi_eff=args.add_skew_normal_chi_eff,
+            use_truncated_normal_chi_p=args.add_truncated_normal_chi_p,
+            use_tilt=args.add_tilt,
+            use_eccentricity_mixture=args.add_eccentricity_mixture,
+            use_eccentricity_powerlaw=args.add_eccentricity_powerlaw,
+            use_powerlaw_redshift=args.add_powerlaw_redshift,
+            use_madau_dickinson_redshift=args.add_madau_dickinson_redshift,
+            use_cos_iota=args.add_cos_iota,
+            use_phi_12=args.add_phi_12,
+            use_polarization_angle=args.add_polarization_angle,
+            use_right_ascension=args.add_right_ascension,
+            use_sin_declination=args.add_sin_declination,
+            use_detection_time=args.add_detection_time,
+            use_phi_1=args.add_phi_1,
+            use_phi_2=args.add_phi_2,
+            use_phi_orb=args.add_phi_orb,
+            use_mean_anomaly=args.add_mean_anomaly,
+            likelihood_fn=likelihood_fn,
+            data_loader_cfg=args.data_loader_cfg,
+            prior_filename=args.prior_cfg,
+            poisson_mean_filename=args.pmean_cfg,
+            sampler_cfg=sampler_cfg,
+            variance_cut_threshold=args.variance_cut_threshold,
+            n_samples=args.n_samples,
+            debug_nans=args.debug_nans,
+            profile_memory=args.profile_memory,
+            check_leaks=args.check_leaks,
+        ).run()

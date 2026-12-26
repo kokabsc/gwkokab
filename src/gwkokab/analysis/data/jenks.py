@@ -19,8 +19,6 @@ from jax import numpy as jnp
 from jaxtyping import Array
 from loguru import logger
 
-from gwkokab.utils.logging.exceptions import LoggedValueError
-
 
 __all__ = ["pad_and_stack"]
 
@@ -103,7 +101,7 @@ def _right_most_index(data: Sequence[int], value: int) -> int:
     idx = np.searchsorted(data, value, side="right")
 
     if idx == 0 or data[idx - 1] != value:  # type: ignore
-        raise LoggedValueError(
+        raise ValueError(
             f"Value {value} not found in the list.",
         )
 
@@ -133,7 +131,7 @@ def _jenks_natural_breaks(
         value in the sorted data.
     """
     if n_buckets < 1 or n_buckets > len(data):
-        raise LoggedValueError(
+        raise ValueError(
             f"Number of buckets {n_buckets} must be between 1 and {len(data)}",
         )
 
@@ -204,7 +202,7 @@ def _partition_data_for_bucket(
     subsets = _get_subsets(data, indexes)
 
     if not subsets:
-        raise LoggedValueError("Partitioning resulted in no subsets.")
+        raise ValueError("Partitioning resulted in no subsets.")
 
     total_loss = _total_loss(subsets)
     if verbose:
@@ -286,7 +284,7 @@ def _partition_data(
         n_buckets = int(below_thresh_idx[0] + 1)
 
     if n_buckets < 1:
-        raise LoggedValueError(
+        raise ValueError(
             "Calculated number of buckets is less than 1. This should not happen."
         )
 
@@ -393,12 +391,12 @@ def pad_and_stack(
         per bucket).
     """
     if not (0.0 <= threshold <= 100.0):
-        raise LoggedValueError("Threshold must be between 0 and 100.")
+        raise ValueError("Threshold must be between 0 and 100.")
     if not arrays:
-        raise LoggedValueError("Input array sequences cannot be empty.")
+        raise ValueError("Input array sequences cannot be empty.")
     n_total_elements = len(arrays[0])
     if not all(n_total_elements == len(arr) for arr in arrays):
-        raise LoggedValueError("All arrays must have the same length.")
+        raise ValueError("All arrays must have the same length.")
 
     if n_total_elements == 0:
         # Return a tuple of empty lists, plus an empty list for masks

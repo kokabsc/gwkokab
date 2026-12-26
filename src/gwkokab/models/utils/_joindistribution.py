@@ -12,8 +12,6 @@ from numpyro.distributions import constraints, Distribution
 from numpyro.distributions.util import validate_sample
 from numpyro.util import is_prng_key
 
-from gwkokab.utils.logging.exceptions import LoggedValueError
-
 from ..constraints import all_constraint
 
 
@@ -112,7 +110,7 @@ class JointDistribution(Distribution):
             5
         """
         if not marginal_distributions:
-            raise LoggedValueError("At least one marginal distribution is required.")
+            raise ValueError("At least one marginal distribution is required.")
 
         marginal_flatten = _flatten_marginal_distributions(
             marginal_distributions, flatten_method
@@ -263,7 +261,7 @@ def _flatten_marginal_distributions(
             => (A, B, C, D, E)
     """
     if flatten_method not in (None, "deep", "shallow"):
-        raise LoggedValueError(f"Unknown flatten method: {flatten_method}")
+        raise ValueError(f"Unknown flatten method: {flatten_method}")
     if flatten_method is None:
         return marginal_distributions
     flatten_dists: list[Distribution] = []

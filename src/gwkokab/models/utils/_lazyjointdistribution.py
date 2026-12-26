@@ -22,8 +22,6 @@ from numpyro.distributions import constraints, Distribution
 from numpyro.distributions.util import validate_sample
 from numpyro.util import is_prng_key
 
-from gwkokab.utils.logging.exceptions import LoggedUserWarning, LoggedValueError
-
 
 class _LazyConstraint(constraints.Constraint):
     """A constraint that checks if a value is in the support of a
@@ -223,26 +221,26 @@ class LazyJointDistribution(Distribution):
              If no marginal distributions are provided.
         """
         if not marginal_distributions:
-            raise LoggedValueError("At least one marginal distribution is required.")
+            raise ValueError("At least one marginal distribution is required.")
         if len(partial_order) == 0:
-            raise LoggedValueError(
+            raise ValueError(
                 "`partial_order` must be provided. If there is not lazy "
                 "variable then use a standard `gwkokab.models.JointDistribution` instead."
             )
         if dependencies is None:
-            raise LoggedValueError(
+            raise ValueError(
                 "`dependencies` must be provided. If there is not lazy "
                 "variable then use a standard `gwkokab.models.JointDistribution` instead."
             )
         if len(partial_order) != len(dependencies):
-            raise LoggedValueError(
+            raise ValueError(
                 "`partial_order` and `dependencies` must have the same length."
             )
         if flatten_method is not None:
             warnings.warn(
                 "The `flatten_method` argument is not used with in "
                 "`LazyJointDistribution`. It will be ignored.",
-                LoggedUserWarning,
+                UserWarning,
             )
 
         # TODO(Qazalbash): Implement flattening logic
@@ -258,7 +256,7 @@ class LazyJointDistribution(Distribution):
         k = 0
         for i, d in enumerate(marginal_flatten):
             if not isinstance(d, (Distribution, jax.tree_util.Partial)):
-                raise LoggedValueError(
+                raise ValueError(
                     "All marginals must be instances of "
                     "`numpyro.distributions.Distribution` and `jax.tree_util.Partial`. "
                     f"Got {type(d)}"
