@@ -17,10 +17,9 @@ numerically on a fixed redshift grid.
 import quadax
 from jax import Array, lax, numpy as jnp, random as jrd
 from jax.scipy.integrate import trapezoid
+from kokab_core.cosmology import default_cosmology
 from numpyro.distributions import constraints, Distribution
 from numpyro.distributions.util import promote_shapes, validate_sample
-
-from gwkokab.physics.cosmology import default_cosmology
 
 
 class _RedshiftModel(Distribution):

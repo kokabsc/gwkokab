@@ -4,9 +4,9 @@
 """Numerical helpers used by the population models.
 
 Collected here are the beta-distribution reparameterisations (moment form to
-concentration form and back), an N-dimensional cumulative trapezoidal integrator, and
-numerically stable primitives (:func:`logsubexp`, :func:`truncnorm_logpdf`) that JAX and
-:mod:`jax.scipy` do not provide directly.
+concentration form and back), an N-dimensional cumulative trapezoidal integrator, and a
+numerically stable :func:`truncnorm_logpdf`, which :mod:`jax.scipy` does not provide
+directly.
 """
 
 import jax
@@ -16,6 +16,7 @@ from jax._src.lax import lax
 from jax._src.numpy.util import promote_args_inexact
 from jax.scipy import special as scs
 from jaxtyping import Array, ArrayLike
+from kokab_core.utils import logsubexp
 from quadax import cumulative_trapezoid
 
 
@@ -124,26 +125,6 @@ def cumtrapz(y: Array, x: Array) -> Array:
     for index in range(x.shape[-1]):
         y_cum = cumulative_trapezoid(y=y_cum, x=x[..., index], axis=index, initial=0.0)
     return y_cum
-
-
-@jax.jit
-def logsubexp(a: ArrayLike, b: ArrayLike) -> ArrayLike:
-    r"""Compute :math:`\log(\exp(a) - \exp(b))` in a numerically stable way.
-
-    Parameters
-    ----------
-    a : ArrayLike
-        input array
-    b : ArrayLike
-        input array
-
-    Returns
-    -------
-    ArrayLike
-        The value of :math:`\log(\exp(a) - \exp(b))`.
-    """
-    a, b = promote_args_inexact("logsubexp", a, b)
-    return lax.add(a, lax.log1p(lax.neg(lax.exp(lax.sub(b, a)))))
 
 
 @jax.jit

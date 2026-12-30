@@ -24,13 +24,13 @@ from collections.abc import Callable
 
 from jax import numpy as jnp
 from jaxtyping import Array
+from kokab_core.parameters import Parameters as P
 
 from gwkokab.analysis.hyperparameters.checks import (
     check_min_concentration_for_beta_dist,
 )
 from gwkokab.analysis.hyperparameters.naming import expand_arguments
 from gwkokab.models import SubPopulationModel
-from gwkokab.physics.parameters import Parameters as P
 
 
 def where_fns_list(

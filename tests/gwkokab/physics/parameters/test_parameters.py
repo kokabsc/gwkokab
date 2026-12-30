@@ -7,11 +7,11 @@ import math
 
 import numpy as np
 import pytest
-
-from gwkokab.physics.coordinates import (
+from kokab_core.coordinates import (
     m1_m2_chi1_chi2_costilt1_costilt2_to_chieff,
     m1_m2_chi1_chi2_costilt1_costilt2_to_chiminus,
 )
+
 from gwkokab.physics.parameters import (
     default_relation_mesh,
     Parameters as P,

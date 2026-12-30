@@ -1,11 +1,11 @@
 # Copyright 2023 The GWKokab Authors
 # SPDX-License-Identifier: Apache-2.0
 
-"""Tests for the structured-array conversions and the HDF5 reader/writer pair.
+"""Tests for the HDF5 reader/writer pair.
 
-Event columns are named by the former; the output file and every post-hoc script go
-through the latter. The HDF5 tests are mostly round-trips, because that pair is the only
-contract holding the writer and the readers together.
+The output file and every post-hoc script go through it. The tests are mostly round-
+trips, because that pair is the only contract holding the writer and the readers
+together.
 """
 
 import json
@@ -16,44 +16,10 @@ import pytest
 from jax import numpy as jnp
 
 from gwkokab.utils.io.hdf5 import (
-    from_structured,
     read_attrs_from_hdf5,
     read_from_hdf5,
-    to_structured,
     write_to_hdf5,
 )
-
-
-class TestStructuredArrays:
-    def test_round_trip(self):
-        data = np.arange(12.0).reshape(4, 3)
-        names = ["mass_1_source", "mass_2_source", "redshift"]
-
-        recovered, recovered_names = from_structured(to_structured(data, names))
-
-        np.testing.assert_allclose(recovered, data)
-        assert list(recovered_names) == names
-
-    def test_fields_are_named_columns(self):
-        data = np.arange(6.0).reshape(3, 2)
-
-        structured = to_structured(data, ["a", "b"])
-
-        np.testing.assert_allclose(structured["a"], data[:, 0])
-        np.testing.assert_allclose(structured["b"], data[:, 1])
-
-    def test_fields_are_double_precision(self):
-        structured = to_structured(np.zeros((2, 2), dtype=np.float32), ["a", "b"])
-
-        assert all(structured.dtype[name] == np.float64 for name in ("a", "b"))
-
-    def test_single_column(self):
-        data = np.linspace(0.0, 1.0, 5).reshape(5, 1)
-
-        recovered, names = from_structured(to_structured(data, ["z"]))
-
-        np.testing.assert_allclose(recovered, data)
-        assert list(names) == ["z"]
 
 
 class TestHDF5RoundTrip:

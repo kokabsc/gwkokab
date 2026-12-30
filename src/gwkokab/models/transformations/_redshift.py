@@ -4,12 +4,11 @@
 """Transforms involving the redshift: detector-frame masses and distance."""
 
 from jax import numpy as jnp
+from kokab_core.cosmology import Cosmology
 from numpyro.distributions import constraints
 from numpyro.distributions.transforms import (
     Transform,
 )
-
-from gwkokab.physics.cosmology import Cosmology
 
 
 class SourceMassAndRedshiftToDetectedMassAndRedshift(Transform):

@@ -3,7 +3,7 @@
 
 """General-purpose helpers shared across the package.
 
-- :mod:`~gwkokab.utils.io` -- HDF5, JSON and filesystem paths.
+- :mod:`~gwkokab.utils.io` -- the HDF5 reader/writer pair.
 - :mod:`~gwkokab.utils.neural` -- the neural selection-function regressors.
 - :mod:`~gwkokab.utils.numerics` -- smoothing kernels and stable math helpers.
 """

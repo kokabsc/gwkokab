@@ -26,6 +26,7 @@ from typing import TypeVar
 
 from jax import numpy as jnp
 from jaxtyping import Array, ArrayLike
+from kokab_core.parameters import Parameters as P
 from numpyro.distributions import (
     Beta,
     Distribution,
@@ -33,8 +34,6 @@ from numpyro.distributions import (
     TruncatedNormal,
     Uniform,
 )
-
-from gwkokab.physics.parameters import Parameters as P
 
 from ..mass import (
     BrokenPowerlaw,

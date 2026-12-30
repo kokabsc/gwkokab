@@ -1,59 +1,20 @@
 # Copyright 2023 The GWKokab Authors
 # SPDX-License-Identifier: Apache-2.0
 
-"""Structured arrays and the HDF5 reader/writer pair behind every output file.
+"""The HDF5 reader/writer pair behind every output file.
 
 :func:`write_to_hdf5` and :func:`read_from_hdf5` are the two ends of the output format,
 and handle the encoding of non-array attributes -- :data:`None`, lists and dicts -- into
-what HDF5 accepts. :func:`to_structured` and :func:`from_structured` convert between a
-plain two-dimensional array and one whose columns are named.
+what HDF5 accepts.
 """
 
 import contextlib
 import json
-from collections.abc import Sequence
 from typing import Literal
 
 import h5py
 import numpy as np
 from jax import Array
-
-
-def to_structured(data: np.ndarray, names: Sequence[str]) -> np.ndarray:
-    """Converts a 2D array to a structured array with given field names.
-
-    Parameters
-    ----------
-    data : np.ndarray
-        2D array of shape (n_samples, n_features).
-    names : Sequence[str]
-        List of field names for the structured array.
-
-    Returns
-    -------
-    np.ndarray
-        Structured array with fields named according to `names`.
-    """
-    dtype = [(n, "<f8") for n in names]
-    return np.rec.fromarrays(data.T, dtype=dtype)
-
-
-def from_structured(data: np.ndarray) -> tuple[np.ndarray, Sequence[str]]:
-    """Converts a structured array to a 2D array.
-
-    Parameters
-    ----------
-    data : np.ndarray
-        Structured array.
-
-    Returns
-    -------
-    tuple[np.ndarray, Sequence[str]]
-        A tuple containing:
-        - 2D array of shape (n_samples, n_features).
-        - List of field names from the structured array.
-    """
-    return np.vstack([data[name] for name in data.dtype.names]).T, data.dtype.names
 
 
 def write_to_hdf5(

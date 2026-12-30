@@ -7,6 +7,7 @@ import jax
 import numpy as np
 import pytest
 from jax import numpy as jnp, random as jrd
+from kokab_core.cosmology import default_cosmology
 from numpy.testing import assert_allclose
 
 from gwkokab.models.redshift import (
@@ -14,7 +15,6 @@ from gwkokab.models.redshift import (
     PowerlawRedshiftModel,
 )
 from gwkokab.models.redshift._models import _RedshiftModel
-from gwkokab.physics.cosmology import default_cosmology
 
 
 POWERLAW_PARAMS = [

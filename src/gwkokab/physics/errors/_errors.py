@@ -20,9 +20,8 @@ copyright and CC0 licence notice.
 import numpy as np
 from jax import random as jrd
 from jaxtyping import PRNGKeyArray
+from kokab_core.parameters import Parameters as P
 from numpyro.distributions.truncated import TruncatedNormal
-
-from gwkokab.physics.parameters import Parameters as P
 
 
 __all__ = [

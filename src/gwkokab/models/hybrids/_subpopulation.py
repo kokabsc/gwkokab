@@ -24,6 +24,7 @@ from typing import Final, Literal
 
 from jax import numpy as jnp
 from jaxtyping import Array
+from kokab_core.parameters import Parameters as P
 from numpyro.distributions import (
     CategoricalProbs,
     constraints,
@@ -31,7 +32,6 @@ from numpyro.distributions import (
     MixtureGeneral,
 )
 
-from gwkokab.physics.parameters import Parameters as P
 from gwkokab.utils.numerics.kernel import log_planck_taper_window
 
 from ..constraints import any_constraint

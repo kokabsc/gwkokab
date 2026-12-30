@@ -14,6 +14,5 @@ from .math import (
     beta_dist_concentrations_to_mean_variance as beta_dist_concentrations_to_mean_variance,
     beta_dist_mean_variance_to_concentrations as beta_dist_mean_variance_to_concentrations,
     cumtrapz as cumtrapz,
-    logsubexp as logsubexp,
     truncnorm_logpdf as truncnorm_logpdf,
 )

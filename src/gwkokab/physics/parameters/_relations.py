@@ -3,7 +3,7 @@
 
 """The relation graph that connects the canonical parameter names.
 
-:class:`RelationMesh` turns the closed-form maps in :mod:`gwkokab.physics.coordinates`
+:class:`RelationMesh` turns the closed-form maps in :mod:`kokab_core.coordinates`
 into a rule graph over those names, so that given whichever parameters a dataset happens
 to carry, every reachable parameter can be derived by forward chaining.
 :func:`default_relation_mesh` assembles the standard rule set -- mass relations,
@@ -17,8 +17,7 @@ from collections.abc import Callable
 from typing import Any
 
 import numpy as np
-
-from ..coordinates import (
+from kokab_core.coordinates import (
     chi_costilt_to_chiz,
     chi_p_from_components,
     chieff,
@@ -44,6 +43,7 @@ from ..coordinates import (
     symmetric_mass_ratio_to_delta_m,
     total_mass,
 )
+
 from ._names import Parameters
 
 
@@ -53,7 +53,7 @@ class RelationMesh:
     A rule is a triple ``(inputs, output, func)``: whenever every name in ``inputs`` is
     present, ``func`` is applied to their values and its result is stored under
     ``output``. ``output`` may be a tuple, for functions returning several parameters at
-    once (for instance :func:`~gwkokab.physics.coordinates.m1_m2_chieff_chiminus_to_chi1z_chi2z`).
+    once (for instance :func:`~kokab_core.coordinates.m1_m2_chieff_chiminus_to_chi1z_chi2z`).
 
     :meth:`resolve` forward-chains the rules to a fixed point. Rules are kept in a
     work queue keyed on how many of their inputs are still missing, so each rule fires
@@ -264,9 +264,9 @@ def default_relation_mesh() -> RelationMesh:
     -------
     RelationMesh
         A freshly built mesh. The cosmology is captured at call time, so the mesh
-        reflects the value of ``GWKOKAB_DEFAULT_COSMOLOGY`` as of that moment.
+        reflects the value of ``KOKAB_CORE_DEFAULT_COSMOLOGY`` as of that moment.
     """
-    from gwkokab.physics.cosmology import default_cosmology
+    from kokab_core.cosmology import default_cosmology
 
     cosmo = default_cosmology()
 

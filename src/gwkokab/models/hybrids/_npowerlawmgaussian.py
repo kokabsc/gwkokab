@@ -19,9 +19,8 @@ from typing import Literal
 
 from jax import numpy as jnp, tree as jtr
 from jaxtyping import Array
+from kokab_core.parameters import Parameters as P
 from numpyro.distributions import Distribution
-
-from gwkokab.physics.parameters import Parameters as P
 
 from ..constraints import any_constraint
 from ..utils import (
