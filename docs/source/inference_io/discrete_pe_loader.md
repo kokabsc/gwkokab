@@ -3,9 +3,9 @@
 `DiscretePELoader` turns a glob pattern into a list of events, reads each event's
 posterior samples out of an HDF5 file, optionally sub-samples them, and computes the log
 of the reference prior that the original parameter-estimation run assumed. It is a
-subclass of [`gwio`](https://gwio.readthedocs.io/)'s `GWTCLoader`, and its configuration,
+subclass of [`kokab_core.data`](https://github.com/kokabsc/kokab_core/tree/main/docs)'s `GWTCLoader`, and its configuration,
 `DiscretePEConfig`, a subclass of
-[`gwio.GWTCConfig`](https://gwio.readthedocs.io/en/latest/configuration.html#catalogue-settings);
+[`kokab_core.data.GWTCConfig`](https://github.com/kokabsc/kokab_core/blob/main/docs/configuration.md#catalogue-settings);
 the configuration file holds every field but `parameters`, which the running analysis
 supplies. It is the data side of the
 [discrete likelihood](../examples/ecc_plus_spin/inference_from_posterior_samples.md),
@@ -45,7 +45,7 @@ loader = DiscretePELoader.from_json(
 catalog = loader.load()
 ```
 
-`load` returns a `gwio.Catalog` of $N$ events, indexed by position or by name. Each
+`load` returns a `kokab_core.data.Catalog` of $N$ events, indexed by position or by name. Each
 `event.samples` has shape `(M_n, len(parameters))` with columns in exactly the order you
 asked for, and `event.log_prior` has shape `(M_n,)`, or is `None` when no prior is
 configured. The number of samples $M_n$ may differ between events; the analysis handles
@@ -56,8 +56,8 @@ no prior is given zeros, which means "flat reference prior, nothing to divide ou
 
 ## Fields
 
-The fields are those of `gwio.GWTCConfig`, whose
-[own documentation](https://gwio.readthedocs.io/en/latest/configuration.html#catalogue-settings)
+The fields are those of `kokab_core.data.GWTCConfig`, whose
+[own documentation](https://github.com/kokabsc/kokab_core/blob/main/docs/configuration.md#catalogue-settings)
 is the full reference. The ones an analysis is most likely to set are described here,
 along with the two places where `DiscretePEConfig` differs: `regex` is accepted as another
 name for `pattern`, and `datasets` has a different default. `parameters` must **not**
@@ -143,13 +143,11 @@ a confusing missing-column error naming parameters you thought you had provided.
 ```
 
 The parameter names are those of
-[`gwio.Parameters`](https://gwio.readthedocs.io/en/latest/api/parameters.html), which
-agree with
-[`gwkokab.physics.parameters.Parameters`](https://gwkokab.readthedocs.io/en/latest/autoapi/gwkokab/physics/parameters/index.html)
-except for the chirp mass: GWKokab's `chirp_mass` (source frame) is `chirp_mass_source`
-there, and GWKokab's `chirp_mass_detector` is `chirp_mass`, as in the GWTC releases. The
-loader translates the parameters of the analysis for you; in this file, use the `gwio`
-spelling. A parameter `gwio` does not know, such as `eccentricity`, is read as the column
+[`kokab_core.parameters.Parameters`](https://github.com/kokabsc/kokab_core/blob/main/docs/api/parameters.md), which
+GWKokab uses too; the two read them alike except for the chirp mass: GWKokab's
+`chirp_mass` (source frame) is `chirp_mass_source` there, and GWKokab's `chirp_mass_detector` is `chirp_mass`, as in the GWTC releases. The
+loader translates the parameters of the analysis for you; in this file, use the `kokab_core.data`
+spelling. A parameter `kokab_core.data` does not know, such as `eccentricity`, is read as the column
 of that name.
 
 A parameter that is requested but absent from a file is fatal:
@@ -197,7 +195,7 @@ so that hyperparameter values with an unreliable estimate are penalised.
 `prior` serves one purpose: stating $\pi_n$, the prior the original
 parameter-estimation run sampled under, so it can be divided out. It is evaluated **over
 the parameters of the analysis**, Jacobians included, and is correct up to a constant.
-[`gwio`'s page on priors](https://gwio.readthedocs.io/en/latest/priors.html) derives each
+[`kokab_core.data`'s page on priors](https://github.com/kokabsc/kokab_core/blob/main/docs/priors.md) derives each
 term.
 
 `prior` defaults to `null`, which the analysis takes as **a flat reference prior with no
@@ -338,13 +336,13 @@ gwk_discrete_data_loader_cfg_template -o data_loader_cfg.json
 
 ## Reading one file without a configuration
 
-`gwio` reads a single event directly, which makes it handy for inspecting a file before
+`kokab_core.data` reads a single event directly, which makes it handy for inspecting a file before
 writing the configuration around it:
 
 ```python
-import gwio
+import kokab_core.data
 
-event = gwio.GWTCEventLoader(
+event = kokab_core.data.GWTCEventLoader(
     file="../data/event_0.hdf5",
     datasets=["GWKokabSyntheticDiscretePE/posterior_samples"],
     parameters=["mass_1_source", "mass_2_source", "redshift"],
@@ -353,7 +351,7 @@ print(event)
 print(event["redshift"].mean())
 ```
 
-It returns a `gwio.EventPosterior`, with the same first-match-wins semantics for
+It returns a `kokab_core.data.EventPosterior`, with the same first-match-wins semantics for
 `datasets`.
 
 ## Common errors
@@ -362,7 +360,7 @@ It returns a `gwio.EventPosterior`, with the same first-match-wins semantics for
 | --- | --- |
 | `ValidationError: ... give files, or a pattern that matches some` | Neither `pattern` (or `regex`) nor `files` is given. |
 | `ValidationError: ... no file matches the pattern ...` | The glob matched nothing; check the pattern and the working directory. |
-| `ValidationError: ... Extra inputs are not permitted` | A misspelled key, or a field of the loader GWKokab had before `gwio`, such as `default_datasets` or `parameter_aliases`. |
+| `ValidationError: ... Extra inputs are not permitted` | A misspelled key, or a field of the loader GWKokab had before `kokab_core.data`, such as `default_datasets` or `parameter_aliases`. |
 | `ValueError: ... holds ['parameters'], which the caller supplies as well ...` | The file states `parameters`. |
 | `ValueError: ... holds none of the dataset paths ...` | Wrong `datasets`; the message lists what the file does contain. |
 | `ValueError: ... has no column for ...` | A requested parameter has no column; add a `columns` entry. |
@@ -372,7 +370,7 @@ It returns a `gwio.EventPosterior`, with the same first-match-wins semantics for
 
 ## Migrating a configuration
 
-The fields GWKokab's own loader took map onto `gwio`'s as follows.
+The fields GWKokab's own loader took map onto `kokab_core.data`'s as follows.
 
 | Before | Now |
 | --- | --- |
@@ -395,5 +393,5 @@ requested.
   this loader inside a complete analysis.
 - [`AnalyticalGWalkPELoader`](./analytical_gwalk_pe_loader.md) — the same role for Gaussian summaries
   instead of samples.
-- [`gwio`'s documentation](https://gwio.readthedocs.io/) — every field of the
+- [`kokab_core.data`'s documentation](https://github.com/kokabsc/kokab_core/tree/main/docs) — every field of the
   configuration, and what each prior is.

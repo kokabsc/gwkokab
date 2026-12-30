@@ -38,8 +38,8 @@ loader = AnalyticalGWalkPELoader.from_json(
 data = loader.load()
 ```
 
-The loader is a subclass of [`gwio`](https://gwio.readthedocs.io/)'s `Loader`, and its
-configuration, `AnalyticalGWalkPEConfig`, of `gwio.LoaderConfig`: the file holds every
+The loader is a subclass of [`kokab_core.data`](https://github.com/kokabsc/kokab_core/tree/main/docs)'s `Loader`, and its
+configuration, `AnalyticalGWalkPEConfig`, of `kokab_core.data.LoaderConfig`: the file holds every
 field but `parameters`, which the running analysis supplies, and the validated model is
 `loader.config`.
 
