@@ -14,6 +14,7 @@ import jax
 import numpy as np
 import pytest
 from jax import numpy as jnp, random as jrd
+from kokab_core.parameters import Parameters as P
 from numpyro.distributions import Uniform
 
 from gwkokab.inference import DiscretePoissonLikelihood
@@ -23,7 +24,6 @@ from gwkokab.inference.poisson_mean import (
     PoissonMeanEstimator,
 )
 from gwkokab.models.utils import JointDistribution, ScaledMixture
-from gwkokab.physics.parameters import Parameters as P
 
 
 PARAMETERS = [P.PRIMARY_MASS_SOURCE.value, P.SECONDARY_MASS_SOURCE.value]

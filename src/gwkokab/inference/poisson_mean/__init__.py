@@ -15,7 +15,7 @@ variance of that estimate. They differ only in how the sensitivity enters:
 - :class:`NeuralPdetPoissonMean` -- a neural regressor for the detection
   probability :math:`p_{\text{det}}`.
 - :class:`InjectionPoissonMean` -- Monte Carlo over a found-injection
-  campaign, read by :mod:`gwio`.
+  campaign, read by :mod:`kokab_core.data`.
 
 Estimators are selected from ``pmean_cfg.json`` through
 :mod:`gwkokab.analysis.inference_io`, which also supports a ``custom`` loader for

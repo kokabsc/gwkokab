@@ -13,21 +13,21 @@ drawn from, so importance sampling gives
 
 with :math:`N_{\text{total}}` the number of injections *generated*, not found -- the
 ones that were missed contribute zero. The injection file is read by
-:class:`gwio.LVKInjectionLoader`, which decides which injections were found, derives
+:class:`kokab_core.data.LVKInjectionLoader`, which decides which injections were found, derives
 the analysis coordinates, and carries the draw density :math:`\pi` onto them.
 """
 
 from typing import Any
 
-import gwio
 import jax
+import kokab_core.data
 import numpy as np
 from jax import nn as jnn, numpy as jnp
 from jaxtyping import Array, PRNGKeyArray
 from loguru import logger
 
 from gwkokab.models.utils import ScaledMixture
-from gwkokab.physics.parameters import gwio_names
+from gwkokab.physics.parameters import data_names
 
 from ._base import PoissonMeanEstimator
 
@@ -44,7 +44,7 @@ DEFAULT_DETECTION = {"ifar_threshold_yr": 1.0, "snr_threshold": 10.0}
 class InjectionPoissonMean(PoissonMeanEstimator):
     """Poisson mean estimator from a sensitivity injection campaign.
 
-    The injection file is read once at build time by :class:`gwio.LVKInjectionLoader`:
+    The injection file is read once at build time by :class:`kokab_core.data.LVKInjectionLoader`:
     the found injections are selected, the coordinates named by ``parameters`` are
     derived from the ones the campaign drew in, and the draw density is carried onto
     them, Jacobians included. Everything that does not depend on the population is
@@ -66,7 +66,7 @@ class InjectionPoissonMean(PoissonMeanEstimator):
         Chunk size for evaluating the population density over the injections. Defaults
         to :data:`None`, meaning no chunking.
     **injection_cfg : Any
-        Further fields of :class:`gwio.LVKInjectionConfig`, other than ``file`` and
+        Further fields of :class:`kokab_core.data.LVKInjectionConfig`, other than ``file`` and
         ``parameters``, which are ``filename`` and ``parameters`` here: ``detection``,
         ``draw_prior``, ``cuts``, ``columns`` and the rest. ``detection`` defaults to :data:`DEFAULT_DETECTION`, and ``draw_prior`` to
         the density over ``parameters``.
@@ -74,7 +74,7 @@ class InjectionPoissonMean(PoissonMeanEstimator):
     Raises
     ------
     ValueError
-        If ``injection_cfg`` names ``file``, if :mod:`gwio` refuses
+        If ``injection_cfg`` names ``file``, if :mod:`kokab_core.data` refuses
         the file or the configuration -- no injection found, a missing column, no
         density defined over ``parameters`` -- or if the draw density is not over
         ``parameters``.
@@ -99,13 +99,13 @@ class InjectionPoissonMean(PoissonMeanEstimator):
                 "file is 'filename'."
             )
 
-        names = gwio_names(parameters)
+        names = data_names(parameters)
         config = {"detection": DEFAULT_DETECTION, "draw_prior": {}, **injection_cfg}
         try:
-            injections = gwio.LVKInjectionLoader(
+            injections = kokab_core.data.LVKInjectionLoader(
                 file=filename, parameters=names, **config
             ).load()
-        except gwio.GWIOError as error:
+        except kokab_core.data.LoaderError as error:
             raise ValueError(str(error)) from error
 
         if injections.log_draw_prior is None:

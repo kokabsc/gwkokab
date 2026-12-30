@@ -3,27 +3,30 @@
 
 """Tests for the discrete (per-event posterior samples) data loader.
 
-:class:`DiscretePELoader` is a :class:`gwio.GWTCLoader`, and the reading is tested with
-:mod:`gwio`. What is checked here is what GWKokab adds: the configuration's two
-conveniences, the translation of parameter names, the prior weights the likelihood
-divides by -- since a sign error there tilts every posterior downstream -- and the step
-in :class:`DiscreteBase` that turns a catalogue into padded buckets.
+:class:`DiscretePELoader` is a :class:`kokab_core.data.GWTCLoader`, and the reading is
+tested with :mod:`kokab_core.data`. What is checked here is what GWKokab adds: the
+configuration's two conveniences, the translation of parameter names, the prior weights
+the likelihood divides by -- since a sign error there tilts every posterior downstream
+-- and the step in :class:`DiscreteBase` that turns a catalogue into padded buckets.
 """
 
-import gwio
 import h5py
+import kokab_core.data
 import numpy as np
 import pytest
-from gwio.priors import aligned_spin_prior, chi_effective_prior, chirp_mass_jacobian
+from kokab_core.cosmology import default_cosmology
+from kokab_core.data.priors import (
+    aligned_spin_prior,
+    chi_effective_prior,
+    chirp_mass_jacobian,
+)
+from kokab_core.utils import to_structured, write_json
 from pydantic import ValidationError
 
 from gwkokab.analysis.data.discrete_base import DiscreteBase
 from gwkokab.analysis.inference_io import DiscretePEConfig, DiscretePELoader
 from gwkokab.analysis.inference_io._discrete import DEFAULT_DATASETS, SYNTHETIC_DATASET
-from gwkokab.physics.cosmology import default_cosmology
-from gwkokab.physics.parameters import gwio_names, Parameters as P
-from gwkokab.utils.io.hdf5 import to_structured
-from gwkokab.utils.io.json_io import write_json
+from gwkokab.physics.parameters import data_names, Parameters as P
 
 
 DEFAULT_DATASET = SYNTHETIC_DATASET
@@ -42,7 +45,7 @@ COLUMNS = {
 
 def _loader(config_path: str, parameters) -> DiscretePELoader:
     """Build the loader the way an analysis does."""
-    return DiscretePELoader.from_json(config_path, parameters=gwio_names(parameters))
+    return DiscretePELoader.from_json(config_path, parameters=data_names(parameters))
 
 
 @pytest.fixture
@@ -88,15 +91,17 @@ def config(tmp_path):
 
 
 class TestConfiguration:
-    def test_it_is_a_gwio_loader(self, event_file, config):
+    def test_it_is_a_kokab_core_loader(self, event_file, config):
         event_file()
 
         loader = _loader(config(), (P.REDSHIFT,))
 
-        assert isinstance(loader, gwio.GWTCLoader)
+        assert isinstance(loader, kokab_core.data.GWTCLoader)
         assert isinstance(loader.config, DiscretePEConfig)
-        assert isinstance(loader.config, gwio.GWTCConfig)
-        assert gwio.get_loader_class("gwkokab-discrete-pe") is DiscretePELoader
+        assert isinstance(loader.config, kokab_core.data.GWTCConfig)
+        assert (
+            kokab_core.data.get_loader_class("gwkokab-discrete-pe") is DiscretePELoader
+        )
 
     def test_events_come_sorted_by_name(self, event_file, config):
         event_file("event_1")
@@ -144,7 +149,9 @@ class TestConfiguration:
         """
         event_file()
 
-        with pytest.raises(gwio.ConfigurationError, match="stated in one place"):
+        with pytest.raises(
+            kokab_core.data.ConfigurationError, match="stated in one place"
+        ):
             _loader(config(parameters=["redshift"]), (P.REDSHIFT,))
 
     def test_the_synthetic_dataset_is_tried_before_the_gwtc_ones(
@@ -158,10 +165,10 @@ class TestConfiguration:
         assert DEFAULT_DATASETS[0] == SYNTHETIC_DATASET
         assert loader.load()["event_0"].samples.shape == (4, 1)
 
-    def test_the_chirp_masses_are_spelled_as_gwio_spells_them(self, event_file, config):
-        """GWKokab's ``chirp_mass`` is the source-frame one and :mod:`gwio`'s the
-        detector-frame one, as in the GWTC releases; each is read from the column that
-        holds it.
+    def test_the_chirp_masses_are_spelled_as_the_loaders_spell_them(self, event_file, config):
+        """GWKokab's ``chirp_mass`` is the source-frame one and :mod:`kokab_core.data`'s
+        the detector-frame one, as in the GWTC releases; each is read from the column
+        that holds it.
         """
         event_file(
             columns={
@@ -319,7 +326,7 @@ class TestReadData:
         )
         np.testing.assert_allclose(log_ref_priors[1], np.zeros(4))
 
-    def test_what_gwio_refuses_is_logged(self, event_file, config):
+    def test_what_the_loader_refuses_is_logged(self, event_file, config):
         event_file()
         analysis = _Analysis(_loader(config(), (P.PRECESSING_SPIN,)))
 

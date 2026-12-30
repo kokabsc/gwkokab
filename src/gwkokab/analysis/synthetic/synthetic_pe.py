@@ -30,6 +30,7 @@ import h5py
 import numpy as np
 import tqdm
 from jax import random as jrd
+from kokab_core.utils import from_structured, read_json, to_structured
 from loguru import logger
 from numpyro.distributions.distribution import enable_validation
 from scipy.stats import entropy
@@ -43,8 +44,6 @@ from gwkokab.physics.parameters import (
     Parameters,
     Parameters as P,
 )
-from gwkokab.utils.io.hdf5 import from_structured, to_structured
-from gwkokab.utils.io.json_io import read_json
 
 
 ErrorFunctionRegistryType: TypeAlias = dict[

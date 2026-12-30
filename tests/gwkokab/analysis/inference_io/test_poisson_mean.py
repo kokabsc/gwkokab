@@ -4,9 +4,10 @@
 
 import json
 
-import gwio
+import kokab_core.data
 import pytest
 from jax import random as jrd
+from kokab_core.parameters import Parameters as P
 from pydantic import ValidationError
 
 from gwkokab.analysis.inference_io import PoissonMeanEstimationLoader
@@ -16,7 +17,6 @@ from gwkokab.analysis.inference_io._poisson_mean import (
     NeuralVolumeProbabilityOfDetectionPoissonMeanLoader,
     NeuralVolumeTimeSensitivityPoissonMeanLoader,
 )
-from gwkokab.physics.parameters import Parameters as P
 
 
 PARAMETERS = (P.REDSHIFT.value, P.PRIMARY_MASS_SOURCE.value)
@@ -48,8 +48,8 @@ def test_discriminator_selects_the_loader(tmp_path, estimator_type, expected):
     )
     loader = PoissonMeanEstimationLoader.read_from_json(config, jrd.key(0), PARAMETERS)
     assert isinstance(loader, expected)
-    assert isinstance(loader, gwio.Loader)
-    assert isinstance(loader.config, gwio.LoaderConfig)
+    assert isinstance(loader, kokab_core.data.Loader)
+    assert isinstance(loader.config, kokab_core.data.LoaderConfig)
     assert loader.config.parameters == PARAMETERS
 
 

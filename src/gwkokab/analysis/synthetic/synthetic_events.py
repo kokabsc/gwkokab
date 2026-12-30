@@ -26,6 +26,7 @@ from collections.abc import Callable
 import h5py
 import numpy as np
 from jax import nn as jnn, numpy as jnp, random as jrd
+from kokab_core.utils import read_json, to_structured
 from loguru import logger
 from numpyro.distributions.distribution import enable_validation
 
@@ -34,8 +35,6 @@ from gwkokab.analysis.hyperparameters.regex import match_all
 from gwkokab.analysis.inference_io import PoissonMeanEstimationLoader
 from gwkokab.models.utils import ScaledMixture
 from gwkokab.physics.parameters import default_relation_mesh, Parameters as P
-from gwkokab.utils.io.hdf5 import to_structured
-from gwkokab.utils.io.json_io import read_json
 
 
 class SyntheticEventsBase(PRNGKeyMixin, ABC):

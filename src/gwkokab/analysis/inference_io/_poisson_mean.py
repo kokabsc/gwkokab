@@ -3,10 +3,10 @@
 
 """Selection-function configuration: ``pmean_cfg.json``.
 
-Every loader here is a :class:`gwio.Loader` whose ``load`` builds a Poisson mean
-estimator, and every configuration a :class:`gwio.LoaderConfig`. The file's
-``estimator_type`` picks one of four loaders, each of which validates the knobs its
-estimator accepts and then calls into :mod:`gwkokab.inference.poisson_mean`. The
+Every loader here is a :class:`kokab_core.data.Loader` whose ``load`` builds a Poisson
+mean estimator, and every configuration a :class:`kokab_core.data.LoaderConfig`. The
+file's ``estimator_type`` picks one of four loaders, each of which validates the knobs
+its estimator accepts and then calls into :mod:`gwkokab.inference.poisson_mean`. The
 ``custom`` loader is the escape hatch: it imports a Python file by path and calls its
 ``custom_poisson_mean_estimator(key, parameters, filename, **kwargs)``, so an estimator
 can be supplied without modifying the package.
@@ -26,8 +26,9 @@ from typing import (
     TypeVar,
 )
 
-import gwio
+import kokab_core.data
 from jaxtyping import Array, PRNGKeyArray
+from kokab_core.utils import read_json
 from pydantic import Field, field_validator, PositiveFloat, PositiveInt
 
 from gwkokab.inference.poisson_mean import (
@@ -46,10 +47,10 @@ Estimators = tuple[
 ]
 
 
-class PoissonMeanConfig(gwio.LoaderConfig):
+class PoissonMeanConfig(kokab_core.data.LoaderConfig):
     """What every Poisson mean configuration holds.
 
-    A :class:`gwio.LoaderConfig`, so it is frozen and rejects unrecognised fields: a
+    A :class:`kokab_core.data.LoaderConfig`, so it is frozen and rejects unrecognised fields: a
     typo in the configuration file is an error rather than a silent no-op.
     """
 
@@ -113,9 +114,9 @@ class InjectionPoissonMeanConfig(PoissonMeanConfig):
     """
 
     injections: dict[str, Any] = Field(default_factory=dict)
-    """How the injection file is read: fields of :class:`gwio.LVKInjectionConfig` other
-    than ``file``, ``parameters`` and ``nonfinite``, such as ``detection``,
-    ``draw_prior`` and ``cuts``.
+    """How the injection file is read: fields of
+    :class:`kokab_core.data.LVKInjectionConfig` other than ``file``, ``parameters`` and
+    ``nonfinite``, such as ``detection``, ``draw_prior`` and ``cuts``.
 
     Defaults to an empty dictionary, which finds injections by an inverse false alarm
     rate above one year or, where a run reports no rate, an SNR above ten.
@@ -124,7 +125,7 @@ class InjectionPoissonMeanConfig(PoissonMeanConfig):
     @field_validator("injections")
     @classmethod
     def _stated_once(cls, injections: dict[str, Any]) -> dict[str, Any]:
-        """Refuse the :mod:`gwio` fields this configuration states itself."""
+        """Refuse the :mod:`kokab_core.data` fields this configuration states itself."""
         stated_elsewhere = sorted({"file", "parameters", "nonfinite"} & set(injections))
         if stated_elsewhere:
             raise ValueError(
@@ -153,10 +154,10 @@ class CustomPoissonMeanConfig(PoissonMeanConfig):
 ConfigT = TypeVar("ConfigT", bound=PoissonMeanConfig)
 
 
-class PoissonMeanEstimationLoader(gwio.Loader[ConfigT, Estimators]):
+class PoissonMeanEstimationLoader(kokab_core.data.Loader[ConfigT, Estimators]):
     """The loader of a ``pmean_cfg.json``, and the base of the four that read one.
 
-    A :class:`gwio.Loader` whose :meth:`load` builds a Poisson mean estimator.
+    A :class:`kokab_core.data.Loader` whose :meth:`load` builds a Poisson mean estimator.
     :meth:`read_from_json` is the way in: the file's ``estimator_type`` selects the
     subclass that validates the rest of it.
 
@@ -197,7 +198,8 @@ class PoissonMeanEstimationLoader(gwio.Loader[ConfigT, Estimators]):
     def from_json(  # type: ignore[override]
         cls, path: str | os.PathLike[str], *, key: PRNGKeyArray, **overrides: Any
     ) -> Self:
-        """The loader a JSON file configures; see :meth:`gwio.Loader.from_json`.
+        """The loader a JSON file configures; see
+        :meth:`kokab_core.data.Loader.from_json`.
 
         ``key`` is passed to the loader; ``overrides`` are fields supplied beside the
         file, the ``parameters`` of the analysis among them.
@@ -236,7 +238,7 @@ class PoissonMeanEstimationLoader(gwio.Loader[ConfigT, Estimators]):
             If the file has a missing required field, or an extra one.
         """
         try:
-            estimator_type = gwio.read_json(config_path).get("estimator_type")
+            estimator_type = read_json(config_path).get("estimator_type")
             loader_class = cls._estimator_loaders.get(estimator_type)
             if loader_class is None:
                 raise ValueError(
@@ -246,7 +248,7 @@ class PoissonMeanEstimationLoader(gwio.Loader[ConfigT, Estimators]):
             return loader_class.from_json(
                 config_path, key=key, parameters=tuple(str(p) for p in parameters)
             )
-        except gwio.GWIOError as error:
+        except kokab_core.data.LoaderError as error:
             raise ValueError(str(error)) from error
 
     def get_estimators(self) -> Estimators:
@@ -333,7 +335,7 @@ class GWTCInjectionLoader(PoissonMeanEstimationLoader[InjectionPoissonMeanConfig
     """Loader for ``estimator_type: "injection"`` -- reweighted sensitivity injections.
 
     Validates the knobs of :class:`~gwkokab.inference.poisson_mean.InjectionPoissonMean` and
-    builds it; the injection file itself is read by :class:`gwio.LVKInjectionLoader`.
+    builds it; the injection file itself is read by :class:`kokab_core.data.LVKInjectionLoader`.
     """
 
     config_class = InjectionPoissonMeanConfig
@@ -351,7 +353,7 @@ class GWTCInjectionLoader(PoissonMeanEstimationLoader[InjectionPoissonMeanConfig
         Raises
         ------
         ValidationError
-            If ``injections`` is not a valid :class:`gwio.LVKInjectionConfig`.
+            If ``injections`` is not a valid :class:`kokab_core.data.LVKInjectionConfig`.
         """
         config = self.config
         return InjectionPoissonMean(

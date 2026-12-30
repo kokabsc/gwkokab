@@ -3,10 +3,11 @@
 
 """Tests for the analytical GWalk (per-event Gaussian summary) data loader."""
 
-import gwio
 import h5py
+import kokab_core.data
 import numpy as np
 import pytest
+from kokab_core.utils import write_json
 from pydantic import ValidationError
 
 from gwkokab.analysis.data.sample_transformer import IdentitySampleTransformer
@@ -14,7 +15,6 @@ from gwkokab.analysis.inference_io import (
     AnalyticalGWalkPEConfig,
     AnalyticalGWalkPELoader,
 )
-from gwkokab.utils.io.json_io import write_json
 
 
 WAVEFORM = "GWKokabSyntheticAnalyticalGWalkPE"
@@ -58,16 +58,17 @@ def _loader(config_path: str, parameters=COORDS) -> AnalyticalGWalkPELoader:
     return AnalyticalGWalkPELoader.from_json(config_path, parameters=parameters)
 
 
-def test_it_is_a_gwio_loader(event_file, config):
+def test_it_is_a_kokab_core_loader(event_file, config):
     event_file()
 
     loader = _loader(config())
 
-    assert isinstance(loader, gwio.Loader)
+    assert isinstance(loader, kokab_core.data.Loader)
     assert isinstance(loader.config, AnalyticalGWalkPEConfig)
-    assert isinstance(loader.config, gwio.LoaderConfig)
+    assert isinstance(loader.config, kokab_core.data.LoaderConfig)
     assert (
-        gwio.get_loader_class("gwkokab-analytical-gwalk-pe") is AnalyticalGWalkPELoader
+        kokab_core.data.get_loader_class("gwkokab-analytical-gwalk-pe")
+        is AnalyticalGWalkPELoader
     )
 
 
@@ -103,7 +104,7 @@ def test_an_unknown_field_is_rejected(event_file, config):
 def test_the_parameters_are_stated_once(event_file, config):
     event_file()
 
-    with pytest.raises(gwio.ConfigurationError, match="stated in one place"):
+    with pytest.raises(kokab_core.data.ConfigurationError, match="stated in one place"):
         _loader(config(parameters=COORDS))
 
 

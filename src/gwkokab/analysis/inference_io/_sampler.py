@@ -19,6 +19,7 @@ from typing import Annotated, Literal
 
 import h5py
 import numpy as np
+from kokab_core.utils import read_json
 from pydantic import (
     BaseModel,
     BeforeValidator,
@@ -32,7 +33,6 @@ from pydantic import (
 )
 
 from gwkokab.utils.io.hdf5 import read_attrs_from_hdf5, write_to_hdf5
-from gwkokab.utils.io.json_io import read_json
 
 
 def _nd_array_before_validator(arr: str | list | np.ndarray) -> np.ndarray:
