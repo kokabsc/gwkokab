@@ -165,7 +165,9 @@ class TestConfiguration:
         assert DEFAULT_DATASETS[0] == SYNTHETIC_DATASET
         assert loader.load()["event_0"].samples.shape == (4, 1)
 
-    def test_the_chirp_masses_are_spelled_as_the_loaders_spell_them(self, event_file, config):
+    def test_the_chirp_masses_are_spelled_as_the_loaders_spell_them(
+        self, event_file, config
+    ):
         """GWKokab's ``chirp_mass`` is the source-frame one and :mod:`kokab_core.data`'s
         the detector-frame one, as in the GWTC releases; each is read from the column
         that holds it.
