@@ -303,7 +303,7 @@ First, evaluate the model on a grid for a subset of posterior samples with
 ```python
 from gwkokab.analysis.families.n_pls_m_gs.common import NPowerlawMGaussianCore
 from gwkokab.analysis.report.marginals import generate_marginal_probs
-from gwkokab.physics.parameters import Parameters as P
+from kokab_core.parameters import Parameters as P
 
 generate_marginal_probs(
     model_meta_cls=NPowerlawMGaussianCore,

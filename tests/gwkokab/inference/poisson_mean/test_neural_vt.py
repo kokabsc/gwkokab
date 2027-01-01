@@ -5,11 +5,11 @@
 import numpy as np
 import pytest
 from jax import grad, numpy as jnp, random as jrd
+from kokab_core.parameters import Parameters as P
 from numpyro.distributions import Uniform
 
 from gwkokab.inference.poisson_mean import NeuralVTPoissonMean
 from gwkokab.models.utils import JointDistribution, ScaledMixture
-from gwkokab.physics.parameters import Parameters as P
 
 
 NAMES = [P.PRIMARY_MASS_SOURCE.value, P.REDSHIFT.value]

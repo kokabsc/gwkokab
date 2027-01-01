@@ -8,8 +8,7 @@ from typing import Any
 import h5py
 import numpy as np
 import pytest
-
-from gwkokab.physics.constants import SECONDS_PER_YEAR
+from kokab_core.constants import SECONDS_PER_YEAR
 
 
 def _write_linear_model(
@@ -68,9 +67,9 @@ def linear_model_file(tmp_path) -> Callable[..., str]:
 def injections_file(tmp_path) -> Callable[..., str]:
     """Factory writing a sensitivity-injection file in the O3 ``injections`` layout.
 
-    ``sampling_pdf`` is chosen so that the draw density :mod:`gwio` carries onto the
-    masses and the redshift, with both spins integrated out, is exactly `prior_value`
-    for every injection, which keeps the Poisson mean analytic.
+    ``sampling_pdf`` is chosen so that the draw density :mod:`kokab_core.data` carries
+    onto the masses and the redshift, with both spins integrated out, is exactly
+    `prior_value` for every injection, which keeps the Poisson mean analytic.
     """
     counter = {"n": 0}
 

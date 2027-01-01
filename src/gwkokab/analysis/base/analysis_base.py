@@ -27,6 +27,7 @@ import h5py
 import jax
 from jax import lax
 from jaxtyping import Array
+from kokab_core.utils import read_json
 from loguru import logger
 from numpyro.distributions.distribution import Distribution
 
@@ -35,7 +36,6 @@ from gwkokab.analysis.base.prng import PRNGKeyMixin
 from gwkokab.analysis.hyperparameters.priors import get_processed_priors
 from gwkokab.models.utils import JointDistribution, LazyJointDistribution
 from gwkokab.utils.io.hdf5 import write_to_hdf5
-from gwkokab.utils.io.json_io import read_json
 
 
 def _topological_sort(graph: dict[str, set[str]]) -> list[str]:

@@ -20,15 +20,15 @@ import warnings
 from argparse import ArgumentParser
 from collections.abc import Callable
 
-import gwio
 import jax
+import kokab_core.data
 import numpy as np
 from jaxtyping import Array
 from loguru import logger
 from numpyro.distributions import Distribution
 
 from gwkokab.analysis.inference_io import DiscretePELoader, PoissonMeanEstimationLoader
-from gwkokab.physics.parameters import gwio_names
+from gwkokab.physics.parameters import data_names
 
 from ..base.analysis_base import AnalysisBase
 from .jenks import pad_and_stack
@@ -114,9 +114,9 @@ class DiscreteBase(AnalysisBase):
         self.n_buckets = n_buckets
         try:
             self.data_loader = DiscretePELoader.from_json(
-                data_loader_cfg, parameters=gwio_names(self.parameters)
+                data_loader_cfg, parameters=data_names(self.parameters)
             )
-        except gwio.GWIOError as error:
+        except kokab_core.data.LoaderError as error:
             raise ValueError(str(error)) from error
         self.threshold = threshold
         self.where_fns = where_fns
@@ -156,7 +156,7 @@ class DiscreteBase(AnalysisBase):
         Raises
         ------
         ValueError
-            If :mod:`gwio` refuses the data or the configuration: a missing column, a
+            If :mod:`kokab_core.data` refuses the data or the configuration: a missing column, a
             non-finite sample, a prior that is not defined over the parameters.
 
         Warns
@@ -167,7 +167,7 @@ class DiscreteBase(AnalysisBase):
         """
         try:
             catalog = self.data_loader.load()
-        except gwio.GWIOError as error:
+        except kokab_core.data.LoaderError as error:
             raise ValueError(str(error)) from error
 
         data, log_ref_priors = [], []

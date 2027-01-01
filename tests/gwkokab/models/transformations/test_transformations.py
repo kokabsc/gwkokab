@@ -15,6 +15,14 @@ from collections import namedtuple
 import jax
 import pytest
 from jax import jacfwd, jit, numpy as jnp, random, vmap
+from kokab_core.coordinates import (
+    chirp_mass,
+    delta_m,
+    mass_ratio,
+    symmetric_mass_ratio,
+    total_mass,
+)
+from kokab_core.cosmology import Cosmology, default_cosmology
 from numpy.testing import assert_allclose
 from numpyro.distributions.transforms import (
     AffineTransform,
@@ -37,14 +45,6 @@ from gwkokab.models.transformations import (
     RedshiftToLuminosityDistance,
     SourceMassAndRedshiftToDetectedMassAndRedshift,
 )
-from gwkokab.physics.coordinates import (
-    chirp_mass,
-    delta_m,
-    mass_ratio,
-    symmetric_mass_ratio,
-    total_mass,
-)
-from gwkokab.physics.cosmology import Cosmology, default_cosmology
 
 
 COMPONENT_MASSES = jnp.asarray([[30.0, 20.0], [45.0, 12.0], [11.0, 10.5], [8.0, 8.0]])

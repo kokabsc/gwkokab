@@ -15,6 +15,7 @@ import numpy as np
 import popsummary as ps
 import pytest
 from jax import numpy as jnp
+from kokab_core.cosmology import default_cosmology
 from numpyro import distributions as dist
 
 from gwkokab.analysis.report.marginals import (
@@ -26,7 +27,6 @@ from gwkokab.analysis.report.marginals import (
     save_results_to_hdf5,
 )
 from gwkokab.models.utils import JointDistribution
-from gwkokab.physics.cosmology import default_cosmology
 from gwkokab.utils.io.hdf5 import read_attrs_from_hdf5
 
 

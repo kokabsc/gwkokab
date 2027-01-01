@@ -5,7 +5,7 @@
 
 Each event file holds a Gaussian summary -- a mean vector, a covariance matrix, per-
 coordinate limits and scales -- rather than a cloud of posterior samples.
-:class:`AnalyticalGWalkPELoader` is a :class:`gwio.Loader`; its configuration,
+:class:`AnalyticalGWalkPELoader` is a :class:`kokab_core.data.Loader`; its configuration,
 :class:`AnalyticalGWalkPEConfig`, resolves which files to read, which waveform group to
 read them from, and which optional :class:`~gwkokab.analysis.data.sample_transformer.SampleTransformer`
 to apply as the samples are drawn from those summaries.
@@ -20,9 +20,10 @@ from functools import cached_property
 from pathlib import Path
 from typing import Any, NamedTuple, Self
 
-import gwio
 import h5py
+import kokab_core.data
 import numpy as np
+from kokab_core.utils import write_json
 from loguru import logger
 from pydantic import Field, model_validator
 
@@ -30,7 +31,6 @@ from gwkokab.analysis.data.sample_transformer import (
     IdentitySampleTransformer,
     SampleTransformer,
 )
-from gwkokab.utils.io.json_io import write_json
 
 
 def _data_loader_cfg_template() -> None:
@@ -140,12 +140,12 @@ class AnalyticalGWalkPEFileData(NamedTuple):
     """
 
 
-class AnalyticalGWalkPEConfig(gwio.LoaderConfig):
+class AnalyticalGWalkPEConfig(kokab_core.data.LoaderConfig):
     """The configuration of :class:`AnalyticalGWalkPELoader`.
 
-    A :class:`gwio.LoaderConfig`, so it carries ``parameters`` and ``nonfinite``, is
+    A :class:`kokab_core.data.LoaderConfig`, so it carries ``parameters`` and ``nonfinite``, is
     frozen, forbids unknown fields, and is read from and written to JSON the way every
-    :mod:`gwio` configuration is.
+    :mod:`kokab_core.data` configuration is.
     """
 
     regex: str
@@ -179,14 +179,14 @@ class AnalyticalGWalkPEConfig(gwio.LoaderConfig):
         return tuple(map(Path, sorted(glob.glob(self.regex))))
 
 
-@gwio.register_loader("gwkokab-analytical-gwalk-pe")
+@kokab_core.data.register_loader("gwkokab-analytical-gwalk-pe")
 class AnalyticalGWalkPELoader(
-    gwio.Loader[AnalyticalGWalkPEConfig, dict[str, list[Any]]]
+    kokab_core.data.Loader[AnalyticalGWalkPEConfig, dict[str, list[Any]]]
 ):
     """Loader for Analytical GWalk PE (Parameter Estimation) summaries.
 
-    A :class:`gwio.Loader` configured by :class:`AnalyticalGWalkPEConfig`: where a
-    :class:`gwio.CatalogLoader` reads an event's posterior samples, this reads its
+    A :class:`kokab_core.data.Loader` configured by :class:`AnalyticalGWalkPEConfig`: where a
+    :class:`kokab_core.data.CatalogLoader` reads an event's posterior samples, this reads its
     Gaussian summary -- mean, covariance, limits and scales.
 
     An analysis builds it with

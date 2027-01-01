@@ -15,9 +15,9 @@ Flag                  Model                                   Purpose
 ``--sampler-cfg``     :class:`SamplerConfig`                  which sampler and all its knobs
 ===================== ======================================= ==========================================
 
-The loaders are :mod:`gwio` loaders -- :class:`DiscretePELoader` a
-:class:`gwio.GWTCLoader`, :class:`AnalyticalGWalkPELoader` and
-:class:`PoissonMeanEstimationLoader` each a :class:`gwio.Loader` -- built from the file
+The loaders are :mod:`kokab_core.data` loaders -- :class:`DiscretePELoader` a
+:class:`kokab_core.data.GWTCLoader`, :class:`AnalyticalGWalkPELoader` and
+:class:`PoissonMeanEstimationLoader` each a :class:`kokab_core.data.Loader` -- built from the file
 with the analysis supplying the parameters.
 
 Every model sets ``extra="forbid"``, so a typo in a configuration file raises a

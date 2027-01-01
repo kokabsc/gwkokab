@@ -5,12 +5,12 @@
 import numpy as np
 import pytest
 from jax import numpy as jnp, random as jrd
+from kokab_core.parameters import Parameters as P
 from numpyro.distributions import Uniform
 from pydantic import ValidationError
 
 from gwkokab.inference.poisson_mean import InjectionPoissonMean
 from gwkokab.models.utils import JointDistribution, ScaledMixture
-from gwkokab.physics.parameters import Parameters as P
 
 
 PARAMETERS = [
@@ -66,7 +66,7 @@ def test_samples_follow_the_requested_parameter_order(injections_file):
 
 def test_a_lone_mass_has_no_draw_density(injections_file):
     """The draw density is joint in the two masses, so one of them alone would need the
-    other integrated out, which :mod:`gwio` refuses rather than guesses.
+    other integrated out, which :mod:`kokab_core.data` refuses rather than guesses.
     """
     with pytest.raises(ValueError, match="only defined over one of the pairs"):
         InjectionPoissonMean(
@@ -164,8 +164,8 @@ def test_out_of_support_injections_are_dropped(injections_file):
 
 
 def test_detection_threshold_filters_injections(injections_file):
-    """``detection`` is forwarded to :mod:`gwio`; by default an injection is found when
-    its inverse false alarm rate is above one year.
+    """``detection`` is forwarded to :mod:`kokab_core.data`; by default an injection is
+    found when its inverse false alarm rate is above one year.
     """
     ifar = np.asarray([0.1, 0.5, 2.0, 1e3, 1e3, 0.9, 3.0, 1e4])
     filename = injections_file(ifar=ifar)

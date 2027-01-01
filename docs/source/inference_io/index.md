@@ -45,9 +45,9 @@ These hold for all of the files documented in this section, and knowing them rem
 of the surprises.
 
 **Every interface is a [Pydantic](https://docs.pydantic.dev/latest/) model.** The three
-loaders are [`gwio`](https://gwio.readthedocs.io/) loaders — `DiscretePELoader` a
-`gwio.GWTCLoader`, `AnalyticalGWalkPELoader` and `PoissonMeanEstimationLoader` each a
-`gwio.Loader` — each holding its validated model as `loader.config`; the same package
+loaders are [`kokab_core.data`](https://github.com/kokabsc/kokab_core/tree/main/docs) loaders — `DiscretePELoader` a
+`kokab_core.data.GWTCLoader`, `AnalyticalGWalkPELoader` and `PoissonMeanEstimationLoader` each a
+`kokab_core.data.Loader` — each holding its validated model as `loader.config`; the same package
 reads the injections of the Poisson mean loader. The JSON is
 not merely loaded, it is *validated*. Types are coerced where that is unambiguous (a JSON
 list becomes a tuple or a NumPy array, an integer becomes a float), and rejected where it
@@ -72,11 +72,11 @@ minimal configuration for most analyses is two or three lines long.
 
 **JSON is strict JSON.** Comments, trailing commas and single quotes are not accepted.
 Parsing is done by
-[`gwkokab.utils.io.json_io.read_json`](https://gwkokab.readthedocs.io/en/latest/autoapi/gwkokab/utils/io/json_io/index.html),
-which converts both a missing file and a malformed one into the same `ValueError`:
+`kokab_core.utils.read_json`, which converts a missing file, a malformed one and one
+whose top level is not an object into the same `ConfigurationError`, a `ValueError`:
 
 ```text
-ValueError: Error loading configuration: Expecting ',' delimiter: line 4 column 5 (char 82)
+ConfigurationError: 'config.json' is not valid JSON: Expecting ',' delimiter: line 4 column 5 (char 82)
 ```
 
 **Relative paths are resolved against the working directory**, not against the

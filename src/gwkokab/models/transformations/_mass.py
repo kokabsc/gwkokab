@@ -5,12 +5,7 @@
 
 from jax import numpy as jnp
 from jaxtyping import Array
-from numpyro.distributions import constraints
-from numpyro.distributions.transforms import (
-    Transform,
-)
-
-from gwkokab.physics.coordinates import (
+from kokab_core.coordinates import (
     chirp_mass,
     delta_m,
     delta_m_to_symmetric_mass_ratio,
@@ -20,6 +15,10 @@ from gwkokab.physics.coordinates import (
     Mc_eta_to_m1_m2,
     symmetric_mass_ratio,
     total_mass,
+)
+from numpyro.distributions import constraints
+from numpyro.distributions.transforms import (
+    Transform,
 )
 
 from ..constraints import positive_decreasing_vector

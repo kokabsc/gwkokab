@@ -24,10 +24,10 @@ import numpy as np
 import popsummary as ps
 from jax import jit, numpy as jnp
 from jaxtyping import Array
+from kokab_core.cosmology import default_cosmology
+from kokab_core.parameters import Parameters as P
 from matplotlib import pyplot as plt
 
-from gwkokab.physics.cosmology import default_cosmology
-from gwkokab.physics.parameters import Parameters as P
 from gwkokab.utils.io.hdf5 import read_attrs_from_hdf5, read_from_hdf5, write_to_hdf5
 
 

@@ -20,9 +20,9 @@ from argparse import ArgumentParser
 from collections.abc import Callable
 from pathlib import Path
 
-import gwio
 import h5py
 import jax
+import kokab_core.data
 import numpy as np
 from loguru import logger
 from numpyro.distributions import Distribution
@@ -205,7 +205,7 @@ class AnalyticalGWalkBase(AnalysisBase):
             self.data_loader = AnalyticalGWalkPELoader.from_json(
                 data_loader_cfg, parameters=tuple(str(p) for p in self.parameters)
             )
-        except gwio.GWIOError as error:
+        except kokab_core.data.LoaderError as error:
             raise ValueError(str(error)) from error
         self.n_samples = n_samples
 

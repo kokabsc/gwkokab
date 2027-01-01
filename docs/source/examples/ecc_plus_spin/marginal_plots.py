@@ -3,6 +3,7 @@ from typing import NamedTuple
 
 import glasbey
 import numpy as np
+from kokab_core.parameters import Parameters as P
 from matplotlib import pyplot as plt
 from numpyro.distributions import TruncatedNormal
 
@@ -12,7 +13,6 @@ from gwkokab.models.transformations import (
     PrimaryMassAndMassRatioToComponentMassesTransform,
 )
 from gwkokab.models.utils import ExtendedSupportTransformedDistribution
-from gwkokab.physics.parameters import Parameters as P
 
 
 use_tex = shutil.which("pdflatex") is not None

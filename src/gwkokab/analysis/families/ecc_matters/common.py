@@ -16,11 +16,11 @@ for a complete worked run.
 
 from jax import numpy as jnp
 from jaxtyping import Array
+from kokab_core.parameters import Parameters as P
 from numpyro.distributions import TruncatedNormal
 
 from gwkokab.models import Wysocki2019MassModel
 from gwkokab.models.utils import JointDistribution, ScaledMixture
-from gwkokab.physics.parameters import Parameters as P
 
 
 def EccentricityMattersModel(

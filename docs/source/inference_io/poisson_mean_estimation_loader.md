@@ -34,8 +34,8 @@ rate is biased.
 ## Reading one
 
 Like the two data loaders, every Poisson mean loader is a
-[`gwio`](https://gwio.readthedocs.io/) `Loader`, holding its validated configuration (a
-`gwio.LoaderConfig`) as `loader.config`. `PoissonMeanEstimationLoader` is their common
+[`kokab_core.data`](https://github.com/kokabsc/kokab_core/tree/main/docs) `Loader`, holding its validated configuration (a
+`kokab_core.data.LoaderConfig`) as `loader.config`. `PoissonMeanEstimationLoader` is their common
 base, and its `read_from_json` returns the subclass the file's `estimator_type` names. It
 needs two arguments that cannot come from a file — a JAX PRNG key and the tuple of
 parameters the population model works in:
@@ -196,7 +196,7 @@ $$
 }
 ```
 
-The file is read by [`gwio`](https://gwio.readthedocs.io/)'s `LVKInjectionLoader`, which
+The file is read by [`kokab_core.data`](https://github.com/kokabsc/kokab_core/tree/main/docs)'s `LVKInjectionLoader`, which
 decides which injections were found, derives the parameters of the analysis from the ones
 the campaign drew in, and carries the draw density onto them.
 
@@ -216,7 +216,7 @@ the campaign drew in, and carries the draw density onto them.
 
 `injections`
 : Default `{}`. How the file is read: any field of
-  [`gwio.LVKInjectionConfig`](https://gwio.readthedocs.io/en/latest/configuration.html#injection-settings)
+  [`kokab_core.data.LVKInjectionConfig`](https://github.com/kokabsc/kokab_core/blob/main/docs/configuration.md#injection-settings)
   other than `file` and `parameters`, which are `filename` and the parameters of the
   analysis. The ones most often set:
 
@@ -267,7 +267,7 @@ spin the analysis does **not** model is integrated out, and `chi_1`, `chi_2`, `c
 `chi_p` get their closed-form marginals, both assuming the campaign drew spin magnitudes
 uniformly up to `spin_amax` and orientations isotropically, as the LVK campaigns do. Each
 use of that assumption is logged. The masses of the analysis have to be one of the pairs
-`gwio` carries a density onto, and a distance has to be among its parameters.
+`kokab_core.data` carries a density onto, and a distance has to be among its parameters.
 ```
 
 ## `custom` — your own estimator

@@ -12,6 +12,7 @@ and that the same key reproduces the same draw.
 import numpy as np
 import pytest
 from jax import random as jrd
+from kokab_core.parameters import Parameters as P
 
 from gwkokab.physics.errors import (
     banana_error,
@@ -21,7 +22,6 @@ from gwkokab.physics.errors import (
     psi_from_chi_eff_and_eta_neglect_chi_a,
     truncated_normal_error,
 )
-from gwkokab.physics.parameters import Parameters as P
 
 
 SIZE = 512
