@@ -10,7 +10,7 @@ imported almost everywhere as ``from kokab_core.parameters import Parameters as 
 
 from collections.abc import Iterable
 
-from kokab_core.parameters import Parameters as Parameters
+from kokab_core.parameters import Parameters
 
 
 #: The parameters :mod:`kokab_core.data` spells differently. There ``chirp_mass`` is the

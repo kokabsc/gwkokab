@@ -1,14 +1,6 @@
 # Copyright 2023 The GWKokab Authors
 # SPDX-License-Identifier: Apache-2.0
 
-"""Canonical parameter names and the relation graph that connects them.
+"""How :mod:`kokab_core.data` spells the canonical parameter names."""
 
-- :class:`~kokab_core.parameters.Parameters` -- the enum of parameter names.
-- :class:`~gwkokab.physics.parameters.RelationMesh` -- derives one parameter from others.
-"""
-
-from ._names import data_names as data_names, Parameters as Parameters
-from ._relations import (
-    default_relation_mesh as default_relation_mesh,
-    RelationMesh as RelationMesh,
-)
+from ._names import data_names as data_names

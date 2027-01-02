@@ -91,7 +91,7 @@ Hybrid models (`models/hybrids/`) are built compositionally: `_ncombination.py` 
 
 ### Parameters and coordinate changes
 
-`physics/parameters/` defines the `Parameters` str-enum (imported everywhere as `from gwkokab.physics.parameters import Parameters as P`) and a `RelationMesh`: a rule graph over GW parameters (`(m1, m2) → chirp_mass`, `(chi1, cos_tilt_1) → spin_1z`, `z ↔ luminosity_distance`, …) with a `resolve()` that derives every reachable parameter from whatever is present. That is what backs the `--derive-parameters` flag on the synthetic-data CLIs. Pure formulas live in `physics/coordinates/`.
+`kokab_core.parameters` defines the `Parameters` str-enum (imported everywhere as `from kokab_core.parameters import Parameters as P`), and `physics/parameters/` holds `data_names`, its spelling in `kokab_core.data`. `kokab_core.relations` defines a `RelationMesh`: a rule graph over GW parameters (`(m1, m2) → chirp_mass`, `(chi1, cos_tilt_1) → spin_1z`, `z ↔ luminosity_distance`, …) with a `resolve()` that derives every reachable parameter from whatever is present. That is what backs the `--derive-parameters` flag on the synthetic-data CLIs. Pure formulas live in `physics/coordinates/`.
 
 ### Logging and errors
 

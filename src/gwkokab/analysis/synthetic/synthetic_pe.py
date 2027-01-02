@@ -30,6 +30,8 @@ import h5py
 import numpy as np
 import tqdm
 from jax import random as jrd
+from kokab_core.parameters import Parameters, Parameters as P
+from kokab_core.relations import default_relation_mesh
 from kokab_core.utils import from_structured, read_json, to_structured
 from loguru import logger
 from numpyro.distributions.distribution import enable_validation
@@ -39,11 +41,6 @@ from gwkokab.analysis.base.prng import PRNGKeyMixin
 from gwkokab.analysis.hyperparameters.regex import match_all
 from gwkokab.log import run_log
 from gwkokab.physics.errors import banana_error, mock_spin_error, truncated_normal_error
-from gwkokab.physics.parameters import (
-    default_relation_mesh,
-    Parameters,
-    Parameters as P,
-)
 
 
 ErrorFunctionRegistryType: TypeAlias = dict[
@@ -99,7 +96,7 @@ class SyntheticDiscretePE(PRNGKeyMixin):
             Number of posterior samples to draw per event.
         derive_parameters : bool
             Derive every reachable parameter with
-            :func:`~gwkokab.physics.parameters.default_relation_mesh` before saving. Defaults to
+            :func:`~kokab_core.relations.default_relation_mesh` before saving. Defaults to
             :data:`False`.
         coords : list[str] | None
             Restrict the output to these coordinates. Defaults to :data:`None`, which keeps

@@ -163,4 +163,4 @@ find = { where = ["src/"] }
 version = { attr = "gwkokab.version.__version__" }
 
 [tool.uv.sources]
-kokab-core = { url = "https://github.com/kokabsc/kokab_core/archive/refs/tags/v0.1.0.tar.gz" }
+kokab-core = { url = "https://github.com/kokabsc/kokab_core/archive/refs/tags/v0.1.1.tar.gz" }

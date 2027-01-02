@@ -20,13 +20,14 @@ from kokab_core.data.priors import (
     chi_effective_prior,
     chirp_mass_jacobian,
 )
+from kokab_core.parameters import Parameters as P
 from kokab_core.utils import to_structured, write_json
 from pydantic import ValidationError
 
 from gwkokab.analysis.data.discrete_base import DiscreteBase
 from gwkokab.analysis.inference_io import DiscretePEConfig, DiscretePELoader
 from gwkokab.analysis.inference_io._discrete import DEFAULT_DATASETS, SYNTHETIC_DATASET
-from gwkokab.physics.parameters import data_names, Parameters as P
+from gwkokab.physics.parameters import data_names
 
 
 DEFAULT_DATASET = SYNTHETIC_DATASET

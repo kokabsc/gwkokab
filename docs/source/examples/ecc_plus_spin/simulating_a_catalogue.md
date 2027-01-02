@@ -258,7 +258,7 @@ JAX_PLATFORMS=cpu \
 - `--model-params` points at the JSON file described above.
 - `--pmean-cfg` points at the sensitivity configuration.
 - `--derive-parameters` computes every parameter that can be derived from the sampled
-  ones, using GWKokab's relation mesh. From $(m_1, m_2)$ it derives the chirp mass,
+  ones, using Kokab-Core's relation mesh. From $(m_1, m_2)$ it derives the chirp mass,
   symmetric mass ratio, mass ratio, total mass and so on. We need this because the
   measurement uncertainty in the next step is applied in
   $(\mathcal{M}_c, \eta)$ coordinates.
