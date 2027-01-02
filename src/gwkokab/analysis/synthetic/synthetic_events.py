@@ -26,6 +26,8 @@ from collections.abc import Callable
 import h5py
 import numpy as np
 from jax import nn as jnn, numpy as jnp, random as jrd
+from kokab_core.parameters import Parameters as P
+from kokab_core.relations import default_relation_mesh
 from kokab_core.utils import read_json, to_structured
 from loguru import logger
 from numpyro.distributions.distribution import enable_validation
@@ -34,7 +36,6 @@ from gwkokab.analysis.base.prng import PRNGKeyMixin
 from gwkokab.analysis.hyperparameters.regex import match_all
 from gwkokab.analysis.inference_io import PoissonMeanEstimationLoader
 from gwkokab.models.utils import ScaledMixture
-from gwkokab.physics.parameters import default_relation_mesh, Parameters as P
 
 
 class SyntheticEventsBase(PRNGKeyMixin, ABC):
@@ -73,7 +74,7 @@ class SyntheticEventsBase(PRNGKeyMixin, ABC):
             realised number of detections, since events are thinned out of it.
         derive_parameters : bool
             Derive every reachable parameter with
-            :func:`~gwkokab.physics.parameters.default_relation_mesh` before saving. Defaults to
+            :func:`~kokab_core.relations.default_relation_mesh` before saving. Defaults to
             :data:`False`.
         """
         self.filename = filename

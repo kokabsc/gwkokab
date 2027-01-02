@@ -5,8 +5,8 @@
 
 - :mod:`~gwkokab.physics.errors` -- measurement-error models used to synthesise mock
   parameter estimation (PE) samples.
-- :mod:`~gwkokab.physics.parameters` -- the parameter-name enum and the relation graph
-  used to derive one GW parameter from others.
+- :mod:`~gwkokab.physics.parameters` -- the spelling of the parameter names in
+  :mod:`kokab_core.data`.
 """
 
 from . import errors as errors, parameters as parameters

@@ -304,7 +304,7 @@ def mock_spin_error(
         JAX random key for sampling.
     estimates : dict[str | P, np.ndarray]
         Parameter estimates performed so far. Must already contain
-        :attr:`~gwkokab.physics.parameters.Parameters.SYMMETRIC_MASS_RATIO`, so the mass error
+        :attr:`~kokab_core.parameters.Parameters.SYMMETRIC_MASS_RATIO`, so the mass error
         model has to run before this one.
     rho : np.ndarray
         SNR of the event, used to scale the error.
